@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 67
+miembros: 68
 cohesion: 0.1
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · knowledge/plantillas · Esclusa · empresa-IA y Plan maestro: la empresa completa, sin que se escape nada
 
-67 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+68 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -43,14 +43,15 @@ tags:
 - [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
 - [[governance/legal/borradores/03-acuerdo-confidencialidad|Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO]]
 - [[governance/socios/02-acuerdo-de-socios-puntos|M-003 · Acuerdo de socios: lo que tenéis que decidir]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico.revision|Revisión con la rúbrica C3 · Propuesta de diagnóstico de Atalaya (FICTICIA)]]
 - [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
 - [[web/varios/MARCA|Marca de la web de clientes (W1)]]
 - [[governance/socios/03-preguntas-seguro-rc-y-ciber|M-020 · Preguntas para el corredor: responsabilidad civil profesional y ciberriesgos]]
 - [[knowledge/glosario/README|Glosario]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
 - [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[web/README|Web para clientes (borrador)]]
 - [[claude/instrucciones-proyecto|Instrucciones del proyecto "Esclusa · Cerebro" en Claude]]
 - [[web/varios/PUBLICAR|Llevar esta web a esclusa.eu/servicios/ · qué falta (ES6, 24/12/2026)]]

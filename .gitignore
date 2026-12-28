@@ -29,3 +29,7 @@ servicios/clinicas-y-centros/programa/*-archivos/
 
 # Entorno de Python local (lo crea «Probar programa de centros.command»)
 .venv/
+
+# Copias de la base del sistema de referencia: llevan datos de clientes (tools/copia_bd.py)
+*.dump
+*.a-medias

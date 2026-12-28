@@ -5,7 +5,8 @@ ventana pequeña que dice que está encendido y sirve para apagarlo. Sin termina
   programa por la nueva; los datos no se tocan.
 - **Dos puertas:** este ordenador entra por http://127.0.0.1 (no sale del ordenador, así que el navegador no avisa de
   nada) y, solo si se marca en la ventana, las tablets entran por la wifi con HTTPS y la autoridad del centro (D-042).
-- **Abrirlo dos veces no enciende dos programas:** la segunda vez abre el navegador en el que ya está encendido.
+- **Abrirlo dos veces no enciende dos programas:** la segunda vez abre el navegador en el que ya está encendido. Si el
+  primero aún está arrancando (dos dobles clics seguidos), el segundo lo espera: nunca abren la base los dos a la vez.
 - Lo que saldría por la terminal va a `registro.txt`, para quien dé soporte. Ahí no se escribe la clave de las copias.
 """
 
@@ -18,7 +19,9 @@ import os
 import signal
 import socket
 import sys
+import tempfile
 import threading
+import time
 import traceback
 import urllib.request
 import webbrowser
@@ -32,6 +35,7 @@ for sitio in (AQUI / "paquetes", AQUI / "programa", AQUI.parent / "programa"):  
 
 PUERTO = 8765  # el de este ordenador; el de la wifi es el siguiente
 MAX_REGISTRO = 2_000_000
+ESPERA = 90  # segundos a que acabe de encenderse el otro; actualizar una base de años o un antivirus tardan
 
 
 def carpeta_de_datos() -> Path:
@@ -63,6 +67,50 @@ def libre(puerto: int, host: str = "127.0.0.1") -> bool:
             return True
         except OSError:
             return False
+
+
+def _bloquea(f) -> None:
+    if sys.platform == "win32":
+        import msvcrt
+
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def reserva(datos: Path):
+    """El turno para usar estos datos, o None si lo tiene otro. Lo guarda el sistema: si el programa se cae o se va la
+    luz, se suelta solo. Se tiene hasta apagar."""
+    f = (datos / "en-uso").open("a+b")
+    try:
+        _bloquea(f)
+    except OSError:  # el número del error cambia de un sistema a otro: se mira si este disco sabe dar turnos
+        try:
+            with tempfile.TemporaryFile(dir=datos) as prueba:
+                _bloquea(prueba)
+        except OSError:
+            traceback.print_exc()  # una carpeta de red, por ejemplo: mejor abrir que no abrir
+            return f
+        f.close()
+        return None
+    return f
+
+
+def espera_turno(datos: Path, puerto: int):
+    """El turno, o None si en ese rato el otro ya se ha encendido. Repaso de N1: dos dobles clics seguidos actualizaban
+    la base a la vez, y salía «no se ha abierto» cuando sí se había abierto."""
+    limite = time.monotonic() + ESPERA
+    while True:
+        turno = reserva(datos)
+        if turno is not None or ya_encendido(puerto):
+            return turno
+        if time.monotonic() > limite:
+            raise RuntimeError("Esclusa ya se está abriendo y tarda más de lo normal. Espera un par de minutos; si no "
+                               "sale, reinicia el ordenador y vuelve a abrirla.")
+        time.sleep(0.5)
 
 
 class Programa:
@@ -282,7 +330,8 @@ def main(args: list[str] | None = None) -> int:
         datos.mkdir(parents=True, exist_ok=True)
         if not o.sin_ventana:
             abre_registro(datos)
-        if ya_encendido(o.puerto):
+        turno = None if ya_encendido(o.puerto) else espera_turno(datos, o.puerto)
+        if turno is None:
             print("Ya estaba encendido.")
             if not o.sin_ventana:
                 webbrowser.open(f"http://127.0.0.1:{o.puerto}/")
@@ -312,6 +361,7 @@ def main(args: list[str] | None = None) -> int:
         pass
     finally:
         p.apaga()
+        turno.close()
     return 0
 
 

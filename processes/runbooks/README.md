@@ -1,6 +1,6 @@
 # Runbooks
 
-Procedimientos para cuando algo falla. Los pide la Guía v1.4 §11. Estado: draft; se ensayan antes de L2.
+Procedimientos para cuando algo falla. Los pide la Guía v1.4 §11. Estado: draft; se ensayan antes de L2. Solo está ensayada la restauración (27/12/2026). La hoja corta para quien esté delante, en [siniestros](../referencia-seguros-apertura-siniestros/INCIDENTES.md).
 
 | Runbook | Proceso |
 |---|---|

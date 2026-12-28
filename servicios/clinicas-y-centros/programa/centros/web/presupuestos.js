@@ -85,6 +85,7 @@ function dialogoNuevoPres(cliente) {
 }
 
 async function pintaMisDatos(barra) {
+  const va = pantalla.va;
   const c = estado.cat.centro;
   const form = h("form", { class: "tarjeta form-mis-datos" }, h("h2", {}, "Lo que sale en la cabecera"),
     h("div", { class: "fila" }, h("label", {}, "Nombre o empresa", h("input", { name: "nombre", required: true, maxlength: 120, value: c.nombre || "" })), h("label", {}, "NIF", h("input", { name: "nif", required: true, maxlength: 20, value: c.nif || "" }))),
@@ -108,6 +109,7 @@ async function pintaMisDatos(barra) {
   }) });
   const logo = h("section", { class: "tarjeta" }, h("h2", {}, "Tu logo"), marco, archivo,
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => { ponLogo((await api("PUT", "/api/mis-datos/logo", { jpeg_base64: null })).logo); avisa("Logo quitado."); }) }, "Quitar"), h("button", { type: "button", class: "secundario", onclick: () => archivo.click() }, "Elegir imagen")));
+  if (va !== pantalla.va) return;
   pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mis datos"), h("p", { class: "tenue" }, "Tu nombre, tu NIF, cómo encontrarte y tu logo."))), barra, h("div", { class: "columnas-datos" }, form, logo));
 }
 

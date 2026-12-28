@@ -1,5 +1,7 @@
 # Probar el programa de Hostelería
 
+La que ve quien lo usa está dentro del programa, en el botón **Guía** (N4): cambia según quién entra.
+
 Demo inventada: la Taberna Ejemplo, con 40 platos, un mes de cocina, compras, ventas y turnos, y tres semanas de reservas. Está **sin activar** (lo decide un socio), así que no sale en la lista de sectores.
 
 - **Verla:** en esclusa.eu, zona de Servicios (con contraseña).

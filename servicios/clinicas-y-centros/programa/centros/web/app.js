@@ -60,6 +60,7 @@ function limpia(nodos) { return nodos.flat(Infinity).filter((n) => n !== null &&
 function pinta(...nodos) {
   const sitio = sitioDelTeclado() || (pinta.sitio && pinta.sitio.vista === estado.vista && document.activeElement === document.body ? pinta.sitio : null);
   principal().replaceChildren(...limpia(nodos));
+  principal().removeAttribute("aria-busy");  // lo ponen los informes; si se va antes de que lleguen, nadie más lo quita
   pinta.sitio = sitio && !vuelveAlSitio(sitio) ? sitio : null;  // «Cargando…» no lo tiene: se busca en la pantalla que viene detrás
   requestAnimationFrame(marcaPestanas);
 }
@@ -157,6 +158,7 @@ function recargaAlCerrar() {
   d.addEventListener("close", () => { recargaAlCerrar.puesta = false; if (id) abreFicha(id); else refrescaVista(); }, { once: true });
 }
 async function api(metodo, ruta, cuerpo) {
+  const de = metodo === "GET" ? pantalla.pide : 0;  // qué pantalla lo pide para pintarse, si lo pide una pantalla
   const cab = { "Content-Type": "application/json" };
   if (estado.token) cab.Authorization = "Bearer " + estado.token;
   const texto = cuerpo === undefined ? undefined : JSON.stringify(cuerpo);
@@ -182,7 +184,23 @@ async function api(metodo, ruta, cuerpo) {
     if (Array.isArray(msg)) msg = "Revisa los datos: " + msg.map((e) => e.loc.slice(1).join(".") + " " + e.msg).join("; ");
     throw Object.assign(new Error(msg), { cambiado: !!(datos && datos.cambiado) });
   }
+  if (de && de !== pantalla.va) return new Promise(() => {});  // ya se está en otra: esta no llega a pintarse
   return datos;
+}
+// Cada vez que se cambia de pantalla, `va` sube. Una que tardaba en cargar se pintaba encima de la siguiente, con el menú
+// diciendo otra cosa (S10, 27/12). `pide` solo tiene número mientras una pantalla hace sus primeras peticiones.
+const pantalla = { va: 0, pide: 0, espera: null };
+// Lo mismo cuando la pantalla se pide sola: otra pestaña de la misma sección, o al volver de guardar. Se toca «Tickets» o
+// «Ha llegado», se pasa a otra sección y, al llegar la respuesta, la de antes se pintaba encima (R5, 27/12).
+const VISTAS = ["hoy", "clases", "taller", "obras", "coches", "reservas", "limpiezas", "presupuestos", "agenda", "clientes", "caja", "informes", "carta", "cocina", "almacen", "turnos", "sala", "recepcionista", "gestion", "guia"];
+function conTurno(vista, f) {
+  return (...a) => {
+    if (pantalla.pide) return f(...a);  // la pide `muestra`, que ya ha cogido el turno
+    if (!estado.token || estado.vista !== vista) return Promise.resolve();  // se ha ido mientras se guardaba
+    clearTimeout(pantalla.espera);
+    pantalla.pide = pantalla.va += 1;
+    try { return f(...a); } finally { pantalla.pide = 0; }
+  };
 }
 const sinRespuesta = new Map();  // cambios que se han quedado sin respuesta: qué se pidió → { numero, desde }
 function numeroDePeticion(cambio) {
@@ -247,6 +265,9 @@ function valor(form, nombre) { const el = form.elements[nombre]; return el ? el.
 async function inicio() {
   try { estado.token = sessionStorage.getItem("centros_token"); } catch { estado.token = null; }
   const est = await api("GET", "/api/estado");
+  // En un negocio de verdad los datos no son inventados: solo lo dice con los centros de la demo
+  const pie = document.querySelector("footer.pie");
+  if (pie && !(est.centro && /inventad|\bdemo\b/i.test(est.centro.nombre))) pie.textContent = "Programa en pruebas: no apto para clientes.";
   if (!est.iniciado) return pintaArranque(est);
   document.title = est.centro.nombre;
   let pantalla = false;
@@ -381,7 +402,7 @@ function recuperaCopia(vuelve) {
         inicio();
       } catch (e) { boton.disabled = false; boton.textContent = "Recuperar"; throw e; }
     }) }, "Recuperar");
-    lista.replaceChildren(h("h2", {}, "2. Qué copia y tu clave"), h("p", { class: "tenue pequeno" }, "La primera es la más reciente."),
+    lista.replaceChildren(h("h2", {}, "2. Qué copia y tu clave"), h("p", { class: "tenue pequeno" }, "La primera es la más reciente. Lo que se hizo después de la copia no vuelve. Si después de esa copia se hicieron facturas, el programa no las conoce y repetiría sus números: búscalas y habla con tu gestoría antes de hacer otra."),
       h("label", {}, "Copia", cual), h("label", {}, "Clave de las copias (la impresa)", clave),
       h("div", { class: "acciones" }, boton));
     clave.focus();
@@ -474,6 +495,7 @@ async function cargaCatalogo() {
   for (const v of ["agenda", "clientes", "caja"]) if (sinCitas()) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = true;
   if (!sinCitas()) document.querySelector('#pestanas button[data-vista="agenda"]').hidden = false;
   document.querySelector('#pestanas button[data-vista="recepcionista"]').hidden = !tieneModulo("recepcionista") || !esGestion();  // complemento (C1)
+  document.getElementById("abre-guia").hidden = !guiaDeAqui();  // bar, peluquería y taller (N4), en guia.js
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
   if (buscador) buscador.hidden = sinClientesNiCaja() || sinCitas();
@@ -539,6 +561,7 @@ function salirSesion(llamar = true) {
   if (document.getElementById("dialogo").open) cierraDialogo();  // si no, la ficha se queda delante de la pantalla del PIN
   if (llamar && estado.token) api("DELETE", "/api/sesion").catch(() => {});
   estado.token = null; estado.cat = null; estado.caja = []; estado.pantalla = false;
+  pantalla.va += 1; clearTimeout(pantalla.espera);  // lo que aún cargaba no se pinta encima del «¿Quién eres?»
   for (const t of estado.relojesId) clearInterval(t);
   estado.relojesId = [];
   document.body.classList.remove("modo-pantalla");
@@ -558,15 +581,21 @@ function muestra(vista) {
     if (["presupuestos", "clientes"].includes(vista) && !esGestion()) vista = "agenda";
   }
   if (vista === "caja" && esComercial()) vista = "hoy";  // concesionario (K7, F1)
-  if (tieneModulo("carta") && !["hoy", "sala", "carta", "cocina", "almacen", "turnos", "gestion"].includes(vista)) vista = "hoy";  // hostelería
+  if (tieneModulo("carta") && !["hoy", "sala", "carta", "cocina", "almacen", "turnos", "gestion", "guia"].includes(vista)) vista = "hoy";  // hostelería
   if (soloFacturas() && !["hoy", "gestion", ...(esGestion() ? ["presupuestos"] : [])].includes(vista)) vista = "hoy";  // facturas de proveedores suelto (E3)
   if (["sala", "carta", "cocina", "almacen", "turnos"].includes(vista) && !tieneModulo("carta")) vista = "hoy";
   if (vista === "recepcionista" && (!tieneModulo("recepcionista") || !esGestion())) vista = "hoy";  // complemento (C1)
+  if (vista === "guia" && !guiaDeAqui()) vista = "hoy";
   estado.vista = vista;
-  for (const b of document.querySelectorAll("#pestanas button")) marcaVista(b, vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, almacen: pintaAlmacen, turnos: pintaTurnos, sala: pintaSala, recepcionista: pintaRecepcionista, gestion: pintaGestion }[vista];
-  const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
-  Promise.resolve().then(f).catch((e) => {
+  for (const b of document.querySelectorAll("#pestanas button, #abre-guia")) marcaVista(b, vista);
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, almacen: pintaAlmacen, turnos: pintaTurnos, sala: pintaSala, recepcionista: pintaRecepcionista, gestion: pintaGestion, guia: pintaGuia }[vista];
+  const va = pantalla.va += 1;
+  clearTimeout(pantalla.espera);
+  const espera = pantalla.espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
+  Promise.resolve().then(() => {
+    pantalla.pide = va;
+    try { return f(); } finally { pantalla.pide = 0; }
+  }).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
     else if (estado.token) avisa(e.message, true);
   }).finally(() => clearTimeout(espera));
@@ -1191,7 +1220,7 @@ async function pintaClientes() {
       h("span", { class: "quien" }, h("strong", {}, `${c.nombre} ${c.apellidos || ""}`.trim()), h("span", { class: "tenue" }, c.telefono ? tel(c.telefono) : "Sin teléfono")),
       h("span", { class: "visita" }, h("span", { class: "tenue pequeno" }, "Última visita"), h("span", {}, cuando(c.ultima_visita, true) || "—")),
       h("span", { class: "visita" }, h("span", { class: "tenue pequeno" }, tieneModulo("obras") ? "Próxima visita" : "Próxima cita"), c.proxima_cita ? h("span", { class: "proxima" }, cuando(c.proxima_cita, false)) : h("span", {}, "—"))))
-      : [h("div", { class: "vacio-grande" }, h("strong", {}, `Nadie con «${texto}»`), h("span", {}, "Prueba con el teléfono o solo el apellido, o da de alta la ficha."),
+      : [h("div", { class: "vacio-grande" }, h("strong", {}, texto ? `Nadie con «${texto}»` : "Todavía no hay clientes"), h("span", {}, texto ? "Prueba con el teléfono o solo el apellido, o da de alta la ficha." : esDireccion() ? "Da de alta la primera ficha, o trae las que ya tienes desde un archivo en Gestión." : "Da de alta la primera ficha."),
         h("button", { type: "button", onclick: () => pintaFicha(null) }, "Cliente nuevo"))]));
   });
   const campo = h("input", { type: "search", placeholder: "Nombre, apellido o teléfono (sin preocuparte de tildes)", "aria-label": "Buscar cliente", oninput: buscar });
@@ -1205,7 +1234,12 @@ async function abreFicha(id) {
   estado.fichaAbierta = id;
   estado.vista = "clientes";
   for (const b of document.querySelectorAll("#pestanas button")) marcaVista(b, "clientes");
-  try { pintaFicha(await api("GET", `/api/clientes/${id}`)); } catch (e) { avisa(e.message, true); }
+  const va = pantalla.va += 1;
+  clearTimeout(pantalla.espera);
+  try {
+    const d = await api("GET", `/api/clientes/${id}`);
+    if (va === pantalla.va) pintaFicha(d);
+  } catch (e) { avisa(e.message, true); }
 }
 
 function campoFicha(c, valorActual) {
@@ -1217,6 +1251,7 @@ function campoFicha(c, valorActual) {
 }
 
 function pintaFicha(d) {
+  pantalla.va += 1; clearTimeout(pantalla.espera);  // lo que aún cargaba no se pinta encima de la ficha
   const c = d ? d.cliente : { ficha: {} };
   const campos = estado.cat.perfil.campos_ficha;
   const form = h("form", { class: "tarjeta" },
@@ -1479,6 +1514,7 @@ async function pintaCaja() {
   if (esGestion()) pestanas.push(["facturas", "Facturas"]);
   if (esGestion() && tieneModulo("cuotas")) pestanas.push(["cuotas", "Cuotas"]);  // fit (F2)
   if (!pestanas.some((p) => p[0] === estado.pestanaCaja)) estado.pestanaCaja = "cobrar";
+  const va = pantalla.va;
   const resumen = await api("GET", "/api/caja?dia=" + hoyISO());
   const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaCaja === clave ? "activa" : null, "aria-selected": String(estado.pestanaCaja === clave), onclick: () => { estado.pestanaCaja = clave; pintaCaja(); } }, titulo)));
@@ -1490,6 +1526,7 @@ async function pintaCaja() {
   const cuerpo = estado.pestanaCaja === "tickets" ? await vistaTicketsCierre()
     : estado.pestanaCaja === "facturas" ? await vistaFacturas()
     : estado.pestanaCaja === "cuotas" ? await vistaCuotas() : await vistaCobrar(resumen);
+  if (va !== pantalla.va) return;
   pinta(cabecera, barra, cuerpo);
 }
 
@@ -1504,14 +1541,19 @@ async function vistaCobrar(resumen) {
   const pagosEl = h("div", { class: "pagos" });
   const bonosEl = h("div", { class: "bonos-caja" });
   const documentoEl = h("div", { class: "documento-caja" });
-  let pagos = [{ forma: "tarjeta", importe_cent: 0 }];
-  let pagosTocados = false;
+  // Al elegir el cliente se pinta todo otra vez: se había marcado «Efectivo» y quién vendió, y el ticket salía con tarjeta
+  // y a nombre de quien cobra (R5, 27/12). Lo elegido dura lo que dura el ticket.
+  if (!estado.caja.length) estado.eligeCaja = {};
+  const elige = estado.eligeCaja ||= {};
+  let pagos = elige.pagos || [{ forma: "tarjeta", importe_cent: 0 }];
+  let pagosTocados = !!elige.tocados;
   if (!esGestion() || !["ticket", "simplificada", "completa"].includes(estado.docCaja)) estado.docCaja = "ticket";
 
   const pintaPagos = () => {
     const t = total();
     if (t >= LIMITE_EFECTIVO) for (const p of pagos) if (p.forma === "efectivo") p.forma = "tarjeta";
     if (!pagosTocados) pagos = [{ forma: pagos[0].forma, importe_cent: t }];
+    elige.pagos = pagos; elige.tocados = pagosTocados;
     const suma = pagos.reduce((s, p) => s + (p.importe_cent || 0), 0);
     pagosEl.replaceChildren(...limpia([
       ...(t > 0 ? pagos.map((p, i) => h("div", { class: "fila-pago" },
@@ -1589,15 +1631,20 @@ async function vistaCobrar(resumen) {
       } }, "×")))
       : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, tieneModulo("coches") || tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? "Toca un producto para añadirlo." : "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
-    quienEl.hidden = !(tieneModulo("comisiones") && estado.caja.some(sinQuien));
+    const deQuien = estado.caja.filter(sinQuien);
+    quienEl.hidden = !(tieneModulo("comisiones") && deQuien.length);
+    quien.options[0].textContent = deQuien.every((l) => l.tipo === "producto") ? `Quien cobra: ${estado.yo.nombre}`
+      : `Sin decir (${deQuien.some((l) => l.tipo === "producto") ? "el servicio no da comisión" : "nadie cobra comisión"})`;
     pintaBonos();
     pintaPagos();
   };
   const anade = (l) => { estado.caja.push(l); refresca(); };
-  // Un servicio suelto o un bono no sabe quién lo hizo (una cita, sí): sin decirlo, nadie cobra su comisión.
-  const sinQuien = (l) => l.tipo !== "producto" && !l.cita_id && !l.plan_linea_id;
+  // Un servicio suelto o un bono no sabe quién lo hizo (una cita, sí): sin decirlo, nadie cobra su comisión. Un producto
+  // no sabe quién lo vendió: sin decirlo, es de quien cobra. Lo que se elige vale para los dos (R2: el producto lo ignoraba).
+  const sinQuien = (l) => !l.cita_id && !l.plan_linea_id;
   const equipo = cat.personas.filter((p) => p.tiene_agenda);
-  const quien = h("select", {}, opciones(equipo, equipo.some((p) => p.id === estado.yo.id) ? estado.yo.id : null, "Sin decir (nadie cobra comisión)"));
+  const quien = h("select", { onchange: () => { elige.quien = Number(quien.value) || null; } },
+    opciones(equipo, elige.quien !== undefined ? elige.quien : equipo.some((p) => p.id === estado.yo.id) ? estado.yo.id : null, "Sin decir (nadie cobra comisión)"));
   const quienEl = h("label", { class: "quien-lo-hizo" }, "Quién lo ha hecho o vendido", quien);
 
   const fichas = (titulo, lista, crear) => h("section", { class: "bloque-caja" }, h("h3", {}, titulo),
@@ -3045,7 +3092,7 @@ function cobrarTratamientos(c, lineas) {
   estado.caja = lineas.map((l) => ({ tipo: "servicio", ref_id: l.servicio_id, cantidad: 1, plan_linea_id: l.id,
     descripcion: l.descripcion, precio_cent: l.precio_cent }));
   estado.clienteCaja = { id: c.id, nombre: `${c.nombre} ${c.apellidos || ""}`.trim() };
-  estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar";
+  estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; estado.eligeCaja = {};
   muestra("caja");
 }
 
@@ -4541,10 +4588,10 @@ function bloqueOcultas(r, ordenId, recarga) {
       acciones.push(f);
     }
     return h("li", { class: x.estado === "rechazada" ? "retirado" : null },
-      h("strong", {}, `${x.tipo === "pieza" ? "Pieza: " : ""}${x.descripcion}`), h("span", { class: "tenue pequeno" }, ` · ${euros(x.importe_cent)} IVA incluido · la vio ${x.detectada_quien_taller} el ${fechaHora(x.detectada_en)} `),
+      h("strong", {}, `${x.tipo === "pieza" ? "Pieza: " : ""}${x.descripcion}`), h("span", { class: "tenue pequeno" }, ` · ${r.sin_importes ? "" : `${euros(x.importe_cent)} IVA incluido · `}la vio ${x.detectada_quien_taller} el ${fechaHora(x.detectada_en)} `),
       h("span", { class: `pastilla ${x.estado === "aceptada" ? "ok" : x.estado === "rechazada" ? "mal" : "aviso"}` }, x.estado_texto), " ", cuentaAtras(x),
       x.avisado_en ? h("p", { class: "tenue pequeno" }, `Avisado ${x.aviso_medio_texto} por ${x.avisado_quien_taller} el ${fechaHora(x.avisado_en)}.`,
-        x.respuesta_en ? ` ${x.estado === "aceptada" ? "Conformidad" : "No la acepta"}: ${x.respuesta_quien}, ${x.respuesta_medio_texto}, el ${fechaHora(x.respuesta_en)}${x.con_firma ? " (firmado)" : ""}${x.respuesta_nota ? ` · ${x.respuesta_nota}` : ""}.` : "") : null,
+        x.respuesta_en ? ` ${x.estado === "aceptada" ? "Conformidad" : "No la acepta"}: ${x.respuesta_quien ? `${x.respuesta_quien}, ` : ""}${x.respuesta_medio_texto}, el ${fechaHora(x.respuesta_en)}${x.con_firma ? " (firmado)" : ""}${x.respuesta_nota ? ` · ${x.respuesta_nota}` : ""}.` : "") : null,
       acciones);
   };
   let nueva = null;
@@ -6083,6 +6130,7 @@ async function pintaGestion() {
   const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaGestion === clave ? "activa" : null, "aria-selected": String(estado.pestanaGestion === clave), onclick: () => { estado.pestanaGestion = clave; pintaGestion(); } }, titulo)));
   const recarga = async () => { await cargaCatalogo(); if (estado.vista === "gestion") await pintaGestion(); };
+  const va = pantalla.va;
   const g = dir ? await api("GET", "/api/gestion") : null;
   const vistas = {
     equipo: () => vistaEquipo(g, recarga), servicios: () => vistaServicios(g, recarga), productos: () => vistaProductos(g, recarga),
@@ -6092,7 +6140,9 @@ async function pintaGestion() {
     cartilla: () => vistaPautas(), inspeccion: () => vistaInspeccion(), "ajustes-taller": () => vistaAjustesTaller(),
     siniestros: () => vistaSiniestros(() => pintaGestion()),
   };
-  pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
+  const cuerpo = await vistas[estado.pestanaGestion]();
+  if (va !== pantalla.va) return;
+  pinta(cabecera, barra, cuerpo);
   // En la tablet la barra se desliza: que la pestaña abierta se vea siempre.
   const activa = barra.querySelector(".activa");
   if (activa && barra.scrollWidth > barra.clientWidth) barra.scrollLeft = activa.offsetLeft - barra.offsetLeft - 16;
@@ -6575,6 +6625,7 @@ function dialogoRestaurar(c, repinta) {
     h("h2", {}, `Volver al ${fecha(c.momento.slice(0, 10))} a las ${c.momento.slice(11, 16)}`),
     h("ul", { class: "efectos" },
       h("li", {}, "Todo lo que se haya hecho después (citas, cobros, fichas) deja de verse."),
+      h("li", {}, "Si después de esa copia se hicieron facturas, el programa no las conoce y repetiría sus números: búscalas y habla con tu gestoría antes de hacer otra."),
       h("li", {}, "Antes se guarda una copia del estado de ahora («Estado justo antes de restaurar»): si te equivocas, restaura esa y vuelves a como estaba."),
       h("li", {}, "Todo el equipo tendrá que volver a entrar con su PIN, también en las tablets.")),
     campoClave ? h("label", {}, "Clave de las copias (la impresa)", campoClave)
@@ -7183,7 +7234,9 @@ async function dialogoComisiones(personaId, rg) {
 
 // ---------- puesta en marcha ----------
 document.addEventListener("DOMContentLoaded", () => {
+  for (const v of VISTAS) { const f = `pinta${v[0].toUpperCase()}${v.slice(1)}`; window[f] = conTurno(v, window[f]); }
   for (const b of document.querySelectorAll("#pestanas button")) b.addEventListener("click", () => { estado.presAbierto = null; muestra(b.dataset.vista); });
+  document.getElementById("abre-guia").addEventListener("click", () => muestra("guia"));
   document.getElementById("salir").addEventListener("click", () => salirSesion(true));
   inicio().catch((e) => { principal().replaceChildren(h("p", { class: "error" }, "No se ha podido arrancar: " + e.message)); });
 });
@@ -7218,7 +7271,7 @@ function saludo() { const h0 = new Date().getHours(); return h0 < 14 ? "Buenos d
 function cobrarCita(c) {
   estado.caja = [{ tipo: "servicio", ref_id: c.servicio_id, cantidad: 1, cita_id: c.id, descripcion: `${c.servicio} · cita ${c.inicio.slice(0, 10) === hoyISO() ? "de las" : `del ${fecha(c.inicio.slice(0, 10)).slice(0, 5)} a las`} ${c.inicio.slice(11, 16)}`, precio_cent: c.precio_cent }];
   estado.clienteCaja = { id: c.cliente_id, nombre: c.cliente };
-  estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar";
+  estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; estado.eligeCaja = {};
   muestra("caja");
 }
 
@@ -7337,7 +7390,7 @@ function pintaHoyTaller(r, filas, avisos, kpi) {
     t.total_dentro ? t.dentro.filter((c) => c.coches.length).map((c) => h("div", { class: "grupo-hoy-taller" },
       h("h3", {}, h("span", { class: `pastilla ${CLASE_ESTADO_ORDEN[c.estado]}` }, c.texto), h("span", { class: "cuenta" }, String(c.coches.length))),
       h("ul", { class: "lista-coches-hoy" }, c.coches.map((x) => fila(x)))))
-      : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay ningún coche en el taller"), h("span", {}, "Cuando recibas uno, saldrá aquí con su estado.")));
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay ningún coche en el taller"), h("span", {}, "Cuando recibas uno, saldrá aquí con su estado."), esGestion() ? h("button", { type: "button", onclick: () => muestra("clientes") }, "Recibir uno: busca su ficha") : null));
   const entregas = h("section", { class: "tarjeta" }, h("h2", {}, "Entregas de hoy"),
     t.entregas_hoy.length || t.entregados_hoy.length ? h("ul", { class: "lista-coches-hoy" },
       t.entregas_hoy.map((x) => fila(x, h("span", { class: `pastilla ${x.estado === "listo" ? "ok" : "aviso"}` }, x.estado === "listo" ? "Listo para entregar" : "Todavía no está listo"))),
@@ -7936,10 +7989,11 @@ async function pintaInformes() {
   if (!pestanas.some((p) => p[0] === estado.pestanaInformes)) estado.pestanaInformes = "resumen";
   const barra = h("div", { class: "pestanas no-imprimir", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaInformes === clave ? "activa" : null, "aria-selected": String(estado.pestanaInformes === clave), onclick: () => { estado.pestanaInformes = clave; pintaInformes(); } }, titulo)));
+  const va = pantalla.va;
   principal().setAttribute("aria-busy", "true");
   try {
     const vista = await { resumen: vistaResumenInformes, gastos: vistaGastos, impuestos: vistaImpuestos }[estado.pestanaInformes]();
-    if (estado.vista === "informes") pinta(cabecera, barra, vista);
+    if (va === pantalla.va) pinta(cabecera, barra, vista);
   } finally { principal().removeAttribute("aria-busy"); }
 }
 

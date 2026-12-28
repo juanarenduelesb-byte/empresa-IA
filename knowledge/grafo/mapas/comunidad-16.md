@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 16
-miembros: 29
-cohesion: 0.18
+miembros: 26
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 16 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
+# Comunidad 16 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
 
-29 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
@@ -27,12 +27,9 @@ tags:
 - [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
 - [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
-- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 
 ## Decisiones

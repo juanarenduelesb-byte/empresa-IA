@@ -74,6 +74,7 @@ function pintaEntrar() {
 async function carga() {
   est.datos = await api("GET", "/api/socio/clases");
   document.title = `Reservar clases · ${est.datos.centro}`;
+  if (/inventad|\bdemo\b/i.test(est.datos.centro)) document.querySelector("footer.pie").textContent = "Página de reservas del centro. Datos de demostración inventados.";
   pintaClases();
 }
 

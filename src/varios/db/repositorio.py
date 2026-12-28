@@ -689,6 +689,17 @@ class Repositorio:
         corte tras la llamada deshace esa marca (revisión de Q9: se podía abrir el parte dos veces)."""
         return (ap.usada_en is not None or self.hubo_intento(ap.id)) and not self._intento_descartado(ap.id)
 
+    def aprobado_sin_abrir(self) -> set[uuid.UUID]:
+        """R4: los que tienen la apertura aprobada y aún no se ha llamado. Con todo parado (también al restaurar una
+        copia) son los que se abrirán solos en cuanto se quite la parada: una persona tiene que verlos antes."""
+        dadas = self.sesion.execute(select(Aprobacion, Solicitud.estado, Tarea.estado).where(
+            Aprobacion.cliente_id == self.cliente_id, Aprobacion.capacidad == "aseguradora.abrir_parte",
+            Aprobacion.decision == "aprobada", Tarea.id == Aprobacion.tarea_id,
+            Solicitud.id == Aprobacion.solicitud_id))
+        return {a.solicitud_id for a, encargo, tarea in dadas
+                if encargo in ESTADOS_CON_TAREAS and tarea in ("queued", "running")
+                and a.id == self._ultima_aprobacion_de_tarea(a.tarea_id).id and not self.intentada(a)}
+
     def rehacer_desde(self, tarea_id: uuid.UUID, motivo: str) -> None:
         """Q9: un paso del plan y todos los que dependen de él vuelven a `queued`. No es un cambio de estado libre
         (objetos.json no deja salir de `succeeded` ni de `cancelled`): solo vale en un encargo que se rehízo, antes de

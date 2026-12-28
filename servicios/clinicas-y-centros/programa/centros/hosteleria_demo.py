@@ -99,11 +99,20 @@ ELABORACIONES = [
     ("Romesco", "g", 1000, [("Pimiento rojo", 450, 18), ("Tomate", 300, 5), ("Almendra molida", 120, 0), ("Aceite de oliva virgen extra", 160, 0), ("Vinagre de Jerez", 30, 0), ("Ajo", 15, 15)]),
     ("Salsa de vino tinto", "ml", 1200, [("Vino tinto para cocinar", 1500, 0), ("Cebolla", 300, 12), ("Apio", 80, 20), ("Mantequilla", 60, 0)]),
 ]
+# Una sola freidora para todo: lo que se fríe puede llevar trazas de lo demás. Es lo primero que mira un cocinero (R2).
+FREIDORA = {1: "las croquetas y los calamares, que llevan harina", 3: "las croquetas, que llevan huevo",
+            7: "las croquetas, que llevan leche", 14: "los calamares"}
+
+
+def _freidora(*codigos: int) -> list[tuple[int, str]]:
+    return [(c, f"Se fríe en la misma freidora que {FREIDORA[c]}") for c in codigos]
+
+
 # apartado, nombre, descripción, precio, receta de una ración, «puede contener»
 PLATOS = [
-    ("Para picar", "Croquetas de jamón", "Seis unidades", 11.50, [("@Bechamel de croquetas", 210, 0), ("Jamón ibérico", 28, 0), ("Huevos", 0.6, 0), ("Pan rallado", 45, 0), ("Aceite de girasol", 40, 0)], []),
-    ("Para picar", "Patatas bravas", "", 7.50, [("Patata", 280, 18), ("Salsa brava", 60, 0), ("Aceite de girasol", 45, 0)], []),
-    ("Para picar", "Patatas con alioli", "", 7.50, [("Patata", 280, 18), ("@Alioli", 60, 0), ("Aceite de girasol", 45, 0)], []),
+    ("Para picar", "Croquetas de jamón", "Seis unidades", 11.50, [("@Bechamel de croquetas", 210, 0), ("Jamón ibérico", 28, 0), ("Huevos", 0.6, 0), ("Pan rallado", 45, 0), ("Aceite de girasol", 40, 0)], _freidora(14)),
+    ("Para picar", "Patatas bravas", "", 7.50, [("Patata", 280, 18), ("Salsa brava", 60, 0), ("Aceite de girasol", 45, 0)], _freidora(1, 3, 7, 14)),
+    ("Para picar", "Patatas con alioli", "", 7.50, [("Patata", 280, 18), ("@Alioli", 60, 0), ("Aceite de girasol", 45, 0)], _freidora(1, 7, 14)),
     ("Para picar", "Ensaladilla con gambas", "", 9.80, [("Patata", 160, 18), ("Gambas", 45, 40), ("@Mayonesa de la casa", 60, 0), ("Huevos", 0.5, 0)], []),
     ("Para picar", "Tabla de quesos", "Con nueces y miel", 16.00, [("Queso manchego curado", 90, 4), ("Queso de cabra", 70, 0), ("Nueces peladas", 25, 0), ("Miel", 15, 0), ("Pan de hogaza", 80, 0)], []),
     ("Para picar", "Jamón ibérico", "Con pan de hogaza y tomate", 22.00, [("Jamón ibérico", 90, 12), ("Pan de hogaza", 90, 0), ("Tomate", 60, 10), ("Aceite de oliva virgen extra", 10, 0)], []),
@@ -116,7 +125,7 @@ PLATOS = [
     ("Entrantes", "Ensalada de queso de cabra", "Con nueces", 13.50, [("Lechuga y brotes", 90, 8), ("Queso de cabra", 90, 0), ("Nueces peladas", 25, 0), ("Miel", 12, 0), ("@Vinagreta de mostaza y miel", 30, 0)], []),
     ("Entrantes", "Tomate con atún", "", 15.00, [("Tomate", 250, 5), ("Atún rojo", 70, 8), ("Aceite de oliva virgen extra", 20, 0), ("Cebolla", 20, 12)], []),
     ("Entrantes", "Trigueros con romesco", "", 12.00, [("Espárragos trigueros", 200, 20), ("@Romesco", 70, 0), ("Aceite de oliva virgen extra", 12, 0)], []),
-    ("Entrantes", "Huevos rotos con jamón", "", 14.00, [("Patata", 260, 18), ("Huevos", 2, 0), ("Jamón ibérico", 40, 0), ("Aceite de girasol", 50, 0)], []),
+    ("Entrantes", "Huevos rotos con jamón", "", 14.00, [("Patata", 260, 18), ("Huevos", 2, 0), ("Jamón ibérico", 40, 0), ("Aceite de girasol", 50, 0)], _freidora(1, 7, 14)),
     ("Entrantes", "Pimientos rojos con anchoas", "", 13.00, [("Pimiento rojo", 200, 18), ("Anchoas en aceite", 30, 10), ("Aceite de oliva virgen extra", 15, 0)], []),
     ("Entrantes", "Setas a la plancha", "Con ajo y perejil", 12.50, [("Setas", 220, 10), ("Ajo", 6, 15), ("Perejil", 5, 20), ("Aceite de oliva virgen extra", 20, 0)], []),
     ("Entrantes", "Garbanzos con chorizo", "Plato de cuchara", 12.00, [("Garbanzos", 90, 0), ("Chorizo", 50, 0), ("@Sofrito", 90, 0), ("Pimentón de la Vera", 2, 0)], []),
@@ -124,7 +133,7 @@ PLATOS = [
     ("Pescados", "Merluza en salsa verde", "", 19.50, [("Merluza", 200, 30), ("@Salsa verde", 160, 0), ("Espárragos trigueros", 40, 20)], []),
     ("Pescados", "Merluza a la plancha", "Con ensalada", 18.00, [("Merluza", 200, 30), ("Lechuga y brotes", 50, 8), ("Limón", 30, 0), ("Aceite de oliva virgen extra", 20, 0)], []),
     ("Pescados", "Bacalao con sofrito", "", 19.00, [("Bacalao desalado", 190, 12), ("@Sofrito", 140, 0), ("Aceite de oliva virgen extra", 20, 0)], []),
-    ("Pescados", "Calamares a la andaluza", "Con alioli", 14.50, [("Calamar", 200, 22), ("Harina de trigo", 50, 0), ("@Alioli", 40, 0), ("Aceite de girasol", 60, 0), ("Limón", 40, 0)], [(4, "Se fríe en la misma freidora que el pescado")]),
+    ("Pescados", "Calamares a la andaluza", "Con alioli", 14.50, [("Calamar", 200, 22), ("Harina de trigo", 50, 0), ("@Alioli", 40, 0), ("Aceite de girasol", 60, 0), ("Limón", 40, 0)], _freidora(7)),
     ("Pescados", "Mejillones al vapor", "", 11.50, [("Mejillones", 500, 0), ("Vino blanco para cocinar", 80, 0), ("Limón", 30, 0)], []),
     ("Pescados", "Tataki de atún", "Con salsa de soja", 23.50, [("Atún rojo", 160, 8), ("Salsa de soja", 30, 0), ("Lechuga y brotes", 25, 8)], [(11, "Se corta en la mesa donde se preparan los panes con sésamo")]),
     ("Pescados", "Arroz con gambas", "Mínimo dos personas. Precio por persona", 18.50, [("Arroz bomba", 100, 0), ("Gambas", 110, 40), ("Caldo de pescado", 350, 0), ("@Sofrito", 70, 0), ("Aceite de oliva virgen extra", 20, 0)], []),

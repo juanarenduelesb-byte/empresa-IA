@@ -153,12 +153,14 @@ def validar(respuesta: str, mensaje: str) -> Extraccion:
 
 # --- modelo simulado -------------------------------------------------------------------------------------
 CASOS = RAIZ / "processes" / "referencia-seguros-apertura-siniestros" / "casos" / "casos.json"
+CASOS_NUEVOS = CASOS.with_name("casos-nuevos.json")  # Q14: 30 más, sin revisar por un tramitador
 
 
 def simulado_de_casos() -> ProveedorSimulado:
-    """SIMULADO: no lee nada. Si el mensaje es uno de los 20 casos, devuelve sus hechos anotados; si no, todo a null.
+    """SIMULADO: no lee nada. Si el mensaje es uno de los casos, devuelve sus hechos anotados; si no, todo a null.
     Prueba el recorrido, no la capacidad de entender mensajes."""
-    casos = {c["mensaje"]: c["hechos"] for c in json.loads(CASOS.read_text(encoding="utf-8"))["casos"]}
+    casos = {c["mensaje"]: c["hechos"] for archivo in (CASOS, CASOS_NUEVOS)
+             for c in json.loads(archivo.read_text(encoding="utf-8"))["casos"]}
 
     def responder(p: Peticion) -> str:
         anotado = casos.get(json.loads(p.mensaje)["mensaje"])

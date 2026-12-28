@@ -37,11 +37,12 @@ import re
 import sqlite3
 import unicodedata
 import zipfile
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from xml.etree import ElementTree as ET
 
 from . import agenda, gestion, limpio, stock
-from .clientes import crear_cliente, validar_ficha
+from .clientes import _sin_nada, _validar_basicos, crear_cliente, validar_ficha
 from .db import transaccion
 from .errores import DatoNoValido, ErrorCentro, NoEncontrado
 
@@ -245,7 +246,10 @@ def _xlsx(datos: bytes, hoja: str | None) -> tuple[list[str], str, list[list[str
         if not hojas:
             raise DatoNoValido("El Excel no tiene hojas.")
         nombres = [n for n, _ in hojas]
-        elegida = hoja if hoja in nombres else nombres[0]
+        # Sin elegir hoja, la primera que tenga algo: con la primera en blanco no se llegaba a poder elegir otra
+        elegida = hoja if hoja in nombres else next(
+            (n for n, r in hojas if any(x.text for x in ET.fromstring(zf.read(r)).iter()
+                                        if x.tag.endswith(("}v", "}t")))), nombres[0])
         ruta = dict(hojas)[elegida]
         grid: dict[tuple[int, int], str] = {}
         maxr = maxc = -1
@@ -519,11 +523,19 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil
 
 # ---------- convertir cada celda ----------
 
+MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+MES_EN_LETRA = re.compile(r"(\d{1,2}) (?:de )?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?"
+                          r"|jul(?:io)?|ago(?:sto)?|sept?(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)"
+                          r" (?:del? )?(\d{4}|\d{2})")
+
+
 def fecha(texto: str, campo: str, futura: bool = False) -> str | None:
     """Fecha en AAAA-MM-DD. `futura`: puede ser de los años que vienen (una ITV, una cita), así que «27» es 2027."""
     t = (texto or "").strip()
     if not t:
         return None
+    if m := MES_EN_LETRA.fullmatch(normaliza(t)):  # «12-mar-88», como lo guarda Excel en español
+        t = f"{m.group(1)}/{MESES.index(m.group(2)[:3]) + 1}/{m.group(3)}"
     t = t.split(" ")[0].split("T")[0]
     for formato in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y", "%d-%m-%y", "%Y/%m/%d"):
         try:
@@ -550,7 +562,9 @@ def con_coma(texto: str) -> str:
 
 
 def centimos(texto: str, campo: str, maximo: int = 10_000_000) -> int | None:
-    t = (texto or "").strip().replace("€", "").replace("EUR", "").replace("eur", "").replace(" ", "")
+    t = re.sub(r"(?i)€|euros?|eur|\s", "", texto or "")
+    t = re.sub(r"(?<=\d)[.,]-+$", "", t)  # «25.-», como en muchas tarifas
+    t = re.sub(r"(?<=\d)['´`’](?=\d{1,2}$)", ",", t)  # «25'50», como se escribe a mano
     if not t:
         return None
     # «12,350» y «0.350» son tarifas con tres decimales: leídas como millares, 35 céntimos pasaban a 350 euros.
@@ -591,6 +605,11 @@ def minutos(texto: str, campo: str = "Duración") -> int | None:
     t = normaliza(texto or "")
     if not t:
         return None
+    t = re.sub(r"^hora (?=y )", "1 hora ", t)  # «hora y media»
+    t = re.sub(r"\b(?:un[ao]?|(dos)|(tres)) (?=h|m)", lambda m: "2 " if m.group(1) else "3 " if m.group(2) else "1 ", t)
+    t = re.sub(r"^tres cuartos( de hora)?$", "45", re.sub(r"^media hora$", "30", re.sub(r"^cuarto de hora$", "15", t)))
+    for dicho, son in ((" y media", " 30"), (" y cuarto", " 15"), (" y tres cuartos", " 45")):
+        t = re.sub(rf"(?<=h|a|s){dicho}$", son, t)
     if m := re.fullmatch(r"(\d{1,2}) (\d{2})", t) if ":" in (texto or "") else None:  # 1:30
         total = int(m.group(1)) * 60 + int(m.group(2))
     elif m := re.fullmatch(r"(?:(\d+(?: \d+)?) ?(?:h|hora|horas))? ?(?:(\d+) ?(?:m|min|minutos|mins)?)?", t):
@@ -637,7 +656,9 @@ def _cliente(c: dict[str, str], perfil) -> dict:
             apellidos, nombre = (x.strip() for x in completo.split(",", 1))
         else:
             partes = completo.split()
-            nombre, apellidos = partes[0], " ".join(partes[1:])
+            # «Mª Carmen Gil» se llama Mª Carmen: con «Mª» de nombre, los mensajes la saludaban así
+            n = 2 if len(partes) > 2 and normaliza(partes[0]) in ("ma", "m", "m a") else 1
+            nombre, apellidos = " ".join(partes[:n]), " ".join(partes[n:])
     if not nombre:
         raise DatoNoValido("Falta el nombre.")
     email = c.get("email") or None
@@ -673,9 +694,14 @@ def _cliente(c: dict[str, str], perfil) -> dict:
             ficha[cf.clave] = valor
     if perfil is not None:
         ficha = validar_ficha(ficha, perfil.campos_ficha)
-    for campo, etiqueta in (("avisos", "Alergias o avisos"), ("notas", "Notas"), ("fiscal_direccion", "Dirección")):
-        if len(c.get(campo, "")) > 2000:
-            raise DatoNoValido(f"{etiqueta}: pasa de 2.000 caracteres.")
+    # Los mismos topes que la pantalla de la ficha: lo que entrara más largo ya no se podría volver a guardar.
+    for campo, etiqueta, tope in (("avisos", "Alergias o avisos", 500), ("notas", "Notas", 2000),
+                                  ("telefono", "Teléfono", 30), ("email", "Correo", 120), ("fiscal_nif", "NIF", 20),
+                                  ("fiscal_direccion", "Dirección", 200)):
+        if len(c.get(campo) or "") > tope:
+            raise DatoNoValido(f"{etiqueta}: pasa de {tope:,} caracteres.".replace(",", "."))
+    if len(apellidos) > 120:
+        raise DatoNoValido("Apellidos: pasan de 120 caracteres.")
     datos = {
         "nombre": nombre[:120], "apellidos": apellidos or None, "telefono": tel, "email": email,
         "fecha_nacimiento": fecha(c.get("fecha_nacimiento", ""), "Fecha de nacimiento"),
@@ -687,7 +713,9 @@ def _cliente(c: dict[str, str], perfil) -> dict:
     if datos["fecha_nacimiento"] and datos["fecha_nacimiento"] > date.today().isoformat():
         raise DatoNoValido("Fecha de nacimiento: es posterior a hoy.")
     if datos["fiscal_nif"] or datos["fiscal_direccion"]:
-        datos["fiscal_nombre"] = " ".join(x for x in (nombre, apellidos) if x)
+        datos["fiscal_nombre"] = " ".join(x for x in (nombre, apellidos) if x)[:120]
+    # Lo que la ficha no admite se dice en su fila: al guardar, paraba la importación entera sin decir cuál era.
+    _validar_basicos({k: v for k, v in datos.items() if k != "ficha"})
     return datos
 
 
@@ -697,17 +725,77 @@ def _es_total(fila: list[str]) -> bool:
     return len(llenas) <= 2 and bool(llenas) and re.match(r"(?i)(sub)?total(es)?\b", llenas[0].strip()) is not None
 
 
+# Lo que se escribe para no dejar la casilla en blanco. No es un dato, y dejaba fuera la ficha entera.
+SIN_DATO = {"", "no", "no tiene", "no hay", "no consta", "no da", "no facilita", "no sabe", "ninguno", "ninguna", "n a",
+            "na", "nc", "ns", "s n", "sn", "x", "xx", "xxx", "pendiente", "desconocido", "falta", "sin datos",
+            "sin dato", "sin telefono", "sin movil", "sin correo", "sin email", "sin mail"}
+FECHA_VACIA = re.compile(r"0{1,4}[/.-]0{1,2}[/.-]0{1,4}|0?1[/.-]0?1[/.-](1900|0001)|(1900|0001)-01-0[01]|1899-12-3[01]"
+                         r"|3[01][/.-]12[/.-]1899")
+TELEFONO = re.compile(r"(?:(?:\+|00)?34[\s.-]*)?[6-9](?:[\s.-]*\d){8}(?!\d)")
+
+
+def _sin_dato(texto: str) -> bool:
+    return normaliza(texto) in SIN_DATO
+
+
+# «Intolerante al amoniaco» o «reacción al tinte» son lo mismo para quien va a dar la cita (R5, 27/12)
+HABLA = re.compile(r"(?i)al[eé]rg|intoleran|anafil|reacci[oó]n(?:es)? (?:al?|con|por)\b")
+
+
+def _habla_de_alergia(notas: str) -> bool:
+    """«Sin alergias conocidas» no es una alergia: una alarma falsa enseña a no mirar las de verdad. Si duda, sí."""
+    if not re.search(HABLA, notas):
+        return False
+    if re.search(r"(?i)\b(salvo|excepto|menos|pero|aunque|solo|s[oó]lo)\b", notas):
+        return True
+    que = r"(?:alergi(?:a|as|co|ca)|intoleran(?:cia|cias|te))"
+    que = rf"{que}(?: (?:ni|o|y|e) (?:es |tiene )?{que})?"
+    niega = re.compile(r"(?:(?:sin|no|ninguna|niega|no (?:tiene|hay|refiere|consta|constan|presenta)|no es)"
+                       rf"(?: ninguna| ningun tipo de)? {que}(?: conocidas?| a nada| alguna)?"
+                       rf"|{que} (?:no|ninguna|ningunas|no tiene|ninguna conocida|no conocidas?|no constan?))")
+    trozos = [normaliza(x) for x in re.split(r"[.;,\n·]", notas) if re.search(HABLA, x)]
+    return not all(niega.fullmatch(x) for x in trozos)
+
+
 def _arregla_cliente(c: dict[str, str]) -> tuple[dict[str, str], str | None]:
-    """Lo que en una libreta es normal y aquí dejaba fuera la ficha entera: dos teléfonos en la misma casilla y un
-    cumpleaños sin año. No se pierde nada: lo que no cabe en su sitio va a las notas, y se avisa."""
+    """Lo que en una libreta es normal y aquí dejaba fuera la ficha entera: dos teléfonos en la misma casilla, un
+    cumpleaños sin año, «no tiene» en el correo. No se pierde nada: lo que no cabe en su sitio va a las notas, y se
+    avisa."""
     c, a_notas = dict(c), []
-    tel = c.get("telefono", "")
-    trozos = [x.strip() for x in re.split(r"[/;,]|\s+[yo-]\s+", tel) if x.strip()]
-    if len(trozos) > 1 and all(len(re.sub(r"\D", "", x)) >= 9 for x in trozos):
+    for campo in ("telefono", "email", "fecha_nacimiento", "fiscal_nif", "fiscal_direccion"):
+        if c.get(campo) and _sin_dato(c[campo]):
+            c[campo] = ""
+    tel = re.sub(r"^(\d{9,})\.0$", r"\1", c.get("telefono", ""))  # un teléfono que pasó por una hoja de cálculo
+    if re.fullmatch(r"\d[.,]?\d*[eE]\+?\d+", tel):  # «6,11E+08»: Excel ha guardado la cuenta, y no el teléfono
+        cifras, ceros = re.split(r"[eE]\+?", tel)
+        entero_, _, resto = cifras.replace(",", ".").partition(".")
+        if len(resto) == int(ceros):  # están todas
+            tel = entero_ + resto
+        else:
+            tel, _ = "", a_notas.append(f"Teléfono sin todas sus cifras (así venía en el archivo): {tel}")
+    if tel and re.fullmatch(r"(\d)\1{5,}", re.sub(r"\D", "", tel)):  # 000000000 o 999999999: relleno
+        tel, _ = "", a_notas.append(f"Teléfono: {tel}")
+    if tel:
+        c["telefono"] = tel
+    elif "telefono" in c:
+        c["telefono"] = ""
+    trozos = [x.strip() for x in re.split(r"[/;,\n]|\s+[yo-]\s+", tel) if x.strip()]
+    if not (len(trozos) > 1 and all(len(re.sub(r"\D", "", x)) >= 9 for x in trozos)):
+        trozos = [x.strip() for x in TELEFONO.findall(tel)]  # «611… 622…», «611… (madre) 622… (hija)»
+        if (len(trozos) == 1 and len(tel) > 30) or (len(trozos) > 1 and re.search(r"[^\W\d_]{2}", tel)):
+            a_notas.append(f"Teléfono: {' '.join(tel.split())}")  # con lo que dice de cada uno
+            c["telefono"], trozos = next((x for x in trozos if re.sub(r"\D", "", x)[-9] in "67"), trozos[0]), []
+    if len(trozos) > 1:
         movil = next((x for x in trozos if re.sub(r"\D", "", x)[-9:][0] in "67"), trozos[0])
         c["telefono"] = movil
         a_notas.append("Otro teléfono: " + ", ".join(x for x in trozos if x != movil))
+    correos = [x for x in re.split(r"[\s;,/]+", c.get("email", "")) if x]
+    if len(correos) > 1 and all("@" in x for x in correos):
+        c["email"] = correos[0]
+        a_notas.append("Otro correo: " + ", ".join(correos[1:]))
     nacio = c.get("fecha_nacimiento", "").strip()
+    if FECHA_VACIA.fullmatch(nacio.split(" ")[0]):  # la fecha que ponen otros programas cuando no la saben
+        nacio = c["fecha_nacimiento"] = ""
     if nacio:
         try:
             fecha(nacio, "Fecha de nacimiento")
@@ -716,11 +804,21 @@ def _arregla_cliente(c: dict[str, str]) -> tuple[dict[str, str], str | None]:
                 c["fecha_nacimiento"] = ""
                 a_notas.append(f"Cumpleaños: {nacio}")
     avisos = ["A las notas: " + " · ".join(a_notas)] if a_notas else []
-    if not c.get("avisos") and re.search(r"(?i)al[eé]rg", c.get("notas", "")):
+    if _sin_nada(c.get("avisos", "")):
+        c["avisos"] = ""
+    notas, alerta = c.get("notas", ""), c.get("avisos", "")
+    if _habla_de_alergia(notas) and normaliza(notas) not in normaliza(alerta):
         # En «Observaciones» nadie la ve al dar la cita; en «Alergias o avisos» sale en la agenda
-        c["avisos"] = c["notas"]
+        alerta = f"{notas} · {alerta}" if alerta else notas
         avisos.append("Habla de una alergia: también va a «Alergias o avisos», que se ve en la agenda")
-    c["notas"] = " · ".join(x for x in [c.get("notas", ""), *a_notas] if x)
+    if len(alerta) > 500:  # en la agenda no cabe entero: lo que falta, en las notas
+        if normaliza(alerta) not in normaliza(notas) and alerta != notas:
+            a_notas.append(f"Alergias o avisos: {alerta}")
+        alerta = alerta[:470].rstrip() + "… (sigue en las notas)"
+        avisos.append("El aviso es largo: entero, en las notas")
+    if alerta:
+        c["avisos"] = alerta
+    c["notas"] = " · ".join(x for x in [notas, *a_notas] if x)
     return c, ". ".join(avisos) or None
 
 
@@ -740,6 +838,8 @@ def _plato(c: dict[str, str]) -> dict:
     if len(nombre) < 2:
         raise DatoNoValido("Falta el nombre del plato.")
     precio = _precio_de_tarifa(c.get("precio", ""))
+    if len(c.get("categoria", "").strip()) == 1:
+        raise DatoNoValido("El apartado de la carta lleva entre 2 y 40 letras.")
     if precio is None and not c.get("categoria"):
         raise DatoNoValido("Solo trae el nombre. Si es el título de un apartado, está bien que no entre.")
     return {"nombre": nombre[:80], "categoria": c.get("categoria", "")[:40] or None, "precio_cent": precio}
@@ -1057,27 +1157,41 @@ def _repetida(conn: sqlite3.Connection, tipo: str, datos: dict, vistos: dict) ->
         claves += [("email", email)] if email else []
         if not claves:
             claves = [("nombre", normaliza(f"{datos['nombre']} {datos['apellidos'] or ''}"))]
+        quien = f"{datos['nombre']} {datos['apellidos'] or ''}".strip()
+
+        def otra(nombre: str) -> str:
+            # Una madre y su hija con el mismo teléfono: se quedaba fuera la segunda y parecía un duplicado sin más
+            return "" if normaliza(nombre).split()[:1] == normaliza(quien).split()[:1] else (
+                f" Allí se llama «{nombre}»: si es otra persona, dala de alta a mano.")
+
         for k, v in claves:
             if (k, v) in vistos:
-                return f"Repetido en el archivo (fila {vistos[(k, v)]})."
+                return f"Repetido en el archivo (fila {vistos[(k, v)]})." + otra(vistos[("de", k, v)])
         if "_tels" not in vistos:  # una sola lectura por vista previa
-            vistos["_tels"] = {_digitos(f["telefono"]) for f in conn.execute("SELECT telefono FROM cliente")}
-            vistos["_nombres"] = {normaliza(f"{f['nombre']} {f['apellidos'] or ''}")
-                                  for f in conn.execute("SELECT nombre, apellidos FROM cliente")}
+            hay = [(f"{f['nombre']} {f['apellidos'] or ''}".strip(), _digitos(f["telefono"]),
+                    (f["email"] or "").lower())
+                   for f in conn.execute("SELECT nombre, apellidos, telefono, email FROM cliente")]
+            vistos["_tels"] = {t: n for n, t, _ in hay}
+            vistos["_correos"] = {e: n for n, _, e in hay if e}
+            vistos["_nombres"] = {normaliza(n) for n, _, _ in hay}
         if len(tel) >= 9 and tel in vistos["_tels"]:
-            return "Ya existe un cliente con ese teléfono."
-        if email and conn.execute("SELECT 1 FROM cliente WHERE lower(email) = ?", (email,)).fetchone():
-            return "Ya existe un cliente con ese correo."
+            return "Ya existe un cliente con ese teléfono." + otra(vistos["_tels"][tel])
+        if email and email in vistos["_correos"]:
+            return "Ya existe un cliente con ese correo." + otra(vistos["_correos"][email])
         if claves[0][0] == "nombre" and claves[0][1] in vistos["_nombres"]:
             return "Ya existe un cliente con ese nombre (y la fila no trae teléfono ni correo para distinguirlo)."
+        vistos.update({("de", k, v): quien for k, v in claves})
         return claves
     if tipo in ("servicios", "productos", "platos", "ingredientes"):
         clave = ("nombre", normaliza(datos["nombre"]))
         if clave in vistos:
-            return f"Repetido en el archivo (fila {vistos[clave]})."
+            otro = "precio_cent" in datos and vistos[("precio", clave)] != datos["precio_cent"]
+            return f"Repetido en el archivo (fila {vistos[clave]})." + (
+                " Tiene otro precio: si es otra cosa, dale otro nombre («Corte caballero»)." if otro else "")
         tabla = TABLA[tipo]
         if any(normaliza(f["nombre"]) == clave[1] for f in conn.execute(f"SELECT nombre FROM {tabla}")):  # noqa: S608
             return f"Ya existe un {tabla} con ese nombre."
+        vistos[("precio", clave)] = datos.get("precio_cent")
         return [clave]
     if tipo == "citas":
         clave = ("cita", datos["cliente_id"], datos["inicio"])
@@ -1217,7 +1331,7 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
     equipo = _Equipo(conn) if tipo == "citas" else None
     vistos: dict = {}
     salida = []
-    codigos = None
+    codigos = apartado = None
     dinero = [c for c in _DINERO if c in columnas]
     con_punto = punto_decimal([_celdas(f, columnas)[c] for f in datos_filas for c in dinero])
     for n, fila in enumerate(datos_filas, start=primera):
@@ -1241,6 +1355,13 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
                 if not celdas.get("duracion"):
                     aviso = f"No dice cuánto dura: entra con {DURACION_SIN_DECIR} minutos. Cámbialo en «Servicios»."
             elif tipo == "platos":
+                if "categoria" not in columnas:  # sin esa columna, el apartado es la línea sola de encima («POSTRES»)
+                    titulo_solo = " ".join(celdas["nombre"].split())
+                    if len([x for x in fila if x.strip()]) == 1 and 2 <= len(titulo_solo) <= 40:
+                        apartado = titulo_solo.capitalize() if titulo_solo.isupper() else titulo_solo
+                        raise DatoNoValido(f"Es el título de un apartado: lo de debajo va a «{apartado}». Si era un"
+                                           " plato, ponle su precio.")
+                    celdas["categoria"] = apartado or ""
                 datos = _plato(celdas)
             elif tipo == "ingredientes":
                 datos, aviso = _ingrediente(celdas)
@@ -1319,6 +1440,15 @@ def resumen_vista(v: dict) -> dict:
 
 # ---------- importar y deshacer ----------
 
+@contextmanager
+def _en_la_fila(n: int):
+    """Si una fila no se puede guardar, no se guarda ninguna: que se sepa cuál hay que arreglar."""
+    try:
+        yield
+    except DatoNoValido as e:
+        raise DatoNoValido(f"No se ha importado nada. Fila {n}: {e}") from e
+
+
 def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas: dict[str, int],
              archivo: str, persona_id: int, hoja: str | None = None, con_titulos: bool = True,
              perfil=None, ahora: str | None = None) -> dict:
@@ -1334,57 +1464,59 @@ def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], column
              v["errores"])).lastrowid
         tabla = TABLA[tipo]
         for f in v["filas"]:
-            if "cambia" in f:  # no es un alta: «Deshacer» no lo toca
-                dura = f["datos"]["duracion_min"] if f["celdas"].get("duracion") else None
-                gestion.cambiar_servicio(conn, f["cambia"], precio_cent=f["datos"]["precio_cent"], duracion_min=dura)
-            if f["estado"] != "nueva":
-                continue
-            d = f["datos"]
-            if tipo == "clientes":
-                ref = crear_cliente(conn, campos=perfil.campos_ficha if perfil is not None else None, **d)
-            elif tipo == "servicios":
-                ref = gestion.alta_servicio(conn, d["nombre"], d["duracion_min"], d["precio_cent"])
-            elif tipo == "productos":
-                ref = gestion.alta_producto(conn, d["nombre"], d["precio_cent"], d["stock_minimo"], persona_id)
-                if d["stock"]:
-                    stock.entrada(conn, ref, d["stock"], persona_id, f"Importado de «{archivo[:60]}»")
-            elif tipo == "citas":
-                ref = _dar_cita(conn, d)  # la vista ya ha comprobado que cabe, en este mismo orden
-            elif tipo == "vehiculos":
-                from . import vehiculos
+            with _en_la_fila(f["fila"]):
+                if "cambia" in f:  # no es un alta: «Deshacer» no lo toca
+                    dura = f["datos"]["duracion_min"] if f["celdas"].get("duracion") else None
+                    gestion.cambiar_servicio(conn, f["cambia"], precio_cent=f["datos"]["precio_cent"],
+                                             duracion_min=dura)
+                if f["estado"] != "nueva":
+                    continue
+                d = f["datos"]
+                if tipo == "clientes":
+                    ref = crear_cliente(conn, campos=perfil.campos_ficha if perfil is not None else None, **d)
+                elif tipo == "servicios":
+                    ref = gestion.alta_servicio(conn, d["nombre"], d["duracion_min"], d["precio_cent"])
+                elif tipo == "productos":
+                    ref = gestion.alta_producto(conn, d["nombre"], d["precio_cent"], d["stock_minimo"], persona_id)
+                    if d["stock"]:
+                        stock.entrada(conn, ref, d["stock"], persona_id, f"Importado de «{archivo[:60]}»")
+                elif tipo == "citas":
+                    ref = _dar_cita(conn, d)  # la vista ya ha comprobado que cabe, en este mismo orden
+                elif tipo == "vehiculos":
+                    from . import vehiculos
 
-                ref = vehiculos.crear(conn, d["cliente_id"], {k: v for k, v in d.items() if k != "cliente_id"},
-                                      persona_id, momento=datetime.fromisoformat(ahora or _ahora()),
-                                      origen_km="importado")
-            elif tipo == "partidas":
-                from . import banco_precios
+                    ref = vehiculos.crear(conn, d["cliente_id"], {k: v for k, v in d.items() if k != "cliente_id"},
+                                          persona_id, momento=datetime.fromisoformat(ahora or _ahora()),
+                                          origen_km="importado")
+                elif tipo == "partidas":
+                    from . import banco_precios
 
-                ref = banco_precios.crear(conn, d, momento=datetime.fromisoformat(ahora or _ahora()))
-            elif tipo == "platos":  # fuera de la carta: hasta que tenga receta no se sabe qué alérgenos lleva
-                from . import carta
+                    ref = banco_precios.crear(conn, d, momento=datetime.fromisoformat(ahora or _ahora()))
+                elif tipo == "platos":  # fuera de la carta: hasta que tenga receta no se sabe qué alérgenos lleva
+                    from . import carta
 
-                ref = carta.guardar_plato(conn, persona_id, ahora or _ahora(), {
-                    "tipo": "plato", "nombre": d["nombre"], "categoria": d["categoria"], "rinde_d": 10,
-                    "precio_cent": d["precio_cent"], "en_carta": False, "lineas": []})
-            elif tipo == "ingredientes":
-                from . import carta
+                    ref = carta.guardar_plato(conn, persona_id, ahora or _ahora(), {
+                        "tipo": "plato", "nombre": d["nombre"], "categoria": d["categoria"], "rinde_d": 10,
+                        "precio_cent": d["precio_cent"], "en_carta": False, "lineas": []})
+                elif tipo == "ingredientes":
+                    from . import carta
 
-                ref = carta.crear_ingrediente(conn, persona_id, ahora or _ahora(), d["nombre"], d["unidad"])
-            elif tipo == "ventas":
-                ref = conn.execute(
-                    "INSERT INTO venta_importada (importacion_id, cliente_id, fecha, concepto, importe_cent,"
-                    " profesional, forma_pago, documento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    (imp, d["cliente_id"], d["fecha"], d["concepto"], d["importe_cent"], d["profesional"],
-                     d["forma_pago"], d["documento"])).lastrowid
-            else:
-                from .bonos import crear_bono
+                    ref = carta.crear_ingrediente(conn, persona_id, ahora or _ahora(), d["nombre"], d["unidad"])
+                elif tipo == "ventas":
+                    ref = conn.execute(
+                        "INSERT INTO venta_importada (importacion_id, cliente_id, fecha, concepto, importe_cent,"
+                        " profesional, forma_pago, documento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        (imp, d["cliente_id"], d["fecha"], d["concepto"], d["importe_cent"], d["profesional"],
+                         d["forma_pago"], d["documento"])).lastrowid
+                else:
+                    from .bonos import crear_bono
 
-                ref = crear_bono(conn, d["cliente_id"], d["servicio_id"], d["sesiones"], d["precio_cent"],
-                                 d["vendido"], d["caduca"])
-                if d["usadas"]:
-                    conn.execute("UPDATE bono SET sesiones_usadas = ? WHERE id = ?", (d["usadas"], ref))
-            conn.execute("INSERT INTO importacion_alta (importacion_id, tabla, ref_id) VALUES (?, ?, ?)",
-                         (imp, tabla, ref))
+                    ref = crear_bono(conn, d["cliente_id"], d["servicio_id"], d["sesiones"], d["precio_cent"],
+                                     d["vendido"], d["caduca"])
+                    if d["usadas"]:
+                        conn.execute("UPDATE bono SET sesiones_usadas = ? WHERE id = ?", (d["usadas"], ref))
+                conn.execute("INSERT INTO importacion_alta (importacion_id, tabla, ref_id) VALUES (?, ?, ?)",
+                             (imp, tabla, ref))
     return {"id": imp, "creadas": v["nuevas"], "repetidas": v["repetidas"], "errores": v["errores"],
             "cambiadas": v["cambian"]}
 

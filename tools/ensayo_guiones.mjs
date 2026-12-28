@@ -12,7 +12,7 @@ const GUIONES = {
   bar: ['hosteleria', async g => {
     await g.paso('0 · Hoy, como Laura', async () => { await g.quien('Laura Méndez'); await g.ve('Cámara de pescado a 6,1 °C', 'Comida: 63 personas'); });
     await g.paso('1 · Ana mira las alergias de una mesa', async () => { await g.quien('Ana Vidal'); await g.pulsa('Alergias de una mesa'); await g.pulsa('Cereales con gluten'); await g.pulsa(/^Leche$/);
-      await g.ve('Lo lleva', 'Croquetas de jamón', 'No lo lleva', 'Preguntar en cocina', 'Patatas bravas', 'Sin revisar: salsa brava'); });
+      await g.ve('Lo lleva', 'Croquetas de jamón', 'No lo lleva', 'Preguntar en cocina', 'Patatas bravas', 'Sin revisar: salsa brava', 'Puede llevar trazas', 'Se fríe en la misma freidora'); await g.enTrazas('Patatas con alioli', 'Huevos rotos con jamón'); });
     await g.paso('2a · Diego dice qué hizo con la cámara', async () => { await g.quien('Diego Soler'); await g.pulsa('Resolver'); await g.ve('¿Qué has hecho?'); await g.pulsa('Cerrar bien la puerta y repetir en 30 minutos'); await g.ve('Fuera, con medida'); });
     await g.paso('2b · Laura enseña la carpeta de la inspección', async () => { await g.quien('Laura Méndez'); await g.menu('Cocina'); await g.pestana('Inspección'); await g.ve('Sin medida apuntada'); await g.pulsa('Ver e imprimir la carpeta'); await g.ve('Registros de cocina', 'del 01/12 al 23/12/2026'); await g.foto(); await g.pulsa(/^Cerrar$/); });
     await g.paso('3 · Ventas y coste', async () => { await g.menu('Almacén'); await g.pestana('Ventas y coste'); await g.ve('Sin explicar', '153,85 €', 'Gambas', '39,74 €', 'Jamón ibérico', '36,17 €', 'El programa no sabe cuál'); });
@@ -29,9 +29,10 @@ const GUIONES = {
   peluqueria: ['peluqueria', async g => {
     await g.paso('0 · Hoy, como Sara', async () => { await g.quien('Sara Pons'); await g.ve('Citas de hoy', 'Por cobrar'); });
     await g.paso('1 · La fórmula de Teresa', async () => { await g.quien('Marta Ruiz'); await g.f().fill('#buscador', 'Teresa Castro'); await g.espera(); await g.pulsa('Teresa Castro León'); await g.pestana('Color y documentos'); await g.ve('Irene Calvo', 'Comparar visitas', 'Un punto más cálido, como pidió', 'Lo que cambia respecto a la más reciente'); await g.foto('comparar'); await g.pulsa('Repetir'); await g.ve('copiada: ajusta lo que cambie'); });
+    await g.paso('1b · Que busque a Carmen y compare', async () => { await g.f().fill('#buscador', 'Carmen Romero'); await g.espera(); await g.pulsa('Carmen Romero Lago'); await g.pestana('Color y documentos'); await g.ve('Comparar visitas', 'Lo que cambia respecto a la más reciente'); });
     await g.paso('2 · Se cae una cita y sale quién espera', async () => { await g.quien('Sara Pons'); await g.menu('Agenda'); await g.cita(/^12:15 Elena Iglesias/); await g.pulsa('Anular cita'); await g.pulsa(/^Anular la cita$/); await g.ve('Hueco libre', 'Javier Castro León', 'Avisar por WhatsApp'); await g.foto(); await g.pulsa('Dar la cita'); await g.ve('Cita para Javier Castro León'); });
     await g.paso('3a · Cobrar', async () => { await g.menu('Caja'); await g.pulsa(/^Corte de pelo/); await g.pulsa(/^Mascarilla/); await g.elige('Marta Ruiz'); await g.pulsa(/^Tarjeta$/); await g.ve('34,00 €'); await g.foto('ticket'); await g.pulsa(/^Cobrar 34,00/); await g.ve('Mascarilla reparadora', 'Total 34,00 €'); await g.pulsa(/^Cerrar$/); await g.ve('111,00 €'); });
-    await g.paso('3b · Comisiones, como Laura', async () => { await g.quien('Laura Méndez'); await g.menu('Gestión'); await g.pestana('Comisiones'); await g.ve('Marta Ruiz', 'Diego Soler', 'Irene Calvo'); });
+    await g.paso('3b · Comisiones, como Laura', async () => { await g.quien('Laura Méndez'); await g.menu('Gestión'); await g.pestana('Comisiones'); await g.ve('Marta Ruiz', 'Diego Soler', 'Irene Calvo', '288,00 € en servicios y bonos cobrados sin decir quién'); await g.noVe('Sara Pons'); });
   }],
 };
 
@@ -48,13 +49,14 @@ for (const [nombre, [sector, guion]] of Object.entries(GUIONES)) {
     quien: async q => { d.f = await d.persona(q); toques++; await d.p.waitForTimeout(400); },
     menu: t => toca(d.f.locator('#pestanas button').filter({ hasText: t }).filter({ visible: true }).first()),
     pestana: t => toca(d.f.locator('#principal [role=tab]').filter({ hasText: t }).first()),
-    pulsa: async (t, sel = 'button, a, summary') => { const z = t === 'Teresa Castro León' ? '.resultados-globales ' : await dentro(); await toca(d.f.locator(z + ':is(' + sel + ')').filter({ hasText: t }).filter({ visible: true }).first()); },
+    pulsa: async (t, sel = 'button, a, summary') => { const z = /^(Teresa Castro León|Carmen Romero Lago)$/.test(t) ? '.resultados-globales ' : await dentro(); await toca(d.f.locator(z + ':is(' + sel + ')').filter({ hasText: t }).filter({ visible: true }).first()); },
     cita: async t => toca(d.f.locator('#principal *').filter({ hasText: t }).filter({ visible: true }).last()),
     empieza: async t => toca(d.f.locator('#principal *').filter({ hasText: t }).filter({ has: d.f.locator('button', { hasText: 'Empezar' }) }).last().locator('button', { hasText: 'Empezar' }).last()),
-    elige: async t => { const s = d.f.locator('#principal select').filter({ hasText: 'nadie cobra comisión' }).first(); await s.selectOption({ label: t }); toques++; },
+    elige: async t => { const s = d.f.locator('#principal .quien-lo-hizo select'); await s.selectOption({ label: t }); toques++; },
     firma: async () => { const c = d.f.locator('#dialogo canvas').filter({ visible: true }).first(); await c.scrollIntoViewIfNeeded(); const b = await c.boundingBox(); await d.p.mouse.move(b.x + 40, b.y + 60); await d.p.mouse.down(); for (let i = 1; i < 20; i++) await d.p.mouse.move(b.x + 40 + i * 9, b.y + 60 + 22 * Math.sin(i)); await d.p.mouse.up(); toques++; },
     ve: async (...l) => { const t = await zona(), falta = l.filter(x => !t.includes(x)); if (falta.length) throw new Error('no se ve: ' + falta.join(' | ')); },
     noVe: async (...l) => { const t = await zona(), sobra = l.filter(x => t.includes(x)); if (sobra.length) throw new Error('no debería verse: ' + sobra.join(' | ')); },
+    enTrazas: async (...l) => { const t = await zona(), z = t.slice(t.indexOf('Puede llevar trazas'), t.indexOf('No lo lleva')), falta = l.filter(x => !z.includes(x)); if (falta.length) throw new Error('no sale en trazas: ' + falta.join(' | ')); },
     foto: async x => { if (FOTOS) await d.p.screenshot({ path: path.join(FOTOS, `${nombre}-${ANCHO}-${++n}${x ? '-' + x : ''}.png`) }); },
     paso: async (t, fn) => { actual = t; const a = toques; try { await fn(); await g.foto(); console.log('  bien ', t, `(${toques - a} toques)`); } catch (e) { mal++; await g.foto('FALLA'); console.log('  FALLA', t, '·', e.message.split('\n')[0]); await d.f.evaluate(() => document.querySelector('#dialogo')?.open && document.querySelector('#dialogo').close()).catch(() => {}); } },
   };

@@ -33,11 +33,13 @@ Es el momento importante. Ve despacio.
 | **Apuntar que se le ha avisado** | Queda quién avisó, cómo y a qué hora. Pasa a «Esperando respuesta» |
 | **Da su conformidad** | Ahora, y no antes, es un trabajo aceptado |
 | «Entrar como» → **Marta Ruiz** → **Taller** | A la mecánica le ha salido ese trabajo. No ve el nombre del cliente ni un solo importe |
-| **Empezar**, en la fuga de aceite | El reloj en marcha, con 1 h 12 min previstos |
+| **Empezar**, en la fuga de aceite | El reloj en marcha, con 1 h 12 min previstos. El de la revisión, que ya tenía en marcha, se para solo |
 
 **La frase:** «Hasta que el cliente no dice que sí, el mecánico no lo tiene en su lista».
 
 **Que lo pruebe él:** déjale a él pulsar «Empezar» y «Parar».
+
+**Si pregunta por el aviso en rojo:** la revisión de ese coche lleva 22 minutos más de lo previsto. Marta lo ve para avisar al jefe; no es un fallo de la demo.
 
 **Cuidado:** el programa **no llama ni escribe** al cliente. Apunta que lo has hecho tú. Y si un sí por teléfono basta como prueba lo tiene que decir un abogado: no lo asegures.
 
@@ -82,4 +84,4 @@ Cállate y apunta. Después: «¿Me dejas volver un día y ver cómo recibes un 
 7. **«¿Y lo de Hacienda, el VERI*FACTU?»** Está preparado y apagado. Sin eso no lo instalamos para facturar. Las fechas que te afectan, con tu gestor.
 8. **«¿Dónde están mis datos? ¿Y si se rompe el ordenador?»** En un ordenador del taller. Las copias salen cifradas a la carpeta que elijas y se recupera con una clave que se imprime. El disco del ordenador todavía no va cifrado.
 9. **«¿Quién más lo usa?»** Nadie todavía. Buscamos al primero, y por eso preguntamos tanto.
-10. **«¿Cuánto cuesta?»** Lo confirma Álvaro, por escrito y con lo que incluye. ¿Qué pagas ahora, y qué te falta en lo que pagas?
+10. **«¿Cuánto cuesta?»** «Todavía no está a la venta y no te quiero decir una cifra que luego no sea. ¿Qué pagas ahora, y qué te falta en lo que pagas?»

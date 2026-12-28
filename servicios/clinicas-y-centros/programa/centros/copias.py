@@ -424,6 +424,8 @@ def antes_de_actualizar(base: Path, ahora: datetime | None = None) -> dict | Non
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         if version == 0 or version >= db.migraciones()[-1][0]:
             return None
+        if not conn.execute("SELECT 1 FROM centro LIMIT 1").fetchone():
+            return None  # lo abrieron una vez y no dieron el alta: no hay nada que copiar, y sin esto no abriría más
         try:
             fila = conn.execute("SELECT carpeta, dias FROM copia_config WHERE id = 1").fetchone()
         except sqlite3.Error:  # versión anterior a las copias

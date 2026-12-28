@@ -810,3 +810,107 @@ def test_lo_borrado_no_se_queda_en_el_archivo(tmp_path):
     conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     assert b"zarzamora" not in ruta.read_bytes()
     conn.close()
+
+
+# ---------- R4: lo que preguntará cualquiera al probar la demo ----------
+
+
+@pytest.mark.parametrize("texto", ["¿Cuánto me cobráis por cambiar las pastillas de freno?",
+                                   "cuanto cuesta cambiar el aceite"])
+def test_en_el_taller_el_precio_no_se_contesta_con_una_cita(taller, texto):
+    v = taller.habla(None, texto)
+    assert "presupuesto por escrito" in v["dice"] and "Lo primero que tengo" not in v["dice"]
+    assert "Lo primero que tengo" in taller.habla(None, "quiero cambiar las pastillas de freno")["dice"]
+
+
+@pytest.mark.parametrize("texto", ["Mi matrícula es 9999 ZZZ, ¿está listo?", "¿cómo va el 9999ZZZ?",
+                                   "¿está ya mi coche? M-1234-AB"])
+def test_la_matricula_dicha_a_la_primera_no_se_vuelve_a_pedir(taller, texto):
+    v = taller.habla(None, texto)
+    assert "número de orden" in v["dice"] and "Dime la matrícula" not in v["dice"]
+    assert "Dime la matrícula" in taller.habla(None, "¿está ya el coche de 2026 y lo recojo?")["dice"]
+
+
+def test_quien_pide_que_vayan_a_por_el_coche_no_acaba_en_una_lista_de_servicios(taller):
+    v = taller.habla(None, "No arranca el coche, ¿venís a por él?")
+    assert "¿Para qué es la cita?" not in v["dice"] and "teléfono te llamamos" in v["dice"]
+    assert "Dime la matrícula" in taller.habla(None, "¿puedo ir a por el coche?")["dice"]
+
+
+def test_dos_a_la_vez_lo_junta_una_persona(pelu):
+    v = pelu.habla(None, "quiero venir con una amiga, las dos a la vez, corte de pelo")
+    assert "eso lo hace una persona" in v["dice"]
+
+
+def test_despedirse_y_preguntar_por_el_coche_sin_la_palabra_justa(pelu, taller):
+    assert "A ti." in pelu.habla(None, "Me lo pensaré, gracias")["dice"]
+    assert "matrícula" in taller.habla(None, "Recogisteis mi coche ayer y no sé nada")["dice"]
+
+
+# ---------- R7: escribirle otra vez como un cliente cualquiera ----------
+
+
+@pytest.mark.parametrize("texto", ["Me fallan los frenos, ¿puedo ir conduciendo?", "el coche no me frena bien",
+                                   "¿puedo ir circulando hasta el taller?"])
+def test_unos_frenos_que_fallan_no_reciben_una_hora_sino_a_una_persona(taller, texto):
+    v = taller.habla(None, texto)
+    assert v["estado"] == "persona" and "No puedo decirte si es seguro" in v["dice"]
+    assert "Lo primero que tengo" in taller.habla(None, "quiero cambiar las pastillas de freno")["dice"]
+
+
+@pytest.mark.parametrize("texto", ["Me quedé fatal el tinte de la semana pasada, quiero que me lo arregléis",
+                                   "no me gusta cómo me dejó Nerea, quiero otra peluquera"])
+def test_un_mal_resultado_dicho_de_otra_forma_es_una_queja(pelu, texto):
+    v = pelu.habla(None, texto)
+    assert v["estado"] == "persona" and "persona del equipo" in v["dice"]
+
+
+@pytest.mark.parametrize("texto", ["me queda mal el lunes, ¿tenéis hueco el martes para un corte de pelo?",
+                                   "una amiga me dejó vuestro número, quiero un corte de pelo"])
+def test_que_no_le_venga_bien_un_dia_no_es_una_queja(pelu, texto):
+    assert "tengo" in pelu.habla(None, texto)["dice"]
+
+
+def test_mejor_pasado_es_pasado_manana_y_no_se_queda_en_manana(pelu):
+    v = pelu.habla(None, "quiero corte de pelo mañana", "mejor pasado", "por la tarde")
+    assert "12 de febrero" in v["dice"] and "11 de febrero" not in v["dice"]
+    hoy = date(2027, 2, 10)
+    assert lengua.cuando("para el pasado lunes", hoy).dia == lengua.cuando("para el lunes", hoy).dia
+    assert lengua.cuando("para pasado el puente", hoy).dia is None
+
+
+def test_pasar_la_cita_a_otra_hora_no_es_pedir_otra(pelu):
+    v = pelu.habla(None, "¿Me pasáis la cita de las 11 a las 12?")
+    assert "¿Para qué es la cita?" not in v["dice"] and "compruebo quién eres" in v["dice"]
+
+
+@pytest.mark.parametrize("texto", ["1234 BCD", "mi coche 1234 BCD", "el coche con matrícula 1234-bcd, ¿para cuándo?"])
+def test_quien_escribe_solo_la_matricula_pregunta_por_su_coche(taller, texto):
+    assert "número de orden" in taller.habla(None, texto)["dice"]
+
+
+@pytest.mark.parametrize("texto, contesta", [
+    ("¿qué me costaría cambiar la correa?", "presupuesto por escrito"),
+    ("¿a cuánto tenéis la mano de obra?", "presupuesto por escrito"),
+    ("¿cuánto tardáis en cambiar el embrague?", "lo dice el taller"),
+    ("¿podéis recogerme el coche en casa?", "no tengo el dato"),
+    ("¿vais a por el coche a casa?", "no tengo el dato"),
+    ("voy a por el coche a las 7, ¿vale?", "matrícula"),
+    ("he llamado tres veces y nadie me coge", "¿Sobre qué es?"),
+    ("¿cuánto os debo?", "persona del equipo"),
+])
+def test_mas_frases_normales_de_un_taller(taller, texto, contesta):
+    assert contesta in taller.habla(None, texto)["dice"]
+
+
+@pytest.mark.parametrize("texto", ["me da igual quién, corte de pelo cuanto antes",
+                                   "corte de pelo, me da igual el día"])
+def test_me_da_igual_no_tira_la_cita(pelu, texto):
+    v = pelu.habla(None, texto)
+    assert "lo dejamos" not in v["dice"] and "tengo" in v["dice"]
+    assert "lo dejamos" in pelu.habla(None, "quiero corte de pelo", "da igual, ya llamo yo")["dice"]
+
+
+def test_felicitar_las_fiestas_y_anular_por_estar_malo(pelu):
+    assert "¿En qué te ayudo?" in pelu.habla(None, "¡Felices fiestas!")["dice"]
+    assert "compruebo quién eres" in pelu.habla(None, "anula mi cita, que me quedé mal del estómago")["dice"]

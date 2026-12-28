@@ -93,10 +93,13 @@ _ANIMAL = re.compile(
     r"|\bno se (mueve|levanta|tiene en pie)|\bbarriga (\w+ ){0,2}hinchada|\ble ha mordido|\bse ha caido (del?|por) "
 )
 _COCHE_PELIGRO = re.compile(
-    r"\bno frena|\bsin frenos|\bfrenos? (no|se)|\bhumo\b|\bhuele a (quemado|gasolina)|\baccidente|\bgrua\b"
+    r"\bno (me )?frena|\bsin frenos?\b|\bfall\w* (\w+ ){0,2}frenos?\b|\bfrenos? (no|se)|\bhumo\b"
+    r"|\bhuele a (quemado|gasolina)|\baccidente|\bgrua\b"
+    r"|\bremolc|\bven(is|gais|gan) a (por|busca|recog)|\b(podeis|podriais|pueden) venir a (por|busca|recog)"
     r"|\btirad[oa] (en|con)|\bcarretera\b|\bautopista|\bautovia|\bse ha parado|\bdireccion (dura|bloqueada)"
     r"|\bpuedo seguir$|\bvolante (\w+ ){0,3}(va|vibra|tiembla|duro|bloque\w+)\b"
-    r"|\bpuedo (seguir )?(conducir|circular)|\bes peligroso|\bes seguro (conducir|circular)"
+    r"|\bpuedo (seguir |ir )?(conducir|circular|conduciendo|circulando)"
+    r"|\bes peligroso|\bes seguro (conducir|circular)"
     r"|\b(testigo|chivato)\b (\w+ ){0,4}(frenos?|aceite|motor|temperatura|roj[oa]|airbag|direccion)\b"
     r"|\b(encend|parpade|sal|salt)\w+ (\w+ ){0,2}(luz|piloto) (\w+ ){0,3}(frenos?|aceite|motor|temperatura|roj[oa]"
     r"|airbag)\b|\b(re|sobre)?cal(ient|ent)\w+ (mucho )?(el |mi )?(motor|coche)|\b(coche|motor) se (re|sobre)?calient"
@@ -105,6 +108,8 @@ _COCHE_PELIGRO = re.compile(
 _QUEJA = re.compile(
     r"\bqueja|\bquejar|\breclam|\bdenunci|\babogad|\bjuzgado|\bconsumo\b|\bestafa|\btimo\b|\bverguenza|\bindignad"
     r"|\bdevol(ver|uciones|ucion|vais|vedme)|\breembols|\bmis datos\b|\bproteccion de datos|\bme habeis cobrado"
+    r"|\bcuanto (os |te |se )?debo$"
+    r"|\bporqueria|\bchapuza|\bcoche (\w+ ){0,2}peor\b"
     r"|\bmal hecho|\bun desastre|\bmala resena"
 )
 _PREGUNTA_SALUD = re.compile(
@@ -171,6 +176,10 @@ _MAL_RESULTADO = re.compile(
     r"(?<!\bse )\bme (habeis|han|has|ha) (\w+ ){0,2}(dejado|hecho|puesto|cortado|tratado)\b"
     r".*\b(fatal|mal|horrible|horroroso|peor|trasquil\w+|rot[oa]|destroz\w+)\b"
     r"|(?<!\bse )\bme (habeis|han|has|ha) (roto|estropeado|manchado|destrozado|rayado)\b"
+    r"|(?<!\bse )\bme (lo |la )?(dejo|dejaron|dejasteis|hizo|hicieron|hicisteis|quedo|quede|ha quedado) (\w+ ){0,3}"
+    r"(fatal|mal(?! de)|horrible|horroroso|peor)\b"
+    r"|\bme habeis (cortado|quitado) (demasiado|mucho)\b"
+    r"|\bno me (gusta|gusto|ha gustado|convence) (nada )?(como me|como lo|el resultado|lo que me hi)"
 )
 
 
@@ -197,6 +206,7 @@ _TARDE = re.compile(
 _VARIOS = re.compile(
     r"\bpara mi (\w+ )?y (para )?(mi|yo)\b"
     r"|\b(para|somos) (los |las )?(dos|tres|cuatro|2|3|4)( personas| amig\w+)?\b(?! y | de |:)"
+    r"|\b(juntas|juntos|a la vez)\b"
 )
 _PRESUPUESTO = re.compile(
     r"\b(acept|rechaz)\w* (\w+ ){0,2}presupuesto|\bpresupuesto\b.*\b(acept|rechaz|de acuerdo|si|no)\b"
@@ -239,6 +249,16 @@ _SIN_DATO = re.compile(
     r"|profesional)"
     r"|\bme (he )?(dejado|deje|olvidado|olvide) (el|la|los|las|un|una|unos|unas|mi|mis) (?!cita|hora)"
 )
+_A_DOMICILIO = re.compile(
+    r"\ba domicilio\b|\b(recog|vais|venis|pasais|traeis|llevais|ir|venir)\w* (\w+ ){0,5}(a|en|de) (mi )?casa\b"
+)
+
+
+def a_domicilio(t: str) -> bool:
+    """«¿Podéis recogerme el coche en casa?»: el programa no sabe si ese negocio lo hace."""
+    return bool(_A_DOMICILIO.search(t))
+
+
 _CITA_CLARA = re.compile(
     r"\b(una|pedir|quiero|queria|reservar|coger|dame|necesito) (una |la |otra )?(cita|hora|hueco|sesion)\b"
 )
@@ -281,7 +301,8 @@ _INTENCIONES = (
             r"\b(hablar|habla|comunicar|pasame|ponme|quiero|prefiero|pasar)\w* (\w+ ){0,3}"
             r"(persona|alguien|humano|encargad[oa]|responsable|jefe|recepcionista|recepcion)\b"
             r"|\bque me llam|\bllamadme|\bllamame|\bme podeis llamar|\bpersona de verdad|^persona$"
-            r"|\bme llame alguien|\b(hablar|contactar|escribir|comunicarme) (con|a) (mi|la|el) "
+            r"|\bme llame alguien|\bnadie (me |os |lo )?(coge|contesta|responde|atiende)"
+            r"|\b(hablar|contactar|escribir|comunicarme) (con|a) (mi|la|el) "
             r"(psicolog|terapeuta|doctor|medic|dentista|fisio|peluquer|esteticista|mecanic|veterinari|nutricionista|entrenador)"
         ),
     ),
@@ -303,7 +324,8 @@ _INTENCIONES = (
         "cambiar",
         re.compile(
             r"\bcambi(ar|arla|arme|o)\b(?! de (?!dia|hora|cita|fecha))|\bcambiame|\bmover(la)?\b|\bmueve"
-            r"|\baplaza|\bretrasar|\badelantar|\bposponer|\bpasar(la|me) (a|al|para)\b|\bpasar (mi|la) cita"
+            r"|\baplaza|\bretrasar|\badelantar|\bposponer|\bpasar(la|me) (a|al|para)\b"
+            r"|\bpas(ar|ais|as|a)(me)? (mi|la) cita\b"
             r"|\botro dia (en vez|mejor)"
         ),
     ),
@@ -341,6 +363,7 @@ _INTENCIONES = (
         "precio",
         re.compile(
             r"\bcuanto (\w+ ){0,3}(cuesta|costar|costaria|vale|es|cobra|sale|seria)|\bprecio|\btarifa|\bque vale"
+            r"|\bque (me |nos )?(cuesta|costaria|costara|cobrais)\b|\ba cuanto (teneis|cobrais|esta|sale)"
             r"|\bes gratis|\bgratuit"
         ),
     ),
@@ -356,26 +379,32 @@ _INTENCIONES = (
         "adios",
         re.compile(
             r"^(vale |ok |perfecto |genial |no |muy bien )*(muchas |mil )?gracias|^adios|^hasta (luego|pronto|manana)$"
-            r"|^nada mas|^eso es todo|^chao"
+            r"|^nada mas|^eso es todo|^chao|^(ya )?(me )?lo (pensare|pienso|hablo)\b"
         ),
     ),
     (
         "hola",
         re.compile(
-            r"^(hola+|buenas|buenos dias|buenas tardes|buenas noches|hey|ola|que tal)( (buenas|que tal|a todos))*$"
+            r"^feli(z|ces) (navidad|fiestas|ano)"
+            r"|^(hola+|buenas|buenos dias|buenas tardes|buenas noches|hey|ola|que tal)( (buenas|que tal|a todos))*$"
         ),
     ),
 )
 _COCHE = re.compile(r"\b(coche|furgo|furgoneta|moto|vehiculo|reparacion|matricula|averia)\b")
+MATRICULA = re.compile(r"\b(\d{4}-?[a-z]{3}|\d{4} [bcdfghjklmnprstvwxyz]{3}|[a-z]{1,2}-?\d{4}-?[a-z]{1,2})\b")
 _COMO_VA = re.compile(
     r"\b(como (va|esta|lleva\w*)|est[ae] (listo|lista|terminad|acabad|arreglad|ya)|ya esta|list[oa]"
     r"|terminad|acabad|cuando (\w+ ){0,4}(esta|recog|tene|acab|termin|dais|puedo)"
-    r"|recoger|recojo|(ya )?puedo (ir|pasar) a por|pasar a por|lo mio"
-    r"|se sabe algo|sabeis algo|novedad|estado|falta mucho)"
+    r"|recoger|recojo|(ya )?puedo (ir|pasar) a por|voy a por|pasar a por|lo mio"
+    r"|se sabe algo|sabeis algo|no (se|sabemos) nada|novedad|estado|falta mucho)"
 )
 
 
 def intencion(t: str, taller: bool = False) -> str | None:
+    if taller and dict(_INTENCIONES)["precio"].search(t):  # «¿cuánto me cobráis por cambiar las pastillas?»
+        return "precio"
+    if taller and dict(_INTENCIONES)["dura"].search(t) and not _COMO_VA.search(t):  # «¿cuánto tardáis en cambiar…?»
+        return "dura"
     if taller and re.search(r"\bcambi(ar|arle|arme) (el|la|los|las|un|una|mis?) (?!cita|hora|dia)", t):
         return "pedir"
     if taller and _COMO_VA.search(t) and (_COCHE.search(t) or not re.search(r"\bcita", t)):
@@ -403,7 +432,10 @@ def si_o_no(t: str) -> bool | None:
     return None
 
 
-DEJARLO = re.compile(r"\b(dejalo|olvidalo|empezar de nuevo|empezamos de nuevo|volver a empezar|da igual|dejarlo)\b")
+DEJARLO = re.compile(
+    r"\b(dejalo|olvidalo|empezar de nuevo|empezamos de nuevo|volver a empezar|dejarlo)\b"
+    r"|(?<!\bme )(?<!\bnos )\bda igual\b(?! (quien|cual|que|la|el|con)\b)"
+)
 OTRO = re.compile(
     r"\b(ningun[oa]?|otr[oa]s?( dia| hora| hueco)?|mas (tarde|huecos|horas|opciones)|no me (va|viene) bien"
     r"|no puedo)\b"
@@ -543,7 +575,9 @@ def cuando(t: str, hoy: date) -> Cuando:
     if dia is None and not pasado:
         m = re.search(r"\b(" + "|".join(DIAS) + r")\b", resto)
         m_num = re.search(r"\b(?:el|dia) (\d{1,2})\b", resto)
-        if re.search(r"\bpasado manana", resto):
+        if re.search(
+            r"\bpasado manana|\b(mejor|para|y|o) pasado\b(?! (\d|el|la|los|las|mes|ano|" + "|".join(DIAS) + r"))", resto
+        ):
             dia = hoy + timedelta(days=2)
         elif re.search(r"\bmanana\b", resto):
             dia = hoy + timedelta(days=1)

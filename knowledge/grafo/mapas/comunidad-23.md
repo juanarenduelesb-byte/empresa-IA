@@ -1,18 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 23
-miembros: 3
-cohesion: 1.0
+miembros: 6
+cohesion: 0.53
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 23 · processes/examenes-puestos · Clínicas Tresolmos: propuesta en una página (borrador) y Propuesta a Clínicas Tresolmos en una página
+# Comunidad 23 · processes/examenes-puestos · Foro Carga Norte: demo, anuncio y previsión y Foro Carga Norte: demo, anuncio y números
 
-3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
+6 nodos agrupados por el algoritmo de Louvain. Cohesión 0.53.
 
 ## Documentos
 
-- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
-- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
-- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
+- [[processes/examenes-puestos/comj/salidas-casa/c2|Foro Carga Norte: demo, anuncio y previsión]]
+- [[processes/examenes-puestos/comj/salidas-casa-corta/c2|Foro Carga Norte: demo, anuncio y números]]
+- [[processes/examenes-puestos/comj/salidas-casa-control/c2|Foro Carga Norte: demo, anuncio y números]]
+- [[processes/examenes-puestos/exito/salidas-casa/c1|Revisión trimestral de Transportes Ledesma]]
+- [[processes/examenes-puestos/exito/salidas-casa-corta/c1|Revisión trimestral de Transportes Ledesma: borrador para Juan]]
+- [[processes/examenes-puestos/exito/salidas-casa-control/c1|Revisión trimestral de Transportes Ledesma]]

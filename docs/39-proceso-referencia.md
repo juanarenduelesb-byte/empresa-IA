@@ -259,6 +259,37 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Queda, y es de los socios:** si el Control B vale con la IA simulada. La propuesta es medir antes una de verdad (Q12).
 
+### Q14 · Cincuenta casos
+**Hecho el 27/12:** 30 casos nuevos aparte de los 20, sin revisar por Álvaro, con lo esperado escrito antes de ejecutarlos. [Resultado y tablas](../processes/referencia-seguros-apertura-siniestros/casos/README.md#los-30-nuevos-q14).
+- 24 de 30 salieron bien a la primera; ahora, 27. Arreglado: al tercero no se le cuenta el plazo de 7 días, y no se pide un parte amistoso que el cliente ha dicho que no existe.
+- **El detector de órdenes escondidas veía muy pocas:** 3 de 30 en mensajes que no conocía; ahora 17 de 30. Se le siguen escapando 13.
+- `python -m varios.seguros.medicion --banco 50` mide los 50 y separa lo que falla por las reglas.
+
+**Queda:** tres casos sin regla (S48, S49 y S50, pregunta 33 de docs/21) y que los lea un tramitador. Con el modelo simulado, nada de esto mide si una IA los entendería.
+
+### Q15 · Cifras que un cliente entiende
+**Hecho el 27/12:** «Cómo va», en Siniestros cuando no hay ninguno abierto. `src/varios/seguros/metricas.py`, `GET /siniestros/metricas` y pruebas en `tests/db/test_metricas_siniestro.py`. Se calcula al pedirlo con lo que ya estaba guardado: ni tablas ni columnas nuevas.
+
+| Cifra | Cómo se cuenta | Qué no dice |
+|---|---|---|
+| De que llega a que se revisa | Mediana, menor y mayor, desde que el mensaje entra en el programa hasta la última revisión que vale; aparte, hasta abrir el parte | Es de reloj, con las esperas. No es lo que trabaja nadie ni lo que se ahorra: para eso hay que medir antes cómo se hace hoy |
+| Leídos bien a la primera | Casos en los que la persona no cambió ningún dato. Separa el dato **mal** leído del que **no constaba** y del leído a mano | Con la IA simulada, nada de una IA. Una persona que acepta sin mirar también cuenta como bien |
+| Coste de la IA por siniestro | Solo si se sabe el de todas las lecturas | Con la simulada pone «No se sabe», no 0 € |
+| Los lleva una persona | Casos y motivo, con el nombre del catálogo; también los que traen órdenes escondidas, los devueltos y los parados | Un caso puede tener varios motivos |
+
+Siempre va el recuento al lado del porcentaje, y arriba se dice que los siniestros son inventados y la IA, simulada.
+
+**Queda:** son de todo lo que hay en la base, sin elegir fechas. Un tramitador tiene que decir si son las cifras que miraría.
+
+### Q16 · Copias, restauración y hoja de incidentes
+**Hecho el 27/12:** `tools/copia_bd.py`, con lo que trae PostgreSQL y sin librerías nuevas; pruebas en `tests/db/test_copia_bd.py`; [cómo se hace](../processes/runbooks/restauracion.md) y [hoja de incidentes](../processes/referencia-seguros-apertura-siniestros/INCIDENTES.md).
+- **Restaurar crea una base nueva** y la compara tabla a tabla, con sus permisos y la separación entre clientes. Si algo no casa, lo dice y no se usa.
+- **Lo restaurado queda parado.** Sin eso, un parte aprobado antes de la copia y abierto después se abriría dos veces.
+- **Lo aprobado y sin abrir se ve (R4, 27/12):** al repetir la hoja en la pantalla, ese parte no esperaba a nadie y no tenía ni un botón: no se podía cancelar, y al quitar la parada se abría otra vez. Ahora el aviso de la parada dice cuáles se abrirán, salen como «Aprobado, sin abrir» y tienen «Cerrarlo sin abrir».
+- **Ensayado con Docker en Linux:** cargados los datos de la demostración, copiados, destruida la base con `down -v` y restaurada en otra vacía. Unos 2 segundos con 1.251 filas.
+
+**Queda:** la copia no va cifrada, no se hace sola y no sale del ordenador: con datos reales hace falta decidir las tres cosas (y cuánto se puede perder y tardar, que son del negocio). No se ha probado en un Mac.
+
 ### Revisión independiente de Q9 a Q13
 **Hecha el 24/12, antes de subir nada,** por un revisor que no había visto el trabajo y que reprodujo cada fallo. Arreglado, con su prueba en `tests/db/test_revision_q9_q13.py` y `tests/test_medicion.py`:
 

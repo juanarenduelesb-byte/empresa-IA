@@ -34,6 +34,8 @@ En un centro de verdad se pone igual, sin `--demo`, y se queda puesto. Sin eso, 
 
 **Lo decide siempre una persona:** cambiar o anular con menos de 24 horas (se ajusta), anular una cita ya cobrada, cirugías, los servicios que quite dirección, una segunda cita a la misma hora y la primera visita de un animal.
 
+**También en la web (27/12/2026):** en las demos de Peluquería y Taller de esclusa.eu se le escribe como un cliente, desde «Qué probar» o desde la ficha. Dice que no está conectado y que no se puede comprar.
+
 [Capturas](../../../docs/informes/capturas/2026-12-25/recepcionista/) de la peluquería y el taller en 1440, 820 y 390.
 
 ## Lo que no hace, y hay que decirlo

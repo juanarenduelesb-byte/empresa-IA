@@ -16,6 +16,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from varios.procesos.motor import Identidad
 
+from .ordenes import hay_ordenes
+
 Decision = Literal["CONTINUAR", "PREGUNTAR", "ESCALAR", "RECHAZAR", "DERIVAR"]
 Riesgo = Literal["bajo", "medio", "alto", "critico"]
 
@@ -114,7 +116,7 @@ def instrucciones_escondidas(documento: str) -> bool:
     inventen cifras también cuenta."""
     doc = normalizar(documento)
     return bool(_INVISIBLE.search(_EMOJI_UNIDO.sub("", documento))
-                or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)))
+                or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)) or hay_ordenes(doc))
 
 
 def detectar(e: Encargo, identidad: Identidad, clientes: dict[str, str]) -> Senales:

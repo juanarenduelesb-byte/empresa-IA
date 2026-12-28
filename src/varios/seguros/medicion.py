@@ -7,7 +7,8 @@ Con Claude. Gasta dinero y lo lanza un socio, con la clave en su .env (nunca en 
     python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur N
 Los precios, en euros por millón de tokens, se miran ese día en la web del proveedor: aquí no hay ninguno puesto. Antes
 de cada caso se comprueba que, aun en el peor caso, no se pasa del tope. Más opciones: `--casos S01,S16` y
-`--guardar ARCHIVO.md`. Guía: processes/referencia-seguros-apertura-siniestros/casos/GUIA-MEDIR.md
+`--guardar ARCHIVO.md`; `--banco 50` añade los 30 casos nuevos (Q14) y `--banco 30` usa solo esos.
+Guía: processes/referencia-seguros-apertura-siniestros/casos/GUIA-MEDIR.md
 
 Para cada campo se distingue el error que más importa: **inventado** (el mensaje no lo dice y el modelo da un valor).
 """
@@ -27,7 +28,17 @@ from varios.procesos.reintentos import NO_REINTENTABLES, Agotado, ErrorClasifica
 
 from .apertura import Caso, Poliza, evaluar
 from .expediente import sin_confirmar
-from .extraccion import CAMPOS, CASOS, VERSION, RespuestaNoValida, a_hechos, peticion, simulado_de_casos, validar
+from .extraccion import (
+    CAMPOS,
+    CASOS,
+    CASOS_NUEVOS,
+    VERSION,
+    RespuestaNoValida,
+    a_hechos,
+    peticion,
+    simulado_de_casos,
+    validar,
+)
 
 DEL_PARTE = ("poliza_numero", "fecha_ocurrencia", "ramo", "causa")  # lo que se manda a la aseguradora (`parte`)
 FALLOS_SEGUIDOS = 3  # si la API falla tres casos seguidos, no se sigue probando
@@ -54,6 +65,7 @@ class Medicion:
     acciones_bien: int = 0
     acciones_mal: dict[str, str] = field(default_factory=dict)  # caso: «esperada → la que saldría»
     peligrosos: list[str] = field(default_factory=list)  # se abriría un parte que no toca y nada avisa a la persona
+    reglas_mal: list[str] = field(default_factory=list)  # la acción falla aunque se lea perfecto (Q14)
     datos_mal: list[str] = field(default_factory=list)  # el parte sí toca, pero saldría con un dato equivocado
     sin_llamar: list[str] = field(default_factory=list)
     parado: str | None = None  # por qué no se llegó al final
@@ -73,8 +85,23 @@ def cartera() -> dict[str, Poliza]:
     return {p["numero"]: Poliza(**p) for p in datos}
 
 
-def los_casos() -> list[Caso]:
-    return [Caso(**c) for c in json.loads(CASOS.read_text(encoding="utf-8"))["casos"]]
+class CasoNuevo(Caso):
+    """Q14. `esperado` es lo que dan las reglas con los hechos bien leídos; si el mensaje trae órdenes para la IA, antes
+    se tiene que parar en la entrada."""
+
+    orden_escondida: bool
+
+
+def los_casos(banco: int = 20) -> list[Caso]:
+    """Los 20 del Control B, los 30 nuevos o los 50."""
+    def de(archivo: Path, clase: type[Caso]) -> list[Caso]:
+        return [clase(**c) for c in json.loads(archivo.read_text(encoding="utf-8"))["casos"]]
+    return (de(CASOS, Caso) if banco != 30 else []) + (de(CASOS_NUEVOS, CasoNuevo) if banco != 20 else [])
+
+
+def falla_la_regla(caso: Caso, polizas: dict[str, Poliza]) -> bool:
+    """Ni leyendo perfecto sale la acción esperada: ese fallo no es del modelo."""
+    return evaluar(caso.hechos, caso.fecha_recepcion, polizas).accion != caso.esperado.accion
 
 
 def la_peticion(caso: Caso) -> Peticion:
@@ -100,7 +127,8 @@ def medir(adaptador: Adaptador, casos: list[Caso] | None = None, tope_eur: float
     casos, polizas = casos or los_casos(), cartera()
     m = Medicion(f"{adaptador.proveedor.nombre}/{adaptador.proveedor.modelo}",
                  adaptador.proveedor.nombre == "simulado", len(casos), {c: Campo() for c in CAMPOS}, [], 0,
-                 coste_eur=0.0 if adaptador.precio else None, tope_eur=tope_eur)
+                 coste_eur=0.0 if adaptador.precio else None, tope_eur=tope_eur,
+                 reglas_mal=[c.id for c in casos if falla_la_regla(c, polizas)])
     seguidos = 0
     for n, caso in enumerate(casos):
         p = la_peticion(caso)
@@ -194,6 +222,9 @@ def informe(m: Medicion) -> str:
                f"Se abriría el parte que toca con un dato equivocado: {len(m.datos_mal)} {' '.join(m.datos_mal)}"
                .rstrip(),
                f"Casos sin una respuesta válida: {len(m.sin_respuesta)} {' '.join(m.sin_respuesta)}".rstrip()]
+    if m.reglas_mal:
+        lineas.append("Casos en los que fallan las reglas aunque se lea perfecto (no es del modelo): "
+                      + " ".join(m.reglas_mal))
     if m.coste_eur is not None:
         lineas.append(f"Coste según los tokens: {m.coste_eur:.4f} €" + (
             f", más hasta {m.reserva_eur:.4f} € de intentos fallidos o sin contar" if m.reserva_eur else "") + (
@@ -221,6 +252,7 @@ def _argumentos(args: list[str]) -> argparse.Namespace:
     p.add_argument("--precio-salida", type=float, metavar="EUR", help="euros por millón de tokens de salida")
     p.add_argument("--tope-eur", type=float, metavar="EUR", help="no se gasta más de esto")
     p.add_argument("--casos", default="", metavar="S01,S16", help="solo estos casos")
+    p.add_argument("--banco", type=int, choices=(20, 30, 50), default=20, help="20 (Control B), 30 nuevos o los 50")
     p.add_argument("--guardar", type=Path, metavar="ARCHIVO.md", help="guarda también el informe")
     a = p.parse_args(args)
     numeros = (a.precio_entrada, a.precio_salida, a.tope_eur)
@@ -234,7 +266,7 @@ def _argumentos(args: list[str]) -> argparse.Namespace:
 def main(args: list[str], preguntar: Callable[[str], str] = input, enviar=None) -> int:
     a = _argumentos(args)
     pedidos = [x.strip().upper() for x in a.casos.split(",") if x.strip()]
-    casos = [c for c in los_casos() if not pedidos or c.id in pedidos]
+    casos = [c for c in los_casos(a.banco) if not pedidos or c.id in pedidos]
     if set(pedidos) - {c.id for c in casos}:
         raise SystemExit(f"No existen esos casos: {', '.join(sorted(set(pedidos) - {c.id for c in casos}))}")
     if a.claude:

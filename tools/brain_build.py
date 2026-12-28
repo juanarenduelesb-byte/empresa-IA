@@ -29,7 +29,8 @@ PRIVADO = ("governance/", "negocio/", "knowledge/estudios/", "knowledge/comercia
            "docs/35-", "docs/36-", "docs/37-", "docs/42-", "docs/informes/", "docs/panel/", "processes/examenes-puestos/", "processes/ceo-control-a/",
            "processes/versiones-instrucciones/", "precedents/oficina/", "claude/", "CLAUDE.md", "web/",
            # Repaso R3 (27/12): el diagnóstico de la empresa, el plan, los precios que se barajan y lo que falta por decidir
-           "docs/00-", "docs/08-", "docs/10-", "docs/25-", "docs/26-", "docs/30-", "docs/38-", "servicios/clinicas-y-centros/CIERRE.md",
+           "docs/00-", "docs/08-", "docs/10-", "docs/25-", "docs/26-", "docs/30-", "docs/38-", "docs/43-",
+           "servicios/clinicas-y-centros/CIERRE.md",
            "servicios/clinicas-y-centros/ESTILO.md", "processes/referencia-seguros-apertura-siniestros/CONTROL-B.md")
 TEMAS_RESERVADOS = ("A&M", "Alvarez & Marsal", "Banderín", "Hoy hay misa", "Saasophy", "saasophy", "competidor", "Competidor", "acuerdo de socios", "Acuerdo de socios",
                     "salario", "reparto de participaciones", "participaciones")

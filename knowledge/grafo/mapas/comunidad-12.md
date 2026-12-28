@@ -1,44 +1,54 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 32
-cohesion: 0.2
+miembros: 42
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · knowledge/comercial · Objeciones: qué hay detrás y cómo responder sin presionar y Kit para la primera conversación con clientes
+# Comunidad 12 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
 
-32 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
+42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
+- [[knowledge/estudios/README|Estudios]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
 - [[knowledge/identidad/voz|Guía de voz]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[negocio/comercial/guiones-y-materiales/demo-taller|Demo de diez minutos: taller]]
+- [[docs/43-rutinas-desde-fuera|43 · Las cuatro rutinas, sin la página abierta]]
+- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[negocio/comercial/guiones-y-materiales/demo-bar|Demo de diez minutos: bar o restaurante]]
 - [[negocio/comercial/guiones-y-materiales/README|Guiones y materiales]]
 - [[negocio/comercial/guiones-y-materiales/demo-peluqueria|Demo de diez minutos: peluquería]]
 - [[knowledge/comercial/hojas/taller|Esclusa · Programa para talleres mecánicos]]
 - [[negocio/comercial/guiones-y-materiales/hojas/README|Hojas para dejar en mano]]
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[docs/informes/semanas/2026-S6-conversacion|Conversación de validación · para la semana del 4 al 8/01/2027]]
 - [[negocio/comercial/guiones-y-materiales/hoja-de-la-visita|Hoja de la visita]]
 - [[negocio/comercial/guiones-y-materiales/demo-antes-de-ir|Antes de ir a enseñar una demo]]
 - [[knowledge/comercial/hojas/clinicas-y-centros|Esclusa · Programa para clínicas y centros]]
+- [[docs/informes/semanas/2026-S6-plan|Plan de la semana S6 · 28/12/2026 al 3/01/2027]]
+- [[docs/informes/semanas/README|Revisiones y decisiones de cada semana]]
+- [[negocio/comercial/mercado/README|Mercado]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
+- [[negocio/comercial/README|Comercial]]
+- [[docs/informes/semanas/2026-S5-revision|Revisión de la semana S5 · 21 al 27/12/2026]]
 - [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[negocio/comercial/guiones-y-materiales/mensajes-para-pedir-la-visita|Mensajes para pedir veinte minutos]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
 - [[precedents/plantilla-precedente|<título>]]
 - [[knowledge/plantillas/ficha-conocimiento|Título]]
 

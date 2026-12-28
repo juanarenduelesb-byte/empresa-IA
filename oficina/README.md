@@ -73,7 +73,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 
 - **Solo un conector, de lectura:** Google Drive (`search_files` y `read_file_content`) para traer documentos a un proyecto. Pide permiso la primera vez y no escribe nada en Drive. Ninguna acción externa ocurre sin un socio (`CLAUDE.md`).
 - **No escribe en GitHub por sí misma.** Lo hace el volcado nocturno (D-017). Las decisiones aceptadas en la oficina se pasan a `DECISIONS.md` por propuesta de cambios.
-- **Las rutinas solo corren con la oficina abierta y Claude activo.** Si una tocaba en las últimas 24 horas, se ejecuta una vez al abrir, marcada con retraso.
+- **Las rutinas solo corren con la oficina abierta y Claude activo.** Si una tocaba en las últimas 24 horas, se ejecuta una vez al abrir, marcada con retraso. Para que las cuatro fijas salgan sin la página: [docs/43](../docs/43-rutinas-desde-fuera.md).
 
 ## Mantenerla al día
 

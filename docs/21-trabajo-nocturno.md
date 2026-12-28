@@ -73,6 +73,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ### Cuando la lista esté hecha
 - [ ] R · Repaso de lo hecho esta noche en la oficina, por alguien que no lo hizo, intentando romperlo.
+- [~] (en curso, tanda de las 22:20, 22:32) R1 · Repaso de la línea agentes (AG1 a AG3, en la rama), por alguien que no la hizo.
 
 ### Noches anteriores
 - 26 al 27/12 (8 tandas): 18 de 18 (V1 a V4, N1 a N4, Q14 a Q16, S7 a S10, O1 y, en la rama, W16 y W17) y siete repasos; esclusa.eu de v75 a v80. Ver [informes/2026-12-27.md](informes/2026-12-27.md).

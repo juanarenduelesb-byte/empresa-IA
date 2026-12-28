@@ -652,7 +652,9 @@ async function put(col,id,obj){
   if(!S.db){lsSave();return true}
   var key=col+'/'+id,bien=true;
   while(writing[key])await writing[key];
-  var p=S.db.collection(col).doc(id).set(clone(obj)).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied'))toast('No se ha podido guardar ese cambio.');});
+  // Un fallo pasajero de la base se repite una vez: sin esto, el trabajo terminado se perdía al llegar el siguiente aviso (R3).
+  var D_=S.db.collection(col).doc(id),fijo=clone(obj);
+  var p=D_.set(fijo).catch(function(e){if(!e||!/^(unavailable|resource_exhausted)$/.test(e.code))throw e;return new Promise(function(si){setTimeout(si,900+Math.random()*900)}).then(function(){return D_.set(fijo)})}).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied'))toast('No se ha podido guardar ese cambio.');});
   writing[key]=p;await p;delete writing[key];return bien;
 }
 async function del(col,id){
@@ -981,7 +983,7 @@ async function qaTalk(t,out,a,ronda,prev){
 // retoma solo: tres intentos como mucho, cada vez más separados, y después queda parado con su motivo y un botón.
 // Lo que pidió otra persona no se retoma solo (gastaría el Claude de quien solo pasaba por aquí): se ofrece un botón.
 // <retoma>
-var INTENTOS_MAX=3,RUNNING_ST={cola:1,marcha:1,revision:1,maqueta:1},GRACIA_MS=6e4,VIEJO_MS=7*864e5;
+var INTENTOS_MAX=3,RUNNING_ST={cola:1,marcha:1,revision:1,maqueta:1},GRACIA_MS=6e4,OTRA_MS=5*6e4,VIEJO_MS=7*864e5;
 var MOTIVOS={limite:'Claude ha llegado a su límite de uso',permiso:'esta página no tiene permiso para usar Claude',fallo:'Claude no ha contestado bien',corte:'la página se cerró o perdió la conexión a mitad'};
 function motivoDe(e){var c=e&&e.code;return c==='rate_limited'?'limite':c==='not_granted'||c==='capability_disabled'?'permiso':'fallo'}
 function esperaMs(motivo,intento){return (motivo==='limite'?[30,120]:[2,10])[Math.min(Math.max(intento,1),2)-1]*6e4}
@@ -995,6 +997,8 @@ function colgado(t,ahora,yo){
   if(t.reintento&&hora(t.reintento)>ahora)return 'espera';
   var senal=prog?hora(t.when):Math.max(hora(t._ts),hora(t.created));
   if(!prog&&!t.reintento&&ahora-senal<GRACIA_MS)return 'espera';
+  // Mientras Claude escribe no se guarda nada, y puede tardar minutos: lo de otra persona no está parado por eso (R3).
+  if(!prog&&!t.reintento&&t.de&&t.de!==yo&&ahora-senal<OTRA_MS)return 'espera';
   if(!t.de||t.de!==yo||ahora-(t.reintento?hora(t.reintento):senal)>VIEJO_MS)return 'mano';
   return (t.intentos||0)>=INTENTOS_MAX?'agotado':'ya';
 }
@@ -1070,7 +1074,7 @@ function notaCola(t){
   if(c==='espera'&&t.reintento)return 'Se repite solo a las '+hm(t.reintento)+' si la oficina está abierta: '+(t.fallo||'no terminó');
   if(c==='mano')return !t.de||t.de===yo()?'Parado desde el '+fmt(t._ts||t.created)+'. Ábrelo para retomarlo o borrarlo':'Se cortó. Sigue cuando abra la oficina quien lo pidió, o si lo retomas tú';
   if((c==='ya'||c==='agotado')&&!S.sample)return 'Sigue cuando la oficina esté abierta con Claude';
-  if(c==='ya')return 'Se cortó: se retoma solo en unos minutos';
+  if(c==='ya')return t.status!=='prog'&&Date.now()-hora(t._ts||t.created)<OTRA_MS?'Lo está haciendo otra página abierta o, si se cortó, sigue solo en unos minutos':'Se cortó: se retoma solo en unos minutos';
   return ''}
 function parado(t){return !t.piece&&(t.ext?(/^(marcha|revision|maqueta)$/.test(t.status)&&!extVivo(t))||(t.status==='prog'&&!!t.when&&Date.now()-hora(t.when)>EXT_MS):!CORRE[t.id]&&!INFLIGHT[t.id]&&colgado(t,Date.now(),yo())==='mano')}
 // En curso es que alguien lo está haciendo o le toca ya: lo que se quedó a medias no cuenta.

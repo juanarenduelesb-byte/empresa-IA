@@ -61,6 +61,14 @@ const ENSAYOS = {
     const j = await o.abre('juan'); await o.pasa(6); pide(o.cuenta('trabajo') === 1, 'gastó el Claude de otro'); await j.evaluate(() => document.getElementById('bApr').click()); pide(/Parados/.test(await j.innerText('#full')), 'Inicio no lo enseña'); await o.foto(j, 'inicio-otra-persona');
     await j.click('#full .fil [data-ht]'); await o.foto(j, 'encargo-a-medias'); await j.click('#bRetoma'); await o.pasa(1); pide(o.tareas()[0].status === 'hecha', o.tareas()[0].status);
   },
+  'lo que está haciendo otra persona no sale parado': async o => {
+    let suelta; o.modo = c => c === 'trabajo' ? new Promise(s => { suelta = () => s(null); }) : null; const p = await o.abre('invitada'), j = await o.abre('juan'); await o.encarga(p, TXT); await o.pasa(3);
+    await j.evaluate(() => document.getElementById('bApr').click()); const v = await j.innerText('#full'); pide(/1 en marcha/.test(v) && !/Parados|parado/.test(v), v.slice(0, 200)); suelta(); await o.pasa(1); pide(o.tareas()[0].status === 'hecha', o.tareas()[0].status);
+  },
+  'si la base falla una vez al guardar lo terminado, no se pierde': async o => {
+    let n = 0; const p = await o.abre(); o.fallaGuardar = (c, id) => c === 'tasks' && !o.col('tasks')[id]?.parent && o.col('tasks')[id]?.deliv === undefined && Object.keys(o.col('deliverables')).length === 1 && ++n === 1 && !!o.reparte('tasks'); // y justo entonces llega un aviso de otra página
+    await o.encarga(p, TXT); await o.pasa(1); const [t] = o.tareas(); pide(n > 0, 'no ha fallado'); pide(t.status === 'hecha' && t.deliv, t.status); pide(o.cuenta('trabajo') === 1 && o.cuenta('archivo') === 1, 'se repite');
+  },
   'los de fuera (ext) no se tocan': async o => {
     const v = { id: 'ext-1', ext: 'programada', status: 'marcha', title: 'De fuera', text: 'x', agent: 'calj', de: 'juan', created: '2027-01-12T06:00:00Z', lat: '2027-01-12T06:00:00Z', log: [] }; o.col('tasks')['ext-1'] = { ...v };
     await o.abre(); await o.pasa(5); pide(JSON.stringify(o.col('tasks')['ext-1']) === JSON.stringify(v), 'cambiado'); pide(!o.cuenta('trabajo'), 'ejecutado');

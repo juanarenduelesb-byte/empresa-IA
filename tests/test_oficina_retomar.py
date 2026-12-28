@@ -50,6 +50,14 @@ def test_cuando_se_retoma():
 
 
 @con_node
+def test_lo_que_otra_persona_esta_haciendo_no_sale_parado():
+    """Repaso R3 (28/12): mientras Claude escribe no se guarda nada; al minuto, los demás lo veían «Parado»."""
+    casos = [_t(de="alvaro", _ts="2027-01-12T09:57:00Z"), _t(de="alvaro", _ts="2027-01-12T09:54:00Z"),
+             _t(de="", _ts="2027-01-12T09:57:00Z"), _t(_ts="2027-01-12T09:57:00Z")]
+    assert _node("colgado(d, AHORA, 'juan')", casos) == ["espera", "mano", "mano", "ya"]
+
+
+@con_node
 def test_la_espera_crece_y_cada_fallo_tiene_su_motivo():
     minutos = _node("esperaMs(d[0], d[1]) / 6e4", [["fallo", 1], ["fallo", 2], ["limite", 1], ["limite", 2]])
     assert minutos == [2, 10, 30, 120]

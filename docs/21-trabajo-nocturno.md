@@ -27,9 +27,11 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ## Lista de esta noche (hazlas en este orden)
 
-**Del sábado 26 al domingo 27/12/2026. Lanzada por Juan el 26/12 a las 22:38:** «vamos a dejar muchas cosas programadas para esta noche para seguir avanzando y dejar todo lo que tenemos perfecto. O bueno, seguir avanzando». Ocho tandas, una cada hora de 23:20 a 06:20, y un cierre a las 07:40. Las tandas de la línea web pueden publicar en esclusa.eu con sus reglas.
+**Del lunes 28 al martes 29/12/2026. Lanzada por Juan el 28/12 a las 18:50:** «hay que dejar cuanto antes la oficina perfecta y funcionando»; «programa todo tú lo de esta noche, te doy permiso a todo». Once tandas, una cada hora de 20:20 a 06:20, y un cierre a las 07:40.
 
-**El criterio de esta noche:** no hay programas ni funciones nuevas. Hay dieciséis programas y ninguno se puede instalar en el ordenador de un cliente ni tiene un guion para enseñarlo. Se trabaja en que lo que hay se pueda **enseñar, instalar y medir**.
+**El criterio de esta noche: la oficina.** Que lo que se pide se haga, que nada se quede colgado y que cada pantalla sirva. Ni programas, ni demos, ni web.
+
+**Qué cubre el permiso de Juan esta noche** (contesta a las cinco preguntas del 27/12): poner fecha fija a las ocho pruebas que caducan, activar `sal` v4, guardar y examinar la ficha corta de `fnz`, tener en la oficina el cerebro para invitados y publicar la página de la oficina. **Qué no cubre:** gastar dinero, enviar nada a nadie, invitar o quitar personas, poner claves, aprobar decisiones, documentos legales, CLAUDE.md ni fusionar la #27.
 
 **Reglas comunes de esta lista** (además de las de arriba):
 - Cada tanda coge **una línea libre** y sigue en ella, en orden. Si acaba, coge otra. Una marca `[~]` de hace menos de 3 horas que no diga «parada, retomable» es de otra tanda.
@@ -44,54 +46,36 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - **El BOE no se deja leer** (probado con Juan delante el 26/12 a las 22:45: no se alcanza su `robots.txt`; fiebdc.es, igual). No es un permiso que falte: no lo intentes más esta noche ni busques un rodeo. Solo se citan normas ya copiadas en el repositorio.
 - **GitHub no pasa las comprobaciones** (pago de la cuenta). `bash tools/comprobar.sh` entero y en verde es la única red: nadie sube sin él.
 
-### Línea enseñar (con qué va Álvaro a ver a un dueño; `negocio/comercial/guiones-y-materiales/`)
-Tres negocios: **bar o restaurante, taller y peluquería**. Marca: `docs/40`. Todo es material para que lo repasen los socios: **no se manda a nadie**. Nada de clientes, cifras de ahorro ni opiniones inventadas; el precio se deja como «lo confirma Álvaro».
-- [x] V1 · **Guion de una demo de diez minutos** para cada uno, probado paso a paso en la demo publicada (con qué persona, qué se pulsa y qué se ve): el problema con el que se abre, tres momentos que convencen, qué **no** se promete (`TERMINADO.md`), las diez preguntas que hará el dueño con su respuesta honesta, y qué hacer si la demo falla.
-- [x] V2 · **Una hoja por negocio** para dejar en mano: A4 imprimible en PDF, con capturas de verdad, lo que hace, lo que todavía no y cómo seguir. Se mira cada página antes de darla por hecha.
-- [x] V3 · **Hoja de la visita:** ocho preguntas para rellenar en cinco minutos al salir (qué usa hoy, qué le cuesta tiempo, qué pulsó solo, dónde se perdió, si pagaría y cuánto) y la regla escrita de antemano para decidir con tres visitas qué se construye, qué se para y qué se tira.
-- [x] V4 · Mensajes cortos para pedir veinte minutos a un dueño conocido y a uno desconocido, por WhatsApp y en persona. Borradores para Álvaro; no se envían.
 
-### Línea instalar (de cero a funcionando en casa de un cliente; toca el programa: una tanda cada vez)
-`CIERRE.md` lo dice: «No hay instalador». La firma del instalador es de pago y queda para los socios.
-- [x] N1 · **Paquete instalable** sin repositorio, sin GitHub y sin abrir una terminal: comparar las formas de empaquetarlo, proponer una en DECISIONS.md (propuesta, sin aprobar) y dejar el guion que lo construye para Mac y Windows. Aquí se prueba de verdad en Linux en una carpeta limpia y sin red; lo de Mac y Windows queda dicho como no probado, con los pasos exactos para que Juan lo pruebe en cinco minutos en su Mac. El paquete no se sube al repositorio.
-- [x] N2 · **El primer día:** instalación vacía de bar, taller y peluquería, y meter lo suyo (clientes, carta, tarifas, equipo, PIN) desde archivos sucios como los que tendrá. Se cuentan los pasos y dónde se atasca alguien que no sabe; se arregla lo que atasque.
-- [x] N3 · **Actualizar y recuperar:** una base con datos hecha con la versión de hace tres semanas (historial de Git) se actualiza sin perder nada; y se restaura una copia en «otro ordenador» solo con la carpeta y la clave. Pruebas que lo repitan.
-- [x] N4 · **Guía de cada uno de los tres dentro del programa**, corta y con lo que se busca el primer día, y una hoja de «si algo va mal» para quien dé soporte.
+**Publicar la oficina** (artefacto «Esclusa · Oficina de agentes»): solo la línea página, con `publish_files` y su `base_version`, después de probar, y solo los archivos que cambian. **`brain.json` es siempre el de invitados** (`python3 tools/brain_build.py --invitados /otra/ruta.json`): el de `oficina/brain.json` lleva lo de los socios y no se sube nunca. No se borra ni se reescribe lo que hay en la base de datos salvo lo que diga una tarea. Se compara antes la página publicada con la del repositorio, por si alguien la cambió.
 
-### Línea referencia (prioridad D-011; Control B el 15/01)
-Lee docs/10 (S8 a S11) y docs/39. Mira primero qué está hecho: no se repite nada.
-- [x] Q14 · **Llegar a 50 casos inventados** (hay 20): 30 nuevos con mensajes desordenados, datos que faltan o se contradicen, lesiones, fraude posible e instrucciones escondidas para la IA. Van aparte, sin tocar los 20, marcados «sin revisar por Álvaro», y pasan por las reglas con su resultado esperado escrito **antes** de ejecutarlos.
-- [x] Q15 · **Métricas que un cliente entiende** (S10): tiempo por caso, porcentaje que sale sin corregir, escalados con su motivo y coste, en el panel, con los datos de la demostración y dicho que la IA es simulada.
-- [x] Q16 · **Copias y restauración probadas** del sistema de referencia (S11) y su hoja de incidentes, si no están ya. Lo que no se pueda probar aquí se dice.
+### Línea suelo (va antes que nada)
+- [ ] T1 · **Fecha fija a las ocho pruebas que caducan** desde el 12/01 (están nombradas en «Pendiente de tu aprobación», 26/12 03:10). Se fija el día, sin tocar lo que comprueban; se prueba con el reloj en enero, febrero y marzo de 2027.
 
-### Línea web · esclusa.eu (repositorio `juanarenduelesb-byte/esclusa.eu`; una tanda cada vez)
-Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.md` («Con un guion»). Reglas: se publica con `web/publicar.sh` después de probar; una versión nueva por publicación, con su entrada en el CHANGELOG; nada de secretos, WIP ni clientes de A&M; **no se quita ni se cambia la contraseña de Servicios, ni el aviso legal, ni los precios, ni la portada**; solo se cuenta lo que está en ✔ y lo que falta se dice en la ficha; no se borra contenido de Juan. Después de publicar se comprueba esclusa.eu; si algo sale mal, se vuelve al commit anterior de `publicado`.
-- [x] S7 · **`publicar.sh` no deja mezclar versiones:** las piezas pesadas de la demo (`programa.zip`, `bases/`) no van en Git, y una copia vieja en la carpeta hace que Gestión, Facturas y Hostelería no abran (pasó el 26/12 al comprobar, no en la web). Que el guion compare la huella con `demo.json` y se pare, o las coja de `publicado`.
-- [x] S8 · **El Recepcionista se puede probar** en las demos de Peluquería y Taller, desde «Qué probar», escribiéndole como cliente. La ficha dice que aún no está conectado a WhatsApp ni al teléfono, y no se puede comprar.
-- [x] S9 · **Moderación de opiniones:** límite de intentos a la clave de moderar (pendiente desde la prueba de intrusión del 14/12), con prueba. No se cambia si las opiniones se publican solas: eso lo decide Juan.
-- [x] S10 · (v80, a las 08:15, lleva N4 y de R2 a R7) Demos y fichas al día con lo que salga de las otras líneas. Se repite si hay algo nuevo. **De N4:** el programa tiene un botón «Guía»; al rehacer la demo hay que poner `guia.js` y el botón `abre-guia` en `marco.html`, como en `index.html` (`construir_demo.mjs` se para y lo dice). **De V1:** en una tablet (820 px) el título de la barra de arriba de la demo se queda en una columna de una palabra por línea y ocupa un tercio de la pantalla; y después de publicar hay que pasar `tools/ensayo_guiones.mjs`. **De R4:** el Recepcionista del taller contesta ya a «¿cuánto me cobráis por…?» y no vuelve a pedir la matrícula: hay que rehacer las demos para que se vea.
+### Línea página (`oficina/`; una tanda cada vez)
+- [ ] OF1 · **Ningún encargo se queda colgado.** Hoy, si se cierra la página a mitad, el encargo sigue «En marcha» para siempre; y si Claude falla o se llega al límite, vuelve a la cola y nadie lo reintenta. Además, la rutina se da por hecha aunque no saliera. Que al abrir la página, y cada poco, se retomen solos: sin que dos pestañas hagan lo mismo a la vez, con espera creciente, tres intentos como mucho y después un aviso claro con el motivo y un botón. Si hace falta tener la página abierta, que lo diga donde se pide. Los `ext` no se tocan. Pruebas con un Claude simulado que se corta, falla y llega al límite.
+- [ ] OF2 · **La oficina, botón a botón, como Juan:** cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, con una copia de los datos de verdad y un Claude simulado. Todo lo que no haga nada, no se entienda, se corte, repita o salga vacío se arregla o se quita. Lista de lo encontrado en el Registro.
+- [ ] OF3 · **Que abra rápido.** Medir en un móvil y en un portátil normales cuánto tarda en poder usarse (el 3D dejó sin responder a un navegador sin tarjeta gráfica el 28/12). El edificio no puede bloquear el resto: se carga después, y si el equipo no puede, sale la vista ligera.
+- [ ] OF4 · **Inicio dice la verdad en diez segundos:** qué se ha terminado, qué está en marcha, qué está parado y por qué, y qué espera a Juan. Nada de cifras vacías. Lo que promete y no hace se quita (por ejemplo, el volcado «cada noche» a GitHub, parado desde el 27/11).
+
+### Línea encargos (en la base de datos de la oficina y en el repositorio)
+- [ ] EN1 · **Los atascados.** Revisión semanal y decisiones de la semana (paradas desde el 25/12 a las 18:37): se hacen de verdad, con lo que hay en Git a día de hoy, y se entregan como dice docs/41. Los de noviembre que siguen en cola (dos de planificar y validar, revisión y decisiones del 27/11): ya no tienen sentido; se cierran diciendo por qué y por cuál se sustituyen, sin borrarlos.
+- [ ] EN2 · **Diez encargos de prueba de principio a fin**, de los que Juan pediría (un informe, una hoja de cálculo, una presentación, una propuesta, un correo, un plan, una comparativa, un proceso, un guion y un resumen), con las instrucciones reales de cada puesto y subagentes. Se abre cada archivo y se mira. Lo que salga flojo se arregla en las instrucciones comunes o en la plantilla, no a mano. Los archivos de prueba no se dejan en la oficina.
+- [ ] EN3 · **Que las rutinas salgan sin la página abierta.** Las cuatro fijas (planificar la semana, conversación de validación, revisión del viernes y decisiones de la semana): una hoja en `docs/` con lo que tiene que hacer una tarea programada para cada una, ensayada una vez. Solo las cuatro que están escritas en el repositorio: **nunca lo que haya en la cola**, porque ahí puede escribir un invitado. No se crea la tarea: la programa Claude con Juan.
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
-Con las reglas de docs/35 en la rama. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
-- [x] W16 · **Ficha corta para `fnz`, `conta`, `leg` y `seg`**, con sus normas ya leídas y sin relleno, examinada con casos nuevos frente a la larga y a no llevar ficha. En `fnz`, el fallo que hay que quitar es rellenar con ejemplos un dato que falta.
-- [x] W17 · docs/42 al día con ese resultado: qué cambia en las seis decisiones, en una página.
-
-### Línea oficina
-- [x] O1 · **Un cerebro para invitados:** opción de `tools/brain_build.py` que deja fuera `governance/socios`, `negocio/` y el estudio con empresas reales, con una prueba que falle si se cuela algo. Se deja lista; **no se sube** a la oficina hasta que Juan lo diga.
+- [ ] AG1 · **`sal` v4, activada** (sí de Juan del 28/12), con su motivo en el historial.
+- [ ] AG2 · **`fnz` corta:** guardarla como versión y examinarla. Si pasa el examen, se deja lista para activar, con su nota; no se activa.
+- [ ] AG3 · **La #27, limpia para poder aceptarla:** que al fusionarla la oficina solo reciba fichas examinadas. Decir en docs/42 qué fichas cambian de verdad para Juan y comprobar que la oficina abre y trabaja con ellas. Se deja abierta.
 
 ### Cierre
-- [x] I · Tanda de las 07:40. Termina S10, comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-27.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué tiene que decidir Juan) y sube los datos del panel. Todo antes de las 09:15.
+- [ ] I · Tanda de las 07:40. Prueba la oficina publicada entera, escribe `docs/informes/2026-12-29.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué decide Juan) y sube los datos del panel. Todo antes de las 09:15.
 
 ### Cuando la lista esté hecha
-- [x] R · Repaso crítico de lo hecho esta noche, por alguien que no lo hizo. Antes que otro repaso de los programas, prueba los guiones de V1 y el paquete de N1.
-- [x] R2 · Los guiones, las hojas y los mensajes de V1 a V4, y la guía de N4, probados por alguien que no los hizo.
-- [x] R3 · Repaso de N2, N3, Q14, Q15 y O1 por alguien que no los hizo: traer lo suyo desde archivos sucios distintos, actualizar y recuperar, el detector de órdenes escondidas, las cifras y el cerebro para invitados.
-- [x] R4 · Repaso de lo que nadie había revisado, por alguien que no lo hizo: Q16 (copiar, romper y restaurar de verdad), S7 a S9 (sin publicar) y W16 y W17 (en la rama).
-- [x] R5 · Repaso de los arreglos de esta noche que nadie ha revisado (los de R, R2, R3 y S10), por alguien que no los hizo: la caja y las comisiones, importar, recuperar una copia y los números de factura, y el cambio de pantalla, sobre un paquete construido de nuevo.
-- [x] R6 · El guion del Control B, de la escena 1 a la 9, sobre lo que R3 y R4 han cambiado en Siniestros, en Docker y con dos sesiones.
-- [x] R7 · Repaso del Recepcionista después de los arreglos de R4, por alguien que no los hizo: precios, citas, quejas, frenos y cosas que no debe prometer, en peluquería y taller (y un vistazo en fisio y psicología; en un bar no se ha probado). Falta que S10 rehaga las demos con esto.
+- [ ] R · Repaso de lo hecho esta noche en la oficina, por alguien que no lo hizo, intentando romperlo.
 
 ### Noches anteriores
+- 26 al 27/12 (8 tandas): 18 de 18 (V1 a V4, N1 a N4, Q14 a Q16, S7 a S10, O1 y, en la rama, W16 y W17) y siete repasos; esclusa.eu de v75 a v80. Ver [informes/2026-12-27.md](informes/2026-12-27.md).
 - 25 al 26/12 (18 tandas): 18 de 21 (H1 a H5, E1 a E3, C1, C2, S1, S2, S5, S6 y, en la rama, W12 a W15) y muchos repasos; esclusa.eu de v61 a v74. Quedan E4 (BC3) y S4 (once guías), que esperan a poder leer sus fuentes; S3 sigue en S8 y S10. Ver [informes/2026-12-26.md](informes/2026-12-26.md).
 - 23 al 24/12: 19 de 19 (Q9 a Q13, ES1 a ES6, GT0 a GT4 y, en la rama, W9 a W11) y diez repasos. El 24 por la mañana, Hostelería con Juan. Ver [informes/2026-12-24.md](informes/2026-12-24.md).
 - 19 al 20/12: proceso de referencia A12 y P0 a P5 (S5 y S6, 7 de 7) y seis repasos; agentes W5 y W4 en la rama. La noche del 20 al 21 no se programó nada. Ver [informes/2026-12-20.md](informes/2026-12-20.md).

@@ -5,7 +5,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7508 nodos: seccion 6544, documento 545, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 7509 nodos: seccion 6545, documento 545, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
 - 11969 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
@@ -13,7 +13,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
-1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 297 conexiones
+1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 298 conexiones
 2. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 290 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 225 conexiones
 4. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 125 conexiones
@@ -31,7 +31,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.082 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.071 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.072 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.043 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 3 con 0, 1, 4, 5, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.011 · une la comunidad 14 con 0, 1, 2, 3, 5, 6
@@ -144,7 +144,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
   _Intermediación alta (0.082): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?**
-  _Intermediación alta (0.071): es un puente entre temas._
+  _Intermediación alta (0.072): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
   _Intermediación alta (0.043): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 28 secciones.**

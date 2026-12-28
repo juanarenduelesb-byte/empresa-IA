@@ -28,7 +28,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Nodos centrales
 
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 297 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 298 vecinos
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 290 vecinos
 - [[DECISIONS|Registro de decisiones]] · 225 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · 125 vecinos
@@ -62,7 +62,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?  
   Intermediación alta (0.082): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?  
-  Intermediación alta (0.071): es un puente entre temas.
+  Intermediación alta (0.072): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?  
   Intermediación alta (0.043): es un puente entre temas.
 - ¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 28 secciones.  

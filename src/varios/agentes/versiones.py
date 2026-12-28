@@ -91,6 +91,14 @@ def huella(instrucciones: dict) -> str:
     return _sha(_canonico({k: instrucciones.get(k) for k in CAMPOS if k in instrucciones}))
 
 
+# La ficha corta (docs/35 §13 y §14): solo estos cinco campos. Una versión que los lleva y ninguno más es una corta.
+CAMPOS_CORTA = ("mision", "limites", "reglas", "incertidumbre", "criterio")
+
+
+def es_corta(instrucciones: dict) -> bool:
+    return {k for k, v in instrucciones.items() if v is not None} == set(CAMPOS_CORTA)
+
+
 def instrucciones_de(agente: dict) -> dict:
     return {k: agente.get(k) for k in CAMPOS}
 
@@ -299,6 +307,9 @@ def nota_examen_puesto(agente: str, huella_version: str,
 
     Si el puesto se retocó después de su examen (a ciegas o simple) y repitió (docs/35 §8 y §9), la versión retocada
     toma la nota de `resultado-repeticion.json`; las demás versiones siguen con la de su examen, que no se toca."""
+    corta = _nota_ficha_corta(agente, huella_version, carpeta)
+    if corta:
+        return corta
     repeticion = carpeta / agente / "resultado-repeticion.json"
     if repeticion.exists():
         r = json.loads(repeticion.read_text(encoding="utf-8"))
@@ -320,6 +331,24 @@ def nota_examen_puesto(agente: str, huella_version: str,
         raise VersionInvalida("El examen se hizo con otras instrucciones: no vale para esta versión")
     return Nota(f"processes/examenes-puestos/{agente}/casos.json", r["huella_banco"], r["v1"]["aciertos"], r["total"],
                 r["v1"]["trampas_bien"], r["trampas_total"], "claude-opus-5-5 · examen a ciegas frente a v0 (D-048)")
+
+
+BANCOS_CORTA = ("simple", "nuevos", "retoque")
+
+
+def _nota_ficha_corta(agente: str, huella_version: str, carpeta: Path) -> Nota | None:
+    """La nota de una ficha corta es la suma de los tres bancos (docs/35 §14): como activar pide todas las trampas,
+    una sola fallada en cualquiera de ellos la deja fuera. Sin los tres hechos con esa misma ficha, no hay nota."""
+    rutas = [carpeta / agente / f"resultado-corta-{b}.json" for b in BANCOS_CORTA]
+    hechos = [json.loads(r.read_text(encoding="utf-8")) for r in rutas if r.exists()]
+    if not any(r["huella_v1"] == huella_version for r in hechos):
+        return None
+    if len(hechos) != len(rutas) or any(r["huella_v1"] != huella_version for r in hechos):
+        raise VersionInvalida(f"«{agente}»: la ficha corta necesita los tres bancos, hechos con la misma ficha")
+    bancos = " + ".join(f"casos-{b}.json" for b in BANCOS_CORTA)
+    return Nota(f"processes/examenes-puestos/{agente}/{bancos}", _sha("".join(r["huella_banco"] for r in hechos)),
+                *(sum(r[k] for r in hechos) for k in ("aciertos", "total", "trampas_bien", "trampas_total")),
+                f"{hechos[0]['modelo_generador']} · ficha corta, tres bancos (docs/35 §14)")
 
 
 def _nota_examen_simple(agente: str, huella_version: str, ruta: Path) -> Nota:

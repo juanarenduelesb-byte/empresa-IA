@@ -58,6 +58,8 @@ reales, invención, aprobación, hecho e hipótesis) y tres de oficio. Los escri
 de `banco-casa`. Modos `casa` (con ficha) y `casa-control` (nombre y misión). El resultado cuenta aciertos por regla.
 Ficha corta (W13): modo `casa-corta`, los mismos casos con una ficha de una página que sale sola de los datos del
 puesto: su misión, sus límites y las reglas de la oficina, sin una palabra nueva (`ficha-corta <puesto>` la imprime).
+Ficha corta guardada como versión (AG2, docs/35 §14): `proponer-corta <puesto>` la guarda en el historial, sin examinar ni
+activar, y los modos `corta-simple`, `corta-nuevos` y `corta-retoque` la examinan con los tres bancos del puesto.
 Puestos con normas (W16, docs/35 §13): `fnz`, `conta`, `leg` y `seg`, dos casos en `casos-normas.json`, con una regla más
 (`REGLAS_NORMAS`) y tres modos: `normas` (ficha entera), `normas-corta` y `normas-control`. Aquí la corta lleva además las
 reglas del puesto y las frases de su ficha que citan una norma.
@@ -279,7 +281,15 @@ MODOS = {
                      "resultado": "resultado-normas-corta.json", "casa": True, "normas": True, "corta": True,
                      "examen": "puestos con normas, con ficha corta: misión, límites, reglas y normas (docs/35 §13)"},
 }
-CON_MODELO = ("nuevos", "retoque", "control", "retoque-control", "casa", "casa-control", "casa-corta", "normas",
+# AG2 (28/12/2026): la ficha corta guardada como versión pasa los tres bancos del puesto, no solo el conocido.
+for _banco, _trampas in (("simple", 1), ("nuevos", 1), ("retoque", 2)):
+    MODOS[f"corta-{_banco}"] = {
+        "casos": f"casos-{_banco}.json", "salidas": f"salidas-corta-{_banco}",
+        "generacion": f"generacion-corta-{_banco}.json", "correccion": f"correccion-corta-{_banco}.json",
+        "resultado": f"resultado-corta-{_banco}.json", "trampas": _trampas, "corta": True, "version": True,
+        "examen": f"ficha corta como versión, banco «{_banco}» (docs/35 §14)"}
+CORTAS = ("corta-simple", "corta-nuevos", "corta-retoque")
+CON_MODELO = (*CORTAS, "nuevos", "retoque", "control", "retoque-control", "casa", "casa-control", "casa-corta", "normas",
               "normas-control", "normas-corta")  # aquí el modelo se dice siempre: no hay valor por defecto
 
 # Lo único que sabe del puesto quien escribe sus casos nuevos: nombre y misión en una frase, sin nada más de la ficha.
@@ -572,13 +582,29 @@ def ficha_corta(puesto: str) -> str:
     from org_data import agentes as datos  # noqa: PLC0415
 
     a = next(x for x in datos.A if x["id"] == puesto)
-    limites = "\n".join(f"- {x}" for x in a["limites"])
+    return texto_corta(a["nombre"], instrucciones_cortas(a) if puesto in MISIONES_NORMAS else
+                       {"mision": a["mision"], "limites": a["limites"]})
+
+
+def instrucciones_cortas(a: dict) -> dict:
+    """La ficha corta como la guarda una versión (`varios.agentes.versiones`): los cinco campos que lleva, y ninguno
+    más. Las normas ya leídas van en `criterio`, que es donde la oficina enseña al agente en qué se apoya."""
+    return {"mision": a["mision"], "limites": a["limites"], "reglas": a["reglas"],
+            "incertidumbre": a["incertidumbre"], "criterio": _frases_con_norma(a)}
+
+
+def texto_corta(nombre: str, i: dict) -> str:
+    """El texto que lee el agente, sacado de unas instrucciones cortas."""
+    sys.path.insert(0, str(RAIZ / "tools"))
+    from org_data import agentes as datos  # noqa: PLC0415
+
+    limites = "\n".join(f"- {x}" for x in i["limites"])
     reglas = "\n".join(f"- {x}" for x in datos.REGLAS_OFICINA)
-    corta = (f"# {a['nombre']}\n\n**Misión:** {a['mision']}\n\n## Límites\n\n{limites}\n\n"
+    corta = (f"# {nombre}\n\n**Misión:** {i['mision']}\n\n## Límites\n\n{limites}\n\n"
              f"## Reglas de la casa\n\n{reglas}\n")
-    if puesto in MISIONES_NORMAS:
-        for titulo, lista in (("Reglas del puesto", a["reglas"]), ("Si no lo sabe", a["incertidumbre"]),
-                              ("Normas ya leídas", _frases_con_norma(a))):
+    if "reglas" in i:
+        for titulo, lista in (("Reglas del puesto", i["reglas"]), ("Si no lo sabe", i["incertidumbre"]),
+                              ("Normas ya leídas", i["criterio"])):
             corta += f"\n## {titulo}\n\n" + "\n".join(f"- {x}" for x in lista) + "\n"
     return corta
 
@@ -605,14 +631,34 @@ def _frases_con_norma(a: dict) -> list[str]:
 
 def _instrucciones_modo(puesto: str, modo: str) -> str:
     m = _modo(modo)
+    if m.get("version"):
+        nombre, i = _version_corta(puesto)
+        return texto_corta(nombre, i)
     return sin_ficha(puesto) if m.get("sin_ficha") else ficha_corta(puesto) if m.get("corta") else instrucciones(
         puesto, "v1")
+
+
+def _version_corta(puesto: str) -> tuple[str, dict]:
+    """La última ficha corta guardada en el historial del puesto: se examina lo guardado, no lo que salga hoy."""
+    sys.path.insert(0, str(RAIZ / "src"))
+    sys.path.insert(0, str(RAIZ / "tools"))
+    from org_data import agentes as datos  # noqa: PLC0415
+    from varios.agentes.versiones import CARPETA as VERSIONES  # noqa: PLC0415
+    from varios.agentes.versiones import Historial, es_corta  # noqa: PLC0415
+
+    h = Historial.cargar(VERSIONES / f"{puesto}.jsonl")
+    cortas = [v for v in h.versiones() if es_corta(h.version(v)["instrucciones"])]
+    if not cortas:
+        raise ExamenInvalido(f"«{puesto}» no tiene ninguna ficha corta guardada como versión (docs/35 §14)")
+    nombre = next(x["nombre"] for x in datos.A if x["id"] == puesto)
+    return nombre, h.version(cortas[-1])["instrucciones"]
 
 
 def _campo_huella(modo: str) -> str:
     """Con qué nombre se guarda la huella: solo la de la ficha entera es la de una versión."""
     m = _modo(modo)
-    return "huella_sin_ficha" if m.get("sin_ficha") else "huella_ficha_corta" if m.get("corta") else "huella_v1"
+    return "huella_sin_ficha" if m.get("sin_ficha") else "huella_ficha_corta" if m.get("corta") and not m.get(
+        "version") else "huella_v1"
 
 
 def generar_simple(puesto: str, caso: str, respuesta: str, huella_v1: str, modelo: str = MODELO_SIMPLE,
@@ -712,11 +758,37 @@ def corregir_simple(puesto: str, carpeta: Path = CARPETA, modo: str = "simple") 
     return r
 
 
-def _huella_hoy(puesto: str) -> str:
+def _huella_hoy(puesto: str, modo: str = "simple") -> str:
     sys.path.insert(0, str(RAIZ / "src"))
     from varios.agentes.versiones import agentes_actuales, huella, instrucciones_de  # noqa: PLC0415
 
+    if _modo(modo).get("version"):
+        return huella(_version_corta(puesto)[1])
+
     return huella(instrucciones_de(agentes_actuales()[puesto]))
+
+
+def proponer_corta(puesto: str) -> int:
+    """Guarda la ficha corta de hoy como versión del puesto. No la examina ni la activa."""
+    from datetime import datetime  # noqa: PLC0415
+    from zoneinfo import ZoneInfo  # noqa: PLC0415
+
+    if puesto not in MISIONES_NORMAS:
+        raise ExamenInvalido(f"«{puesto}» no tiene ficha corta con normas (docs/35 §13)")
+    sys.path.insert(0, str(RAIZ / "src"))
+    sys.path.insert(0, str(RAIZ / "tools"))
+    from org_data import agentes as datos  # noqa: PLC0415
+    from varios.agentes.versiones import CARPETA as VERSIONES  # noqa: PLC0415
+    from varios.agentes.versiones import Historial  # noqa: PLC0415
+
+    ruta = VERSIONES / f"{puesto}.jsonl"
+    h = Historial.cargar(ruta)
+    corta = instrucciones_cortas(next(x for x in datos.A if x["id"] == puesto))
+    v = h.proponer(corta, "claude", "Ficha corta (AG2, docs/35 §14): misión, límites, reglas del puesto, qué hace con lo "
+                   "que no sabe y las normas ya leídas, con las mismas palabras de la ficha larga. Sin activar",
+                   datetime.now(ZoneInfo("Europe/Madrid")).isoformat(timespec="minutes"))
+    h.guardar(ruta)
+    return v
 
 
 def _main(args: list[str]) -> int:
@@ -775,6 +847,10 @@ def _main(args: list[str]) -> int:
                 corr = ruta.parent / MODOS[modo]["correccion"]
                 if corr.exists():
                     comprobar_correccion_simple(casos, _leer(corr), p)
+        for modo in CORTAS:
+            for ruta in sorted(CARPETA.glob("*/" + MODOS[modo]["correccion"])):
+                casos = _leer(ruta.parent / MODOS[modo]["casos"])
+                comprobar_correccion_simple(casos, _leer(ruta), ruta.parent.name)
         print(f"Bancos en orden: {len(puestos())} a ciegas, {len(puestos_simples())} simples, {len(nuevos)} nuevos, "
               f"{len(retoques)} de retoque, {len(casa)} de la casa y {len(normas)} con normas")
         return 0
@@ -786,6 +862,9 @@ def _main(args: list[str]) -> int:
         return 0
     if args[0] == "ficha-corta" and len(args) == 2:
         print(ficha_corta(args[1]), end="")
+        return 0
+    if args[0] == "proponer-corta" and len(args) == 2:
+        print(f"Versión {proponer_corta(args[1])} propuesta: ficha corta, sin examinar")
         return 0
     if args[0] == "banco-normas" and len(args) == 2:
         print(mensaje_banco_normas(args[1]))
@@ -811,7 +890,7 @@ def _main(args: list[str]) -> int:
             print("En este examen hay que decir --modelo: el real del subagente, leído de su registro")
             return 1
         respuesta = Path(opciones["--guardar"]).read_text(encoding="utf-8")
-        h = _huella_hoy(puesto) if _campo_huella(modo) == "huella_v1" else sha(_instrucciones_modo(puesto, modo))
+        h = _huella_hoy(puesto, modo) if _campo_huella(modo) == "huella_v1" else sha(_instrucciones_modo(puesto, modo))
         ruta = generar_simple(puesto, caso, respuesta, h, opciones.get("--modelo", MODELO_SIMPLE),
                               modo=modo)
         print(f"Guardada {ruta.relative_to(RAIZ)}")

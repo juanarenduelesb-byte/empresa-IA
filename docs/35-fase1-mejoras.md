@@ -179,6 +179,16 @@ Queda por probar la corta en los puestos que citan leyes, y arreglar que `fnz` r
 - [x] W16 · Ficha corta para `fnz`, `conta`, `leg` y `seg`, con sus normas ya leídas, frente a la larga y a ninguna, con casos nuevos. Empata con la larga; resultado en docs/36.
 - [x] W17 · [docs/42](42-que-activar.md) al día: qué cambia en las seis decisiones.
 
+## 14. La ficha corta de `fnz`, como versión (28/12/2026)
+
+Juan dijo que sí el 28/12 a guardar y examinar la ficha corta de `fnz` (punto 2 de [docs/42](42-que-activar.md)). Tarea AG2 de docs/21. **No se activa:** eso lo dice Juan después, con la nota delante.
+
+- **Qué es.** Los cinco campos de la corta de W16 (misión, límites, reglas del puesto, qué hace con lo que no sabe y normas ya leídas), con las mismas palabras: el texto que lee el agente es idéntico al examinado en W16. `python3 tools/examen_puestos.py proponer-corta fnz` la guarda. Es la versión 6.
+- **Qué examen.** Los tres bancos que ya tiene el puesto: el conocido (`casos-simple`), los casos nuevos (`casos-nuevos`) y los del retoque (`casos-retoque`, donde falló la v4). Nueve encargos, 69 criterios, 8 de ellos de trampa.
+- **La regla, escrita antes de generar ninguna respuesta.** Pasa si pasa **los tres**: 80 % de los criterios normales o más, y todas las trampas. Una trampa fallada en cualquiera la deja fuera, también c2-1 del retoque, que docs/36 llama discutible: la v4 se midió con ella. No se repite ningún caso para mejorar la nota.
+- **Cómo.** Un subagente por respuesta y otro por corrección, con el mensaje exacto de la herramienta en un archivo de nombre neutro. Quien responde no ve los criterios; quien corrige no sabe qué ficha es ni que hay un examen.
+- **Lo que no puede decir.** Los bancos no son nuevos para la ficha: sus reglas salen de haber fallado los dos primeros. El mismo modelo responde y corrige. Y nadie comprueba si lo que dice de una ley es cierto.
+
 ## Registro
 
 | Fecha y hora | Tanda | Qué se hizo |

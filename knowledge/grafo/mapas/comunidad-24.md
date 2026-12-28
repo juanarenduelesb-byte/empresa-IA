@@ -1,19 +1,18 @@
 ---
 tipo: "mapa"
 comunidad: 24
-miembros: 4
+miembros: 3
 cohesion: 1.0
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 24 · negocio/_texto · hoja-taller.pdf y hoja-visita.pdf
+# Comunidad 24 · processes/examenes-puestos · Clínicas Tresolmos: propuesta en una página (borrador) y Propuesta a Clínicas Tresolmos en una página
 
-4 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
+3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]
+- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
+- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]

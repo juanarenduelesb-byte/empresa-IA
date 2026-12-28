@@ -26,6 +26,8 @@ Los otros 25 puestos activos se quedan como están.
 
 ## Antes de decir que sí
 
+- **Las notas no miden cómo trabaja hoy la oficina** (repaso R1, 28/12). El examen da al puesto su ficha, que le manda dejar en hueco lo que falta. La oficina, desde el 24/12 (D-063), le dice además que elija lo razonable y siga. Son órdenes contrarias, y desde el 28/12 la oficina avisa de que manda la suya; no se ha medido qué hace el agente ([detalle](36-examen-puestos.md#lo-que-estos-exámenes-no-miden-r1-28122026)). **Te pregunto:** ¿lo de elegir y seguir vale también para una cifra o una norma que falta? Propongo que no.
+- **Activar una ficha corta pide antes un arreglo pequeño en la página** (R1). Trabaja y entrega, pero no llega como se examinó: la oficina le añade el nivel, los entregables y con quién trabaja, deja vacío «Cómo trabajas» y pone las normas como «Criterio de nivel senior». Vale para la 1 y para la corta de `fnz`.
 - **«Activada» ya decide** (AG3, 28/12). En la rama, la oficina recibe la versión activada de cada puesto y no la que esté en el repositorio. Pero el historial sabe activar y volver a una versión anterior, pero no retirar. Volver a `fnz` v2 no sirve: sacó 12 de 19.
 - **Si un día apruebas las 18 con «Esclusa» en bloque, deja fuera la de `fnz`** (repaso del 25/12). Su v5 no sale de la v3 activada, sino de la v4, que no pasó el examen: con ella entraría también ese cambio. Las otras 17 son la versión vigente con el nombre cambiado; la de `ux` cambia además la cita de la marca, de D-007 a D-059.
 - **Fusionar la #27 ya no cuela nada sin examinar:** `fnz` entra con su v3, no con la v4 que no pasó, y las 18 con «Esclusa» se quedan guardadas sin usarse. Qué cambia, abajo.
@@ -40,7 +42,7 @@ Los otros 25 puestos activos se quedan como están.
 |---|---|---|
 | Puestos que reciben trabajo | 22 | **29**: entran `admj`, `conta`, `sal`, `ase`, `fnz`, `ind` y `logi`, que hoy están en reserva. Un encargo de sanidad lo hace hoy el experto en seguros; con la #27, el de sanidad |
 | Fichas que cambian de texto | — | Las 29. Las de los 22 de siempre pasan a ocupar entre dos y tres veces y media más. Los cinco fusionados siguen igual |
-| Fichas sin examinar o que no pasaron | — | **Ninguna.** Las 29 tienen nota, todas las trampas de esa nota y tu sí |
+| Fichas sin examinar o que no pasaron | — | **Ninguna como instrucciones.** Las 29 tienen nota, todas las trampas de esa nota y tu sí. Las de trabajo siguen en el cerebro: un agente puede leer un trozo como dato, igual que hoy (R1) |
 | Lo que lee Claude en cada encargo | De 77.000 a 104.000 letras | De 107.000 a 125.000: **entre un 16 % y un 42 % más** de tu cuota |
 | Lo que descarga la página | 378 KB de fichas | 885 KB. En un móvil con mala cobertura se nota |
 

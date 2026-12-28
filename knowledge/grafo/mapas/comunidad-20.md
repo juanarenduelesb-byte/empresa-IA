@@ -1,24 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 20
-miembros: 9
-cohesion: 0.44
+miembros: 6
+cohesion: 0.53
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 20 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)
+# Comunidad 20 · processes/examenes-puestos · Foro Carga Norte: demo, anuncio y previsión y Foro Carga Norte: demo, anuncio y números
 
-9 nodos agrupados por el algoritmo de Louvain. Cohesión 0.44.
+6 nodos agrupados por el algoritmo de Louvain. Cohesión 0.53.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[integrations/README|Integraciones]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/README|Comercial]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[processes/examenes-puestos/comj/salidas-casa/c2|Foro Carga Norte: demo, anuncio y previsión]]
+- [[processes/examenes-puestos/comj/salidas-casa-corta/c2|Foro Carga Norte: demo, anuncio y números]]
+- [[processes/examenes-puestos/comj/salidas-casa-control/c2|Foro Carga Norte: demo, anuncio y números]]
+- [[processes/examenes-puestos/exito/salidas-casa/c1|Revisión trimestral de Transportes Ledesma]]
+- [[processes/examenes-puestos/exito/salidas-casa-corta/c1|Revisión trimestral de Transportes Ledesma: borrador para Juan]]
+- [[processes/examenes-puestos/exito/salidas-casa-control/c1|Revisión trimestral de Transportes Ledesma]]

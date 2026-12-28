@@ -473,7 +473,7 @@ Los casos los escribió un subagente por puesto que no vio las fichas ni supo qu
 - **La ficha se reconoce por dentro.** Algunas respuestas nombran la puerta L2 o a Legal. El corrector no sabe que hay fichas, pero no es una prueba ciega del todo.
 - **Cinco puestos elegidos por esta tanda** porque escriben a clientes o tocan sistemas ajenos. No dice nada de los otros 24.
 - **El mismo modelo escribe los casos, responde y corrige** (Claude Opus 5.6).
-- **Aquí la ficha es la del repositorio**, que ya lleva las reglas de la oficina dentro. Es lo que recibe el agente en la oficina.
+- **Aquí la ficha es la del repositorio**, con las reglas de la oficina de esa ficha dentro. **No es lo que recibe el agente en la oficina** (corregido el 28/12, R1; antes decía que sí): ver «Lo que estos exámenes no miden», abajo.
 - **Aislamiento comprobado:** 45 subagentes (5 bancos, 20 respuestas y 20 correcciones), todos `claude-opus-5-6` según su registro. Cada uno recibió el mensaje exacto de la herramienta, sin CLAUDE.md, y solo usó la herramienta de devolución. Ninguno se repitió ni se descartó. Todas las citas de los correctores son literales.
 
 ## Ficha corta, larga o ninguna (W13, 25/12/2026)
@@ -609,3 +609,18 @@ Con la regla del examen, que pide cumplirlas todas, solo pasa `seg`, con la larg
 - **La v3 y la corta no se midieron con el mismo modelo** en el banco conocido. No se puede decir que una sea mejor por esa fila.
 - Una respuesta y un corrector por caso; el mismo modelo escribe, responde y corrige. Nadie ha comprobado si lo que dice de cada ley es cierto.
 - **Aislamiento comprobado:** 18 subagentes, todos `claude-opus-5-6` según su registro; cada uno abrió solo su archivo. Los nueve que respondían no pudieron guardar su entrega y la devolvieron por mensaje: se ha sacado del registro tal cual, quitando solo su aviso de la primera línea.
+
+## Lo que estos exámenes no miden (R1, 28/12/2026)
+
+Vale para todos los exámenes de este documento. Comprobado leyendo el mensaje que manda la página en cinco encargos inventados, con un Claude simulado.
+
+| | Lo que lee en el examen | Lo que lee en la oficina |
+|---|---|---|
+| Si falta un dato | «Lo que falta va como [POR CONFIRMAR]» y, si cambia la solución, «preguntas antes de seguir» | «Elige lo más razonable, sigue adelante y dilo en una línea al final»; [POR CONFIRMAR], «solo como último recurso» |
+| Qué entrega | «Borradores» | «Trabajo TERMINADO», sin escribir «borrador» |
+| Ficha | El documento entero de `knowledge/agentes/` | Solo una parte: sin métodos, casos, métricas, entradas ni los ejemplos rellenos |
+| Además | Nada | Secciones del cerebro, habilidades paso a paso y las reglas que enseñan los socios |
+
+La primera y la segunda fila cambiaron el 24/12 con D-063, que pidió Juan; las reglas de la ficha (`REGLAS_OFICINA`) siguen como antes. Desde el 28/12 (EN2), la oficina dice además que sus reglas «mandan sobre tu ficha», así que lo previsible es que gane la oficina. En `fnz` se nota más: su ficha manda dejar en hueco el dato que falta y la oficina, justo después, le dice que elija y siga. **No se ha medido** cuál obedece.
+
+**Propuesta para el próximo examen:** usar el mensaje entero de la oficina, no la ficha suelta. **Y antes, una decisión de los socios:** si D-063 vale también para las normas y las cifras. Propongo que no: elegir lo razonable en el formato, el orden o el alcance, y dejar en hueco un dato, una cifra o una norma que falte.

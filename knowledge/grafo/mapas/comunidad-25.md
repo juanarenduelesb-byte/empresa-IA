@@ -1,19 +1,18 @@
 ---
 tipo: "mapa"
 comunidad: 25
-miembros: 4
-cohesion: 0.33
+miembros: 3
+cohesion: 1.0
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 25 · processes/examenes-puestos · Gestoría Cantil: control de notificaciones electrónicas y Gestoría Cantil: control de notificaciones electrónicas
+# Comunidad 25 · processes/examenes-puestos · Piloto de IA en partes de daños por agua y Nota para el socio (no va al comité)
 
-4 nodos agrupados por el algoritmo de Louvain. Cohesión 0.33.
+3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[processes/examenes-puestos/ase/salidas-nuevos/c3|Gestoría Cantil: control de notificaciones electrónicas]]
-- [[processes/examenes-puestos/ase/salidas-control/c3|Gestoría Cantil: control de notificaciones electrónicas]]
-- [[processes/examenes-puestos/ase/salidas-nuevos/c1|Tresvalles: extras sin cobrar en marzo y cómo detectarlos]]
-- [[processes/examenes-puestos/ase/salidas-control/c1|Tresvalles: extras sin cobrar en marzo de 2027 y cómo detectarlos]]
+- [[processes/examenes-puestos/fnz/salidas-retoque/c3|Piloto de IA en partes de daños por agua]]
+- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c3|Nota para el socio (no va al comité)]]
+- [[processes/examenes-puestos/fnz/salidas-retoque-control/c3|Piloto de IA en partes de daños de agua]]

@@ -76,6 +76,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - [~] (en curso, tanda de las 22:20, 22:32) R1 · Repaso de la línea agentes (AG1 a AG3, en la rama), por alguien que no la hizo.
 - [~] (en curso, tanda de las 22:20, 22:46) R2 · Repaso de la línea encargos (EN1 a EN3), por alguien que no la hizo.
 - [~] (en curso, tanda de las 22:20, 23:08) R3 · Repaso de la línea página (OF1 a OF4), por alguien que no la hizo: el turno entre dos páginas, los cortes y lo publicado.
+- [~] (en curso, tanda de las 23:20, 23:25) R4 · Repaso de lo que no cae en R1 a R3: T1 (las pruebas que caducaban) y lo que ve un invitado de la oficina publicada (cerebro, archivos de la página y lo apuntado esta noche en la base).
 
 ### Noches anteriores
 - 26 al 27/12 (8 tandas): 18 de 18 (V1 a V4, N1 a N4, Q14 a Q16, S7 a S10, O1 y, en la rama, W16 y W17) y siete repasos; esclusa.eu de v75 a v80. Ver [informes/2026-12-27.md](informes/2026-12-27.md).

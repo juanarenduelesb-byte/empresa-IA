@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 87
+miembros: 86
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-87 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+86 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -53,20 +53,20 @@ tags:
 - [[claude/habilidades/ficha-metrica|Ficha de métrica]]
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 - [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
@@ -95,7 +95,6 @@ tags:
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]

@@ -74,4 +74,5 @@ Añadido el 26/11/2026: los documentos nuevos de las noches no estaban en este �
 | [39-proceso-referencia.md](39-proceso-referencia.md) | Proceso de referencia (apertura de siniestros): qué está hecho con archivo y prueba, qué falta para el Control B y las tareas P1 a P5 (D-056, propuesta). |
 | [../servicios/clinicas-y-centros/instalador/SI-ALGO-VA-MAL.md](../servicios/clinicas-y-centros/instalador/SI-ALGO-VA-MAL.md) | Hoja de soporte del programa instalado: qué pasa, por qué suele ser y qué se hace (N4). |
 | [informes/](informes/README.md) | Informes de la mañana, uno por noche, con su índice (el más reciente arriba). |
+| [informes/semanas/](informes/semanas/README.md) | Revisión del plan y decisiones propuestas de cada semana, cuando se hacen desde fuera de la oficina. |
 | [../knowledge/fuentes/textos-boe.md](../knowledge/fuentes/textos-boe.md) | Copia literal del BOE de los artículos que citamos sobre facturación, marca y seguro. |

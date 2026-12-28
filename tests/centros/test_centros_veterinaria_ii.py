@@ -184,6 +184,7 @@ def test_api_agenda_por_quirofano_y_catalogo(vet):
     assert next(s for s in cat["servicios"] if s["id"] == ester)["quirofano"] == 1
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_api_gestion_de_quirofano_solo_direccion(vet):
     conn, http, ids, entrar = vet
     adm, rec = entrar("Admin Demo"), entrar("Recepción Demo")

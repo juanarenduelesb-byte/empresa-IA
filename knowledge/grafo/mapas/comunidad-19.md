@@ -7,17 +7,17 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 19 · processes/examenes-puestos · Propuesta para Distribuciones Almofre: borrador para Juan y Propuesta para Gestoría Valdemora
+# Comunidad 19 · processes/examenes-puestos · Propuesta para Distribuciones Almofre: borrador para Juan y Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero
 
 13 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
 - [[processes/examenes-puestos/prop/salidas-casa-corta/c1|Propuesta para Distribuciones Almofre: borrador para Juan]]
-- [[processes/examenes-puestos/comj/salidas-casa-corta/c1|Propuesta para Gestoría Valdemora]]
 - [[processes/examenes-puestos/prop/salidas-casa-control/c1|Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero]]
 - [[processes/examenes-puestos/prop/salidas-casa/c1|Propuesta para Distribuciones Almofre · borrador para Juan]]
 - [[processes/examenes-puestos/comj/salidas-casa/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/comj/salidas-casa-corta/c1|Propuesta para Gestoría Valdemora]]
 - [[processes/examenes-puestos/comj/salidas-casa-control/c1|Propuesta para Gestoría Valdemora]]
 - [[processes/examenes-puestos/pros/salidas-casa/c1|Tres distribuidoras: orden y correo para Almazor]]
 - [[processes/examenes-puestos/pros/salidas-casa-corta/c1|Tres distribuidoras: orden de interés y correo a Almazor]]

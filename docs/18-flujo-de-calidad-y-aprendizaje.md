@@ -26,6 +26,18 @@ flowchart TD
 
 Hasta el 24/12/2026 (D-019) se exigía un 4,5 sin fallos medios en cuatro rondas y, si no se llegaba, el encargo se paraba.
 
+## Lo que recibe cada agente (EN2, 28/12/2026)
+
+Diez encargos de prueba, de principio a fin, enseñaron qué hacía flojas las entregas. Desde entonces:
+
+- **Sabe qué día es**, en qué semana del plan está y los próximos lunes y festivos. Antes, «esta semana» salía por la primera del plan.
+- **Si se pide algo sobre una norma, lee la vigente.** La búsqueda junta «VERI\*FACTU» y «Verifactu», quita las palabras de cómo se pide («hazme un informe de dos páginas») y añade las fichas de las normas más preguntadas (`NORMAS`, en `index.html`). Un plazo que no esté en el cerebro no se da de memoria.
+- **Lo que es para el socio no va en el archivo.** «Usado del cerebro» y «Necesita aprobación» se guardan aparte (`pie`) y se ven debajo de la entrega. Tampoco salen rutas de nuestras carpetas en las fuentes.
+- **Las reglas comunes mandan sobre la ficha del puesto.** Algunas fichas aún piden cuatro rondas de Calidad o dicen «Varios».
+- **Un documento corto no lleva portada**, para que un resumen de una página ocupe una página.
+
+Pruebas: `tests/test_oficina_encargos.py`.
+
 Para los entregables al cliente, los descriptores de cada nivel y las listas de comprobación por tipo están en [knowledge/plantillas/entregables/rubrica.md](../knowledge/plantillas/entregables/rubrica.md). La misma regla está en código en `src/varios/calidad/rubrica.py` (C3).
 
 ## Qué aprende y dónde queda

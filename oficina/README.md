@@ -15,8 +15,10 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 
 - **Fichas completas de los 34 agentes** (`agentes.json`, generado desde `tools/org_data/agentes.py`): misión, nivel, responsabilidades, entregables, cómo trabaja, reglas del puesto y de la oficina, habilidades con sus pasos, criterio senior, errores que evita, cómo se mide, con quién trabaja y límites. Se ven en la pestaña Ficha de cada agente y entran en su contexto en cada encargo. Fichas legibles en `knowledge/agentes/` y habilidades en `claude/habilidades/`.
 - **Caso de práctica Atalaya** (`casos/atalaya.json`): diagnóstico completo de la apertura de siniestros en una correduría ficticia, 13 encargos para 12 agentes en 4 fases. Se carga desde Proyectos y se lanza entero con «Lanzar todo el plan»: cada encargo empieza cuando terminan los que necesita, cada agente hace uno a la vez y trabajan hasta 4 en paralelo. Detalle en `precedents/projects/caso-correduria-atalaya/`.
-- **Todo acaba en GitHub (D-017):** cada noche se vuelca lo nuevo (encargos, conversaciones, chats, memoria, reglas y habilidades enseñadas) a `oficina/registro/` y `precedents/oficina/`, y se publica el cerebro nuevo. GitHub Actions comprueba, regenera y avisa sin IA. Instrucciones en `registro/VOLCADO.md`.
+- **Volcado a GitHub (D-017), parado desde el 27/11/2026:** cuando corría, cada noche volcaba lo nuevo (encargos, conversaciones, chats, memoria, reglas y habilidades enseñadas) a `oficina/registro/` y `precedents/oficina/`, y publicaba el cerebro nuevo. GitHub Actions comprueba, regenera y avisa sin IA. Instrucciones en `registro/VOLCADO.md`.
 
+- **Primero se puede trabajar (OF3):** el edificio se carga después y solo si se está viendo la Oficina. Sin tarjeta gráfica, o si va a menos de 9 imágenes por segundo, se queda el plano y se dice; «Edificio» lo abre igualmente. El índice del cerebro se hace a trozos. Se mide con `node tools/medir_oficina.mjs`.
+- **Inicio (OF4):** la primera línea dice qué te espera, qué está parado, qué está en marcha y qué se ha terminado hoy, sin ceros. «En marcha» solo cuenta lo que alguien está haciendo.
 - **Oficina en 3D (D-060):** `viva.js`, un motor con dos vistas. Sustituye a `edificio.js` y `oficina3d.js`, que se quedan en el repositorio pero ya no se cargan.
   - **Edificio** (la que se abre): forjados curvos con terrazas, muro cortina de cristal y una planta por departamento, más el Cerebro (un libro por documento) y la planta baja con «Tu mesa». Clic en una planta: el cristal se abre y la cámara entra. **Desde arriba:** todos en un piso. **Plano:** el dibujo 2D, que también es el respaldo sin WebGL 2.
   - Los 34 agentes están en su puesto. Cuando trabajan de verdad se levantan, cogen el ascensor, van al archivo y hablan con otros. Si algo espera tu OK, el agente baja a tu mesa con la carpeta.
@@ -51,8 +53,17 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 - **Grafo de conocimiento (D-018).** El cerebro es también un grafo: cada relación lleva su confianza (EXTRACTADA, INFERIDA o AMBIGUA). Cada agente recibe, además de las secciones que encajan, las decisiones, procesos y fuentes que esas secciones citan y las secciones relacionadas. La vista del cerebro enseña nodos centrales, comunidades, puentes, huecos y preguntas sugeridas, y traza el camino entre dos cosas. Informe: `knowledge/grafo/INFORME.md`.
 - **Cerebro real.** `brain.json` contiene los Markdown de este repositorio troceados por secciones (sin `archive/`, `site/` ni `oficina/`), sus enlaces, las decisiones de `DECISIONS.md`, las pendientes y el catálogo P01–P38. Antes de cada encargo, chat o decisión, la oficina busca por texto las secciones que encajan y se las da al agente. Cada entrega guarda qué secciones leyó.
 - **CEO con contrato de tarea** (`docs/03`, `docs/14`): objetivo, datos confirmados, inferidos y desconocidos, proceso, riesgo, una de las cinco decisiones y criterio de aceptación.
+- **Contexto de cada encargo (EN2):** el agente recibe la fecha y la semana del plan (`hoyTxt`), las normas vigentes que tocan (`NORMAS`, `esFuente`) y lo que sigue a la sección encontrada si es solo una cabecera. Las dos líneas para el socio van aparte (`sinPie`, campo `pie`). Detalle: [docs/18](../docs/18-flujo-de-calidad-y-aprendizaje.md).
 - **Se entrega hecho (D-063):** Calidad repasa una vez con su rúbrica, el agente corrige una vez si hace falta y se entrega siempre. Si la respuesta se corta por larga, se pide el resto y se une. Los vídeos e imágenes pasan a la tarea «Producción» (`ext: produccion`).
 - **Centros de mando (D-064):** `centros.js`, dentro de Proyectos: un centro por departamento, y en Comercial el calendario de Instagram. Flujo completo: `docs/18-flujo-de-calidad-y-aprendizaje.md`.
+- **Nada se queda colgado (OF1, 28/12/2026).** Si la página se cierra a mitad, Claude falla o llega a su límite, el encargo se retoma solo al abrir la oficina y cada 30 segundos mientras esté abierta:
+  - **Una sola página a la vez.** Quien trabaja tiene un turno (`acquire` de la base, colección `turnos`), que renueva y caduca a los tres minutos si desaparece. Vale entre pestañas y entre equipos.
+  - **Tres intentos.** Un fallo espera 2 y 10 minutos; el límite de uso, 30 minutos y 2 horas. Después queda parado, en «Te esperan», con el motivo y «Volver a intentarlo».
+  - **Sigue donde estaba:** no repite lo ya escrito ni las piezas del equipo ya hechas, y conserva la corrección que se pidió (`avance`, `extra`).
+  - **Solo se retoma solo lo que pidió quien tiene la oficina abierta** (`de`): lo de otra persona gastaría su Claude. Eso, y lo que lleve más de siete días, sale en Inicio, en «Parados», con un botón. No es una barrera de seguridad: quien puede escribir en la base puede escribir también ese campo.
+  - Lo de fuera (`ext`) no se toca. Sin permiso para usar Claude, el encargo espera; ya no se entrega el texto de demostración como si estuviera hecho.
+  - Pruebas: `node tools/ensayo_oficina.mjs` (Claude simulado que se corta, falla y llega al límite, con varias páginas a la vez) y `tests/test_oficina_retomar.py`.
+- **Recorrido de pantallas (OF2):** `node tools/recorrido_oficina.mjs [carpeta]` abre cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, y avisa de errores, textos rotos y lo que se sale. Con `DATOS` y `CEREBRO` se hace con una copia de los datos de verdad, que no se guarda en el repositorio.
 - **Flujo visible** de cada encargo, en los once pasos de `docs/03`.
 - **Decisiones (D):** registro del repositorio, pendientes con días restantes, propuestas redactadas por el agente Registro de decisiones, y aceptar, descartar o copiar en formato `DECISIONS.md`.
 - **Enseñar a los agentes:**
@@ -62,7 +73,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - entrevista de cinco preguntas del jefe de departamento (escribe "prepara" en su chat).
 - **Rutinas:**
   - se crean escribiendo "cada lunes a las 9, …", con el botón Repetir o desde un día del calendario;
-  - se pueden pausar, reanudar, borrar, ejecutar ya o marcar con "necesita mi OK";
+  - se pueden pausar, reanudar, borrar, o ejecutar ya;
   - también hay encargos programados para un día y hora.
 - **Equipos:** el jefe reparte en piezas, cada compañero trabaja a la vez, pueden dejarse notas (`@Nombre: …`) y el jefe une el resultado.
 - **Reunión (X):** dos agentes hablan de un tema y uno redacta el acta.
@@ -71,8 +82,8 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 ## Lo que no hace, a propósito
 
 - **Solo un conector, de lectura:** Google Drive (`search_files` y `read_file_content`) para traer documentos a un proyecto. Pide permiso la primera vez y no escribe nada en Drive. Ninguna acción externa ocurre sin un socio (`CLAUDE.md`).
-- **No escribe en GitHub por sí misma.** Lo hace el volcado nocturno (D-017). Las decisiones aceptadas en la oficina se pasan a `DECISIONS.md` por propuesta de cambios.
-- **Las rutinas solo corren con la oficina abierta y Claude activo.** Si una tocaba en las últimas 24 horas, se ejecuta una vez al abrir, marcada con retraso.
+- **No escribe en GitHub por sí misma.** Lo hacía el volcado nocturno (D-017), que está **parado desde el 27/11/2026**: hoy nada de la oficina se copia solo a GitHub. Las decisiones aceptadas en la oficina se pasan a `DECISIONS.md` por propuesta de cambios.
+- **Las rutinas solo corren con la oficina abierta y Claude activo.** Si una tocaba en las últimas 24 horas, se ejecuta una vez al abrir, marcada con retraso. Si pasó más tiempo, no sale sola: Inicio dice qué día no salió y ofrece «Hacerla ahora» o «Saltar». Se da por lanzada cuando su encargo está guardado, no antes. Para que las cuatro fijas salgan sin la página: [docs/43](../docs/43-rutinas-desde-fuera.md).
 
 ## Mantenerla al día
 

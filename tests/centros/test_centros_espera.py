@@ -120,6 +120,7 @@ def demo_http():
     c.close()
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_api_anular_devuelve_a_quien_avisar_y_citar(demo_http):
     conn, ids, http_con = demo_http
     http, entrar = http_con()

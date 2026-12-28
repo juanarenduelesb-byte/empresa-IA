@@ -91,20 +91,20 @@
     pptx: '{"titulo": str, "subtitulo": str, "slides": [ {"tipo": "portada"|"seccion"|"puntos"|"dos_columnas"|"cifras"|"tabla"|"cierre", "antetitulo": str corto, "titulo": frase completa con punto, "puntos": [str, máx 6], "izquierda": {"titulo": str, "puntos": [str]}, "derecha": {"titulo": str, "puntos": [str]}, "cifras": [{"valor": str, "etiqueta": str}] (máx 4), "tabla": {"cabecera": [str], "filas": [[str]]} (máx 10 filas), "notas": notas del orador} ] (entre 5 y 12 diapositivas; la primera "portada" y la última "cierre"), "fuentes": [str]}',
     xlsx: '{"titulo": str, "subtitulo": str, "hojas": [ {"nombre": máx 28 caracteres, "descripcion": str, "columnas": [{"nombre": str, "tipo": "texto"|"numero"|"euros"|"porcentaje"|"fecha", "ancho": número 8-60, "entrada": true si la rellena el usuario}], "filas": [[valores; números sin separador de miles y con punto decimal; porcentajes como 0.25; fechas dd/mm/aaaa; fórmulas en inglés empezando por = y con coma como separador, referenciando celdas como B5]], "totales": true|false} ] (1 a 4 hojas), "notas": [str]}',
     docx: '{"titulo": str, "subtitulo": str, "resumen": str de 2-4 frases, "secciones": [ {"titulo": str, "bloques": [ {"tipo": "parrafo", "texto": str (admite **negrita**)} | {"tipo": "lista", "items": [str]} | {"tipo": "tabla", "cabecera": [str], "filas": [[str]]} | {"tipo": "nota", "titulo": str, "texto": str} ] } ], "fuentes": [str]}',
-    proceso: '{"titulo": str, "descripcion": str, "carriles": [nombres de quién actúa, 2 a 5], "pasos": [ {"id": "p1", "nombre": verbo + objeto en máx 6 palabras, "carril": uno de carriles, "tipo": "inicio"|"tarea"|"decision"|"fin", "actor": "persona"|"regla"|"ia"|"sistema"} ] (6 a 16 pasos, un inicio y al menos un fin), "flujos": [ {"de": id, "a": id, "etiqueta": str corto o ""} ], "notas": [str]}'
+    proceso: '{"titulo": str, "descripcion": str, "carriles": [nombres de quién actúa, 2 a 5], "pasos": [ {"id": "p1", "nombre": verbo + objeto en máx 6 palabras, "carril": uno de carriles, "tipo": "inicio"|"tarea"|"decision"|"fin", "actor": "persona"|"regla"|"ia"|"sistema"} ] (6 a 20 pasos, un inicio y al menos un fin), "flujos": [ {"de": id, "a": id, "etiqueta": str corto o ""} ], "notas": [str]}'
   };
   var GUIA = {
-    pptx: "Una idea por diapositiva. Antetítulo en pocas palabras y título como frase completa con punto. Máximo 6 puntos de 12 palabras. Cifras solo si están en el contenido; si no, no uses diapositivas de cifras.",
+    pptx: "Una idea por diapositiva. Antetítulo en pocas palabras y título como frase completa con punto. Máximo 6 puntos de 12 palabras. Cifras solo si están en el contenido; si no, no uses diapositivas de cifras. No hagas todas de puntos: si varias repiten los mismos apartados (quién hace qué, antes y después), júntalas en una tabla o en dos_columnas. No repitas en una lo que ya dice otra. Si el encargo pide un número de diapositivas, cuenta también la portada y el cierre.",
     xlsx: "Un Excel terminado que funciona al abrirlo: cabeceras claras, una fila por registro, tipos correctos. La cabecera va en la fila 4 y los datos empiezan en la 5: cuenta bien las filas de las fórmulas. Todo lo que se calcula va con fórmula, nunca escrito a mano; los supuestos (precios, porcentajes, plazos) van en su propia hoja o columna de entrada y las fórmulas los citan. Si hay importes, columna de tipo euros y totales. Si el encargo lo pide, añade una hoja de resumen que tire de las demás. Funciones en inglés que abran en cualquier Excel (SUM, SUMIFS, INDEX, MATCH, IF, IFERROR). Si es para rellenar, deja una fila de muestra señalada como ejemplo. No inventes cifras: si faltan, deja la celda como entrada y dilo en notas como [POR CONFIRMAR].",
-    docx: "Documento terminado, listo para usar o enviar, sin frases sobre lo que habría que hacer para acabarlo: resumen al principio, secciones con títulos cortos, párrafos breves, listas y tablas cuando ayuden. Lo que falte, [POR CONFIRMAR].",
-    proceso: "Diagrama de carriles. Cada paso dice quién lo hace y si lo hace una persona, una regla de código, la IA (solo propone) o un sistema. Decisiones con dos salidas etiquetadas. La IA nunca decide lo que corresponde a una persona."
+    docx: "Documento terminado, listo para usar o enviar, sin frases sobre lo que habría que hacer para acabarlo: resumen al principio, secciones con títulos cortos, párrafos breves, listas y tablas cuando ayuden. El resumen no se repite después en otra sección. Si el encargo pide un número de páginas, cabe en ellas: unas 350 palabras por página, contando las tablas. En fuentes, solo normas y publicaciones con su nombre; nunca rutas de archivos internos. Lo que falte, [POR CONFIRMAR].",
+    proceso: "Diagrama de carriles. Cada paso dice quién lo hace y si lo hace una persona, una regla de código, la IA (solo propone) o un sistema. Decisiones con dos o tres salidas etiquetadas. Si la IA prepara y una persona confirma, son dos pasos. Dibuja las salidas que importan (no contesta, no acepta), no las dejes en notas. La IA nunca decide lo que corresponde a una persona."
   };
 
   // D-065: lo que sale es la versión final; si falta un dato, se dice en la propia portada.
   function estado(s) { return JSON.stringify(s).indexOf("POR CONFIRMAR") >= 0 ? "Final. Quedan datos marcados como [POR CONFIRMAR]" : "Final"; }
   // Repaso fijo (código) del archivo antes de entregarlo. Devuelve los fallos, en llano, para que el agente los arregle.
   function revisa(kind, s) {
-    var P = [], hay = function (t) { return /lorem ipsum|\bejemplo de texto\b|\bcompletar aquí\b|\bTODO\b|\bpor rellenar\b/i.test(t); };
+    var P = [], hay = function (t) { return /lorem ipsum|\bejemplo de texto\b|\bcompletar aquí\b|\bpor rellenar\b/i.test(t) || /\bTODO:|\bTODO\b(?=\s*[\]\)])/.test(t); }; // «todo» es una palabra corriente: solo cuenta la marca «TODO:»
     if (hay(JSON.stringify(s))) P.push("Hay texto de relleno: escribe el contenido de verdad.");
     if (kind === "xlsx") {
       var N = s.hojas.map(function (h) { return h.nombre.toLowerCase(); });
@@ -137,6 +137,14 @@
   function colL(k) { return k < 26 ? String.fromCharCode(65 + k) : String.fromCharCode(64 + Math.floor(k / 26)) + String.fromCharCode(65 + k % 26); }
 
   // ---------- Normalización (la IA no siempre cumple el esquema) ----------
+  // Quien recibe el archivo no puede abrir nuestras carpetas: solo quedan las normas y publicaciones con nombre.
+  function fuentes(f) {
+    return arr(f).map(function (x) {
+      x = plain(x).trim();
+      var y = x.replace(/\[?\b(knowledge|docs|servicios|processes|precedents|governance|negocio|site|claude|oficina|tools|src)\/[^\s\],;)]+\]?(\s*›[^;]*)?/g, "").replace(/\b(DECISIONS|README|CLAUDE)(\.md)?\b(\s*›[^;]*)?/g, "").replace(/\[?\bD-\d{3}\b\]?/g, "");
+      return y === x ? x : y.replace(/[\s,;:·(]*(\b(visto en|leído en|en|ver|según)\b)?[\s,;:·()]*$/i, "").trim();
+    }).filter(function (x) { return /[A-Za-zÁ-ú0-9]{3}/.test(x); });
+  }
   function norm(kind, s) {
     s = s && typeof s === "object" ? s : {};
     s.titulo = clip(plain(s.titulo || "Entregable"), 120); s.subtitulo = clip(plain(s.subtitulo || ""), 200);
@@ -148,7 +156,7 @@
         return { tipo: tipo, antetitulo: clip(plain(x.antetitulo), 50), titulo: clip(plain(x.titulo), 130), puntos: arr(x.puntos).map(function (p) { return clip(plain(p), 170); }).slice(0, 7), izquierda: col(x.izquierda), derecha: col(x.derecha), cifras: arr(x.cifras).slice(0, 4).map(function (c) { return { valor: clip(plain(c && c.valor), 14), etiqueta: clip(plain(c && c.etiqueta), 70) }; }), tabla: { cabecera: arr(tb.cabecera).map(function (c) { return clip(plain(c), 40); }).slice(0, 6), filas: arr(tb.filas).slice(0, 10).map(function (r) { return arr(r).map(function (c) { return clip(plain(c), 80); }).slice(0, 6); }) }, notas: clip(plain(x.notas), 1200) };
       });
       if (!sl.length || sl[0].tipo !== "portada") sl.unshift({ tipo: "portada", antetitulo: "", titulo: s.titulo, puntos: [], izquierda: { puntos: [] }, derecha: { puntos: [] }, cifras: [], tabla: { cabecera: [], filas: [] }, notas: "" });
-      s.slides = sl; s.fuentes = arr(s.fuentes).map(plain).slice(0, 12);
+      s.slides = sl; s.fuentes = fuentes(s.fuentes).slice(0, 12);
     } else if (kind === "xlsx") {
       var used = {};
       s.hojas = arr(s.hojas).slice(0, 6).map(function (h, i) {
@@ -171,7 +179,7 @@
           return { tipo: t, texto: str(b.texto).slice(0, 4000), titulo: clip(plain(b.titulo), 80), items: arr(b.items).map(function (i) { return str(i).slice(0, 600); }).slice(0, 25), cabecera: arr(b.cabecera).map(function (c) { return clip(plain(c), 60); }).slice(0, 7), filas: arr(b.filas).slice(0, 40).map(function (r) { return arr(r).map(function (c) { return clip(plain(c), 300); }).slice(0, 7); }) };
         }) };
       });
-      s.fuentes = arr(s.fuentes).map(plain).slice(0, 20);
+      s.fuentes = fuentes(s.fuentes).slice(0, 20);
     } else if (kind === "proceso") {
       s.descripcion = clip(plain(s.descripcion), 400);
       var lanes = arr(s.carriles).map(function (c) { return clip(plain(c), 28); }).filter(Boolean).slice(0, 6);
@@ -222,7 +230,7 @@
     o += '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56646A"/></marker></defs>';
     o += '<rect width="' + W + '" height="' + H + '" fill="#FFFFFF"/>';
     o += '<text x="24" y="34" font-size="20" font-weight="700" fill="#0C1416">' + esc(s.titulo) + "</text>";
-    if (s.descripcion) o += '<text x="24" y="56" font-size="12.5" fill="#56646A">' + esc(clip(s.descripcion, 150)) + "</text>";
+    if (s.descripcion) o += '<text x="24" y="56" font-size="12.5" fill="#56646A">' + esc(clip(s.descripcion, Math.floor((W - 60) / 6.4))) + "</text>";
     s.carriles.forEach(function (c, i) {
       var y = TOP + i * LH;
       o += '<rect x="16" y="' + y + '" width="' + (W - 32) + '" height="' + LH + '" fill="' + (i % 2 ? "#FAFCFC" : "#EDF2F3") + '" stroke="#DDE3E4"/>';
@@ -256,7 +264,7 @@
         o += '<rect x="' + (q.x - BW / 2) + '" y="' + (q.y - BH / 2) + '" width="' + BW + '" height="' + BH + '" rx="14" fill="' + A.fill + '" stroke="' + A.stroke + '" stroke-width="1.6"/>';
         var ls = wrap(p.nombre, 20).slice(0, 3);
         ls.forEach(function (ln, k) { o += '<text x="' + q.x + '" y="' + (q.y + (k - (ls.length - 1) / 2) * 13 + 4) + '" text-anchor="middle" font-size="11.5" fill="#0C1416">' + esc(ln) + "</text>"; });
-        o += '<text x="' + (q.x + BW / 2 - 6) + '" y="' + (q.y - BH / 2 + 11) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="' + A.stroke + '">' + esc(A.n.split(" ")[0]) + "</text>";
+        o += '<text x="' + (q.x + BW / 2 - 6) + '" y="' + (q.y - BH / 2 - 5) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="' + A.stroke + '">' + esc(A.n.split(" ")[0]) + "</text>";
       }
     });
     var ly0 = TOP + s.carriles.length * LH + 30, lx0 = 24;
@@ -335,8 +343,8 @@
           x.tabla.filas.forEach(function (r, ri) { rows.push(x.tabla.cabecera.map(function (_, ci) { return { text: str(r[ci]), options: { color: T.ink, fill: { color: ri % 2 ? T.card : "FFFFFF" } } }; })); });
           sl.addTable(rows, { x: 0.6, y: 2.0, w: 12.13, fontFace: F, fontSize: x.tabla.filas.length > 7 ? 11 : 13, border: { type: "solid", pt: 0.5, color: T.hair }, valign: "middle", margin: 0.08 });
         } else {
-          var pts = x.puntos.length ? x.puntos : ["[POR CONFIRMAR]"];
-          sl.addText(bullets(pts), { x: 0.6, y: 2.0, w: 11.8, h: 4.7, fontFace: F, fontSize: pts.length > 5 ? 16 : 19, valign: "top" });
+          var pts = x.puntos.length ? x.puntos : ["[POR CONFIRMAR]"], letras = pts.join("").length;
+          sl.addText(bullets(pts), { x: 0.6, y: 2.0, w: 11.8, h: 4.7, fontFace: F, fontSize: pts.length > 5 ? (letras > 750 ? 16 : 17) : letras > 420 ? 19 : pts.length > 3 ? 21 : 24, valign: "top" });
         }
       }
       if (x.notas) sl.addNotes(x.notas);
@@ -366,6 +374,17 @@
     if (tipo === "numero" || tipo === "euros" || tipo === "porcentaje") { var n = toNum(v); if (n == null) return v == null || v === "" ? null : str(v); if (tipo === "porcentaje" && /%/.test(str(v))) n = n / 100; else if (tipo === "porcentaje" && Math.abs(n) > 1.5) n = n / 100; return n; }
     return v == null ? null : str(v);
   }
+  // Sumar el número de fila, un año o un precio por unidad no dice nada: esas columnas no llevan total. Salvo que una
+  // fórmula cite su total: entonces hace falta. Lo usan el archivo y la vista previa.
+  var SIN_SUMA = /^\s*(n\.?\s?[ºo°]\.?|n[úu]m(ero)?\.?|#|id|orden|paso|semana|mes|d[íi]a|a[ñn]o|prioridad|plazo( de .*)?|(nota )?media\b.*|promedio\b.*)\s*$/i;
+  var POR_UNIDAD = /\b(unitario|unitaria|por hora|por unidad|por persona)\b|\/\s?(h|hora|ud|unidad)\.?\s*$/i;
+  function sumable(h, i, hojas) {
+    var c = h.columnas[i]; if (c.tipo !== "numero" && c.tipo !== "euros") return false;
+    if (!POR_UNIDAD.test(c.nombre) && !(c.tipo === "numero" && SIN_SUMA.test(c.nombre))) return true;
+    var celda = "\\$?" + colL(i) + "\\$?" + (5 + h.filas.length) + "(?!\\d)", hoja = h.nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var aqui = new RegExp("(^|[^A-Za-z!$])" + celda), fuera = new RegExp("(" + hoja + "'?!)" + celda, "i");
+    return arr(hojas || [h]).some(function (x) { return x.filas.some(function (r) { return r.some(function (v) { return typeof v === "string" && /^\s*=/.test(v) && (fuera.test(v) || x === h && aqui.test(v)); }); }); });
+  }
   async function buildXlsx(s, meta) {
     var X = await need("xlsx"), wb = new X.Workbook(), F = T.font;
     wb.creator = "Esclusa · " + (meta.autor || "oficina de agentes"); wb.created = new Date(); wb.title = s.titulo; wb.calcProperties = { fullCalcOnLoad: true };
@@ -383,7 +402,7 @@
     s.hojas.forEach(function (h, i) { var a = cov.getCell("B" + (r0 + 1 + i)), b = cov.getCell("C" + (r0 + 1 + i)); a.value = { text: h.nombre, hyperlink: "#'" + h.nombre + "'!A1" }; a.font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) }, underline: true }; b.value = h.descripcion || ""; b.font = { name: F, size: 10, color: { argb: argb(T.ink) } }; b.alignment = { wrapText: true, vertical: "top" }; });
     var rn = r0 + 2 + s.hojas.length;
     cov.getCell("B" + rn).value = "Celdas con fondo azulado: datos que rellenas tú. Fila de total: fórmulas."; cov.getCell("B" + rn).font = { name: F, size: 9, italic: true, color: { argb: argb(T.mut) } };
-    s.notas.forEach(function (n, i) { var c = cov.getCell("B" + (rn + 2 + i)); c.value = "· " + n; c.font = { name: F, size: 9, color: { argb: argb(T.mut) } }; cov.mergeCells("B" + (rn + 2 + i) + ":C" + (rn + 2 + i)); });
+    s.notas.forEach(function (n, i) { var c = cov.getCell("B" + (rn + 2 + i)); c.value = "· " + n; c.font = { name: F, size: 9, color: { argb: argb(T.mut) } }; c.alignment = { wrapText: true, vertical: "top" }; cov.getRow(rn + 2 + i).height = 13 * Math.max(1, Math.ceil(n.length / 105)); cov.mergeCells("B" + (rn + 2 + i) + ":C" + (rn + 2 + i)); });
 
     s.hojas.forEach(function (h) {
       var ws = wb.addWorksheet(h.nombre, { views: [{ state: "frozen", ySplit: 4, showGridLines: false }], properties: { tabColor: { argb: argb(T.acc) } } });
@@ -394,7 +413,7 @@
       h.columnas.forEach(function (c, i) {
         var cell = hr.getCell(i + 1); cell.value = c.nombre;
         cell.font = { name: F, size: 10, bold: true, color: { argb: "FFFFFFFF" } }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: argb(T.wine) } };
-        cell.alignment = { vertical: "middle", wrapText: true }; cell.border = { bottom: { style: "thin", color: { argb: argb(T.wine) } } };
+        cell.alignment = c.tipo === "texto" ? { vertical: "middle", wrapText: true, horizontal: "left", indent: 1 } : { vertical: "middle", wrapText: true, horizontal: "right" }; cell.border = { bottom: { style: "thin", color: { argb: argb(T.wine) } } };
         var maxLen = Math.max(c.nombre.length, h.filas.reduce(function (m, r) { return Math.max(m, str(r[i]).length); }, 0));
         ws.getColumn(i + 1).width = c.ancho || Math.max(10, Math.min(50, maxLen + 3));
       });
@@ -405,14 +424,14 @@
           var cell = row.getCell(ci + 1); cell.value = cellVal(r[ci], c.tipo);
           cell.font = { name: F, size: 10, color: { argb: argb(T.ink) } };
           if (FMT[c.tipo]) cell.numFmt = FMT[c.tipo];
-          cell.alignment = { vertical: "top", wrapText: c.tipo === "texto" };
+          cell.alignment = c.tipo === "texto" ? { vertical: "top", wrapText: true, horizontal: "left", indent: 1 } : { vertical: "top", horizontal: "right" };
           cell.border = { bottom: { style: "hair", color: { argb: argb(T.hair) } } };
           if (c.entrada) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: argb(T.champT) } };
         });
       });
       var last = 4 + h.filas.length;
       if (nc) ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: Math.max(4, last), column: nc } };
-      var nums = h.columnas.map(function (c, i) { return (c.tipo === "numero" || c.tipo === "euros") ? i : -1; }).filter(function (i) { return i >= 0; });
+      var nums = h.columnas.map(function (c, i) { return sumable(h, i, s.hojas) ? i : -1; }).filter(function (i) { return i >= 0; });
       if (h.totales && nums.length && h.filas.length) {
         var tr = ws.getRow(last + 1);
         tr.getCell(1).value = nums[0] === 0 ? null : "Total";
@@ -429,11 +448,12 @@
   // ---------- Documento (.docx) ----------
   function runs(D, text, base) {
     base = base || {};
-    return str(text).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(function (part) {
-      var b = /^\*\*[^*]+\*\*$/.test(part);
+    return str(text).split(/(\*\*(?:[^*]|\*(?!\*))+\*\*)/).filter(Boolean).map(function (part) {
+      var b = /^\*\*(?:[^*]|\*(?!\*))+\*\*$/.test(part);
       return new D.TextRun(Object.assign({}, base, { text: b ? part.slice(2, -2) : part.replace(/`/g, ""), bold: b || base.bold }));
     });
   }
+  function largoDocx(s) { return str(s.resumen).length + s.secciones.reduce(function (n, x) { return n + x.titulo.length + 40 + x.bloques.reduce(function (m, b) { return m + str(b.texto).length + b.items.join(" ").length + b.cabecera.join(" ").length + b.filas.reduce(function (k, r) { return k + r.join(" ").length * 1.3 + 20; }, 0); }, 0); }, 0); }
   async function buildDocx(s, meta) {
     var D = await need("docx"), F = T.font;
     var lg = logoPng(true), logoBytes = b64ToBytes(lg.url);
@@ -441,15 +461,19 @@
     function logoRun(h) { return new D.ImageRun({ type: "png", data: logoBytes, transformation: { width: Math.round(h * lg.w / lg.h), height: h } }); }
     function para(text, o) { o = o || {}; return new D.Paragraph({ spacing: { after: o.after == null ? 120 : o.after, before: o.before || 0 }, alignment: o.align, children: runs(D, text, { font: F, size: o.size || 21, color: o.color || T.ink, bold: o.bold, italics: o.italics, characterSpacing: o.cs }) }); }
     function table(cab, filas) {
-      var n = cab.length || (filas[0] || []).length || 1, wpct = Math.floor(100 / n);
-      var mk = function (txt, head, i) { return new D.TableCell({ width: { size: wpct, type: D.WidthType.PERCENTAGE }, margins: { top: 60, bottom: 60, left: 90, right: 90 }, shading: head ? { type: D.ShadingType.CLEAR, color: "auto", fill: T.wine } : (i % 2 ? { type: D.ShadingType.CLEAR, color: "auto", fill: T.card } : undefined), borders: { top: none, left: none, right: none, bottom: head ? { style: D.BorderStyle.SINGLE, size: 6, color: T.wine } : hairB }, children: [new D.Paragraph({ children: runs(D, txt, { font: F, size: head ? 18 : 19, bold: head, color: head ? "FFFFFF" : T.ink }) })] }); };
+      var n = cab.length || (filas[0] || []).length || 1, peso = [], suma = 0;
+      // Cada columna ocupa según lo que lleva: «Día» no necesita lo mismo que «Qué decir».
+      for (var w = 0; w < n; w++) { var largo = filas.reduce(function (m, r) { return m + Math.min(200, str(r[w]).length); }, 0) / Math.max(1, filas.length), pal = Math.max.apply(null, [str(cab[w])].concat(filas.map(function (r) { return str(r[w]); })).join(" ").split(/\s+/).map(function (x) { return x.length; })); peso[w] = Math.max(Math.sqrt(largo + 4) * 2, Math.min(18, pal) * 1.1, 6); suma += peso[w]; }
+      var ancho = peso.map(function (x) { return Math.round(9070 * x / suma); });
+      var mk = function (txt, head, i, k) { return new D.TableCell({ width: { size: ancho[k], type: D.WidthType.DXA }, margins: { top: 60, bottom: 60, left: 90, right: 90 }, shading: head ? { type: D.ShadingType.CLEAR, color: "auto", fill: T.wine } : (i % 2 ? { type: D.ShadingType.CLEAR, color: "auto", fill: T.card } : undefined), borders: { top: none, left: none, right: none, bottom: head ? { style: D.BorderStyle.SINGLE, size: 6, color: T.wine } : hairB }, children: [new D.Paragraph({ children: runs(D, txt, { font: F, size: head ? 18 : 19, bold: head, color: head ? "FFFFFF" : T.ink }) })] }); };
       var rows = [];
-      if (cab.length) rows.push(new D.TableRow({ tableHeader: true, children: cab.map(function (c) { return mk(c, true, 0); }) }));
-      filas.forEach(function (r, i) { var cells = []; for (var k = 0; k < n; k++) cells.push(mk(str(r[k]), false, i)); rows.push(new D.TableRow({ children: cells })); });
-      return new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: rows, borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: hairB, insideVertical: none } });
+      if (cab.length) rows.push(new D.TableRow({ tableHeader: true, cantSplit: true, children: cab.map(function (c, k) { return mk(c, true, 0, k); }) }));
+      filas.forEach(function (r, i) { var cells = []; for (var k = 0; k < n; k++) cells.push(mk(str(r[k]), false, i, k)); rows.push(new D.TableRow({ cantSplit: true, children: cells })); });
+      return new D.Table({ width: { size: 9070, type: D.WidthType.DXA }, columnWidths: ancho, layout: D.TableLayoutType.FIXED, rows: rows, borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: hairB, insideVertical: none } });
     }
     function nota(t, x) { return new D.Paragraph({ shading: { type: D.ShadingType.CLEAR, color: "auto", fill: T.champT }, border: { left: { style: D.BorderStyle.SINGLE, size: 18, color: T.acc, space: 8 } }, indent: { left: 240, right: 200 }, spacing: { before: 120, after: 160 }, children: [new D.TextRun({ text: (t || "Nota").replace(/[.:]$/, "") + ". ", font: F, size: 20, bold: true, color: T.wine })].concat(runs(D, x, { font: F, size: 20, color: T.ink })) }); }
 
+    var conDudas = JSON.stringify(s).indexOf("POR CONFIRMAR") >= 0;
     var cover = [
       new D.Paragraph({ children: [logoRun(30)], spacing: { after: 1800 } }),
       para((meta.proyecto || "Esclusa") + (meta.cliente ? " · " + meta.cliente : ""), { size: 22, bold: true, color: T.acc, after: 160 }),
@@ -457,12 +481,15 @@
       s.subtitulo ? para(s.subtitulo, { size: 28, color: T.mut, after: 600 }) : para("", { after: 600 }),
       table([], [["Preparado por", meta.autor || "Oficina de agentes de Esclusa"], ["Fecha", meta.fecha || hoy()], ["Versión", "v" + (meta.version || 1)], ["Estado", estado(s)]]),
       new D.Paragraph({ spacing: { before: 600 }, children: [] }),
-      nota("Aviso", "Documento generado en la oficina de agentes de Esclusa. No contiene datos reales de clientes. Lo marcado como [POR CONFIRMAR] falta verificarlo.")
+      nota("Aviso", "Documento generado en la oficina de agentes de Esclusa. No contiene datos reales de clientes." + (conDudas ? " Lo marcado como [POR CONFIRMAR] falta verificarlo." : ""))
     ];
     var body = [];
+    // Un documento de una o dos páginas no lleva portada: el título va arriba y se lee de una vez.
+    var corto = largoDocx(s) < 4200;
+    if (corto) { body.push(para(s.titulo, { size: 40, bold: true, after: 60 })); body.push(para([s.subtitulo, meta.cliente, meta.fecha || hoy()].filter(Boolean).filter(function (x, i, a) { return !a.slice(0, i).some(function (y) { return y.indexOf(x) >= 0; }); }).join(" · "), { size: 20, color: T.mut, after: conDudas ? 80 : 200 })); if (conDudas) body.push(para("Quedan datos marcados como [POR CONFIRMAR]: falta verificarlos.", { size: 19, bold: true, color: T.acc, after: 200 })); }
     if (s.resumen) { body.push(para("Resumen", { size: 22, bold: true, color: T.acc, after: 80 })); body.push(para(s.resumen, { size: 23, after: 240 })); }
     s.secciones.forEach(function (sec) {
-      body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: 360, after: 140 }, children: [new D.TextRun({ text: sec.titulo, font: F, size: 32, bold: true, color: T.wine })] }));
+      body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: corto ? 220 : 360, after: corto ? 90 : 140 }, children: [new D.TextRun({ text: sec.titulo, font: F, size: corto ? 26 : 32, bold: true, color: T.wine })] }));
       sec.bloques.forEach(function (b) {
         if (b.tipo === "lista") b.items.forEach(function (it) { body.push(new D.Paragraph({ numbering: { reference: "vpunto", level: 0 }, spacing: { after: 80 }, children: runs(D, it, { font: F, size: 21, color: T.ink }) })); });
         else if (b.tipo === "tabla") { body.push(table(b.cabecera, b.filas)); body.push(para("", { after: 120 })); }
@@ -470,8 +497,9 @@
         else str(b.texto).split(/\n{2,}/).forEach(function (p) { if (p.trim()) body.push(para(p.trim())); });
       });
     });
-    if (s.fuentes.length) {
-      body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, spacing: { before: 360, after: 140 }, children: [new D.TextRun({ text: "Fuentes", font: F, size: 32, bold: true, color: T.wine })] }));
+    if (s.fuentes.length && corto) body.push(para("**Fuentes:** " + s.fuentes.join(" · "), { size: 17, color: T.mut, before: 160, after: 0 }));
+    else if (s.fuentes.length) {
+      body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, spacing: { before: corto ? 220 : 360, after: corto ? 90 : 140 }, children: [new D.TextRun({ text: "Fuentes", font: F, size: corto ? 26 : 32, bold: true, color: T.wine })] }));
       s.fuentes.forEach(function (f) { body.push(new D.Paragraph({ numbering: { reference: "vpunto", level: 0 }, children: runs(D, f, { font: F, size: 19, color: T.ink }) })); });
     }
     var doc = new D.Document({
@@ -479,12 +507,12 @@
       styles: { default: { document: { run: { font: F, size: 21, color: T.ink } } }, paragraphStyles: [{ id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: F, size: 32, bold: true, color: T.wine } }] },
       numbering: { config: [{ reference: "vpunto", levels: [{ level: 0, format: D.LevelFormat.BULLET, text: "▪", alignment: D.AlignmentType.LEFT, style: { paragraph: { indent: { left: 400, hanging: 260 } }, run: { color: T.acc } } }] }] },
       sections: [
-        { properties: { page: { margin: { top: 1418, bottom: 1418, left: 1418, right: 1418 } } }, children: cover },
+      ].concat(corto ? [] : [{ properties: { page: { margin: { top: 1418, bottom: 1418, left: 1418, right: 1418 } } }, children: cover }]).concat([
         { properties: { page: { margin: { top: 1418, bottom: 1300, left: 1418, right: 1418 } } },
           headers: { default: new D.Header({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: 9070 }], border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: T.hair, space: 4 } }, children: [logoRun(14), new D.TextRun({ text: "\t" + (meta.proyecto || s.titulo), font: F, size: 16, color: T.mut })] })] }) },
           footers: { default: new D.Footer({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: 9070 }], children: [new D.TextRun({ text: "Esclusa · oficina de agentes", font: F, size: 16, color: T.mut }), new D.TextRun({ children: ["\t", D.PageNumber.CURRENT, " / ", D.PageNumber.TOTAL_PAGES], font: F, size: 16, color: T.mut })] })] }) },
           children: body.length ? body : [para("[POR CONFIRMAR]")] }
-      ]
+      ])
     });
     return await D.Packer.toBlob(doc);
   }
@@ -572,7 +600,8 @@
         var nums = h.columnas.map(function (c) { return c.tipo === "numero" || c.tipo === "euros"; });
         o += '<div class="grid" data-p="' + i + '"' + (i ? " hidden" : "") + ">" + (h.descripcion ? '<p style="margin:8px 10px;color:#56646A;font:italic 12.5px Arial">' + esc(h.descripcion) + "</p>" : "") + '<table><tr><th class="rn"></th>' + h.columnas.map(function (c) { return "<th>" + esc(c.nombre) + "</th>"; }).join("") + "</tr>";
         h.filas.forEach(function (r, ri) { o += '<tr><td class="rn">' + (ri + 5) + "</td>" + h.columnas.map(function (c, ci) { var cls = (c.tipo === "texto" || c.tipo === "fecha" ? "" : "n") + (c.entrada ? " in" : ""); return '<td class="' + cls + '">' + esc(fmtCell(r[ci], c.tipo)) + "</td>"; }).join("") + "</tr>"; });
-        if (h.totales && h.filas.length && nums.some(Boolean)) o += '<tr class="tot"><td class="rn"></td>' + h.columnas.map(function (c, ci) { if (!nums[ci]) return "<td>" + (ci === 0 ? "Total" : "") + "</td>"; var sum = h.filas.reduce(function (m, r) { var n = toNum(r[ci]); return m + (n || 0); }, 0); return '<td class="n">' + esc(fmtCell(sum, c.tipo)) + "</td>"; }).join("") + "</tr>";
+        var tot = h.columnas.map(function (c, i) { return sumable(h, i, s.hojas); });
+        if (h.totales && h.filas.length && tot.some(Boolean)) o += '<tr class="tot"><td class="rn"></td>' + h.columnas.map(function (c, ci) { if (!tot[ci]) return "<td>" + (ci === 0 ? "Total" : "") + "</td>"; var sum = h.filas.reduce(function (m, r) { var n = toNum(r[ci]); return m + (n || 0); }, 0); return '<td class="n">' + esc(fmtCell(sum, c.tipo)) + "</td>"; }).join("") + "</tr>";
         o += "</table></div>";
       });
       if (s.notas.length) o += '<ul style="font-size:12.5px;color:var(--ink-muted)">' + s.notas.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>";
@@ -622,5 +651,5 @@
     return { text: "", nota: "Formato no admitido para leer el texto." };
   }
 
-  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, revisa: revisa, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug };
+  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, revisa: revisa, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug, sumable: sumable };
 })();

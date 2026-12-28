@@ -64,8 +64,8 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - [~] (en curso, tanda de las 21:20, 21:43) EN3 · **Que las rutinas salgan sin la página abierta.** Las cuatro fijas (planificar la semana, conversación de validación, revisión del viernes y decisiones de la semana): una hoja en `docs/` con lo que tiene que hacer una tarea programada para cada una, ensayada una vez. Solo las cuatro que están escritas en el repositorio: **nunca lo que haya en la cola**, porque ahí puede escribir un invitado. No se crea la tarea: la programa Claude con Juan.
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
-- [~] (en curso, tanda de las 21:20, 21:43) AG1 · **`sal` v4, activada** (sí de Juan del 28/12), con su motivo en el historial.
-- [ ] AG2 · **`fnz` corta:** guardarla como versión y examinarla. Si pasa el examen, se deja lista para activar, con su nota; no se activa.
+- [~] (en curso, tanda de las 21:20, 21:47; hecha en la rama, en comprobación) AG1 · **`sal` v4, activada** (sí de Juan del 28/12), con su motivo en el historial.
+- [~] (en curso, tanda de las 21:20, 21:47) AG2 · **`fnz` corta:** guardarla como versión y examinarla. Si pasa el examen, se deja lista para activar, con su nota; no se activa.
 - [ ] AG3 · **La #27, limpia para poder aceptarla:** que al fusionarla la oficina solo reciba fichas examinadas. Decir en docs/42 qué fichas cambian de verdad para Juan y comprobar que la oficina abre y trabaja con ellas. Se deja abierta.
 
 ### Cierre

@@ -138,7 +138,13 @@
 
   // ---------- Normalización (la IA no siempre cumple el esquema) ----------
   // Quien recibe el archivo no puede abrir nuestras carpetas: solo quedan las normas y publicaciones con nombre.
-  function fuentes(f) { return arr(f).map(plain).filter(function (x) { return x.trim() && !/\.(md|json|csv|py)\b|^\[?(knowledge|docs|servicios|processes|precedents|governance|negocio|DECISIONS|README)\b/.test(x.trim()); }); }
+  function fuentes(f) {
+    return arr(f).map(function (x) {
+      x = plain(x).trim();
+      var y = x.replace(/\[?\b(knowledge|docs|servicios|processes|precedents|governance|negocio|site|claude|oficina|tools|src)\/[^\s\],;)]+\]?(\s*›[^;]*)?/g, "").replace(/\b(DECISIONS|README|CLAUDE)(\.md)?\b(\s*›[^;]*)?/g, "").replace(/\[?\bD-\d{3}\b\]?/g, "");
+      return y === x ? x : y.replace(/[\s,;:·(]*(\b(visto en|leído en|en|ver|según)\b)?[\s,;:·()]*$/i, "").trim();
+    }).filter(function (x) { return /[A-Za-zÁ-ú0-9]{3}/.test(x); });
+  }
   function norm(kind, s) {
     s = s && typeof s === "object" ? s : {};
     s.titulo = clip(plain(s.titulo || "Entregable"), 120); s.subtitulo = clip(plain(s.subtitulo || ""), 200);
@@ -337,8 +343,8 @@
           x.tabla.filas.forEach(function (r, ri) { rows.push(x.tabla.cabecera.map(function (_, ci) { return { text: str(r[ci]), options: { color: T.ink, fill: { color: ri % 2 ? T.card : "FFFFFF" } } }; })); });
           sl.addTable(rows, { x: 0.6, y: 2.0, w: 12.13, fontFace: F, fontSize: x.tabla.filas.length > 7 ? 11 : 13, border: { type: "solid", pt: 0.5, color: T.hair }, valign: "middle", margin: 0.08 });
         } else {
-          var pts = x.puntos.length ? x.puntos : ["[POR CONFIRMAR]"];
-          sl.addText(bullets(pts), { x: 0.6, y: 2.0, w: 11.8, h: 4.7, fontFace: F, fontSize: pts.length > 5 ? 17 : pts.length > 3 ? 21 : 24, valign: "top" });
+          var pts = x.puntos.length ? x.puntos : ["[POR CONFIRMAR]"], letras = pts.join("").length;
+          sl.addText(bullets(pts), { x: 0.6, y: 2.0, w: 11.8, h: 4.7, fontFace: F, fontSize: pts.length > 5 ? (letras > 750 ? 16 : 17) : letras > 420 ? 19 : pts.length > 3 ? 21 : 24, valign: "top" });
         }
       }
       if (x.notas) sl.addNotes(x.notas);
@@ -368,8 +374,17 @@
     if (tipo === "numero" || tipo === "euros" || tipo === "porcentaje") { var n = toNum(v); if (n == null) return v == null || v === "" ? null : str(v); if (tipo === "porcentaje" && /%/.test(str(v))) n = n / 100; else if (tipo === "porcentaje" && Math.abs(n) > 1.5) n = n / 100; return n; }
     return v == null ? null : str(v);
   }
-  // Sumar el número de fila, un año o un precio por unidad no dice nada: esas columnas no llevan total.
-  var SIN_SUMA = /^\s*(n\.?\s?[ºo°]\.?|n[úu]m(ero)?\.?|#|id|orden|paso|semana|mes|d[íi]a|a[ñn]o|prioridad|nota|puntos?|plazo.*|.*(unitario|por hora|\/h|por unidad|media|promedio).*)\s*$/i;
+  // Sumar el número de fila, un año o un precio por unidad no dice nada: esas columnas no llevan total. Salvo que una
+  // fórmula cite su total: entonces hace falta. Lo usan el archivo y la vista previa.
+  var SIN_SUMA = /^\s*(n\.?\s?[ºo°]\.?|n[úu]m(ero)?\.?|#|id|orden|paso|semana|mes|d[íi]a|a[ñn]o|prioridad|plazo( de .*)?|(nota )?media\b.*|promedio\b.*)\s*$/i;
+  var POR_UNIDAD = /\b(unitario|unitaria|por hora|por unidad|por persona)\b|\/\s?(h|hora|ud|unidad)\.?\s*$/i;
+  function sumable(h, i, hojas) {
+    var c = h.columnas[i]; if (c.tipo !== "numero" && c.tipo !== "euros") return false;
+    if (!POR_UNIDAD.test(c.nombre) && !(c.tipo === "numero" && SIN_SUMA.test(c.nombre))) return true;
+    var celda = "\\$?" + colL(i) + "\\$?" + (5 + h.filas.length) + "(?!\\d)", hoja = h.nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var aqui = new RegExp("(^|[^A-Za-z!$])" + celda), fuera = new RegExp("(" + hoja + "'?!)" + celda, "i");
+    return arr(hojas || [h]).some(function (x) { return x.filas.some(function (r) { return r.some(function (v) { return typeof v === "string" && /^\s*=/.test(v) && (fuera.test(v) || x === h && aqui.test(v)); }); }); });
+  }
   async function buildXlsx(s, meta) {
     var X = await need("xlsx"), wb = new X.Workbook(), F = T.font;
     wb.creator = "Esclusa · " + (meta.autor || "oficina de agentes"); wb.created = new Date(); wb.title = s.titulo; wb.calcProperties = { fullCalcOnLoad: true };
@@ -416,7 +431,7 @@
       });
       var last = 4 + h.filas.length;
       if (nc) ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: Math.max(4, last), column: nc } };
-      var nums = h.columnas.map(function (c, i) { return (c.tipo === "numero" || c.tipo === "euros") && !SIN_SUMA.test(c.nombre) ? i : -1; }).filter(function (i) { return i >= 0; });
+      var nums = h.columnas.map(function (c, i) { return sumable(h, i, s.hojas) ? i : -1; }).filter(function (i) { return i >= 0; });
       if (h.totales && nums.length && h.filas.length) {
         var tr = ws.getRow(last + 1);
         tr.getCell(1).value = nums[0] === 0 ? null : "Total";
@@ -471,7 +486,7 @@
     var body = [];
     // Un documento de una o dos páginas no lleva portada: el título va arriba y se lee de una vez.
     var corto = largoDocx(s) < 4200;
-    if (corto) { body.push(para(s.titulo, { size: 40, bold: true, after: 60 })); body.push(para([s.subtitulo, meta.cliente, meta.fecha || hoy()].filter(Boolean).filter(function (x, i, a) { return !a.slice(0, i).some(function (y) { return y.indexOf(x) >= 0; }); }).join(" · "), { size: 20, color: T.mut, after: 200 })); }
+    if (corto) { body.push(para(s.titulo, { size: 40, bold: true, after: 60 })); body.push(para([s.subtitulo, meta.cliente, meta.fecha || hoy()].filter(Boolean).filter(function (x, i, a) { return !a.slice(0, i).some(function (y) { return y.indexOf(x) >= 0; }); }).join(" · "), { size: 20, color: T.mut, after: conDudas ? 80 : 200 })); if (conDudas) body.push(para("Quedan datos marcados como [POR CONFIRMAR]: falta verificarlos.", { size: 19, bold: true, color: T.acc, after: 200 })); }
     if (s.resumen) { body.push(para("Resumen", { size: 22, bold: true, color: T.acc, after: 80 })); body.push(para(s.resumen, { size: 23, after: 240 })); }
     s.secciones.forEach(function (sec) {
       body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: corto ? 220 : 360, after: corto ? 90 : 140 }, children: [new D.TextRun({ text: sec.titulo, font: F, size: corto ? 26 : 32, bold: true, color: T.wine })] }));
@@ -585,7 +600,8 @@
         var nums = h.columnas.map(function (c) { return c.tipo === "numero" || c.tipo === "euros"; });
         o += '<div class="grid" data-p="' + i + '"' + (i ? " hidden" : "") + ">" + (h.descripcion ? '<p style="margin:8px 10px;color:#56646A;font:italic 12.5px Arial">' + esc(h.descripcion) + "</p>" : "") + '<table><tr><th class="rn"></th>' + h.columnas.map(function (c) { return "<th>" + esc(c.nombre) + "</th>"; }).join("") + "</tr>";
         h.filas.forEach(function (r, ri) { o += '<tr><td class="rn">' + (ri + 5) + "</td>" + h.columnas.map(function (c, ci) { var cls = (c.tipo === "texto" || c.tipo === "fecha" ? "" : "n") + (c.entrada ? " in" : ""); return '<td class="' + cls + '">' + esc(fmtCell(r[ci], c.tipo)) + "</td>"; }).join("") + "</tr>"; });
-        if (h.totales && h.filas.length && nums.some(Boolean)) o += '<tr class="tot"><td class="rn"></td>' + h.columnas.map(function (c, ci) { if (!nums[ci]) return "<td>" + (ci === 0 ? "Total" : "") + "</td>"; var sum = h.filas.reduce(function (m, r) { var n = toNum(r[ci]); return m + (n || 0); }, 0); return '<td class="n">' + esc(fmtCell(sum, c.tipo)) + "</td>"; }).join("") + "</tr>";
+        var tot = h.columnas.map(function (c, i) { return sumable(h, i, s.hojas); });
+        if (h.totales && h.filas.length && tot.some(Boolean)) o += '<tr class="tot"><td class="rn"></td>' + h.columnas.map(function (c, ci) { if (!tot[ci]) return "<td>" + (ci === 0 ? "Total" : "") + "</td>"; var sum = h.filas.reduce(function (m, r) { var n = toNum(r[ci]); return m + (n || 0); }, 0); return '<td class="n">' + esc(fmtCell(sum, c.tipo)) + "</td>"; }).join("") + "</tr>";
         o += "</table></div>";
       });
       if (s.notas.length) o += '<ul style="font-size:12.5px;color:var(--ink-muted)">' + s.notas.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>";
@@ -635,5 +651,5 @@
     return { text: "", nota: "Formato no admitido para leer el texto." };
   }
 
-  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, revisa: revisa, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug };
+  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, revisa: revisa, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug, sumable: sumable };
 })();

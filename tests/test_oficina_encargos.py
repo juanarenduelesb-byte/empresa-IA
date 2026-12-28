@@ -67,9 +67,21 @@ def test_quien_pregunta_por_una_norma_recibe_la_vigente(invitados):
         "Prepárame un informe de dos páginas sobre cómo está la obligación de facturar con Verifactu para un taller",
         "Hazme un resumen de una página del Reglamento europeo de IA para el dueño de una empresa",
         "¿desde cuándo es obligatorio VERI*FACTU?"])
-    for r in (taller, asterisco):
+    for r in (taller, asterisco, *_lee(invitados, ["plazo de veri factu", "¿y Veri-Factu para un bar?"])):
         assert "VERIFACTU-RDL43" in r["h"] and "06/10/2028" in r["t"]
     assert {"RIA-2024-1689", "UE-RIA-OMNIBUS", "RIA-ART4-ALFABETIZACION"} <= set(ia["h"])
+
+
+def test_cada_norma_nombrada_trae_al_menos_su_ficha(invitados):
+    varias, ley = _lee(invitados, ["Compara Verifactu, factura electrónica, RGPD, DORA y NIS2",
+                                   "qué dice la ley de inteligencia artificial"])
+    assert {"VERIFACTU-RDL43", "FACTURA-B2B", "RGPD-2016-679", "DORA-2022-2554", "NIS2-ES"} <= set(varias["h"])
+    assert "UE-RIA-OMNIBUS" in ley["h"]
+
+
+def test_pedir_una_propuesta_trae_la_plantilla_de_propuesta(invitados):
+    [r] = _lee(invitados, ["Escribe una propuesta comercial para una correduría"])
+    assert "propuesta" in r["t"][:4000].lower()
 
 
 def test_las_normas_fijas_existen_en_el_cerebro_publicado(invitados):
@@ -83,15 +95,42 @@ def test_una_guia_no_llega_solo_con_la_cabecera(invitados):
     assert r["h"][0] == "Guía de uso · Peluquería" and r["t"].index("### ") < 1500
 
 
-def test_las_dos_lineas_para_el_socio_no_van_en_la_entrega():
-    guion = _trozo("pie") + "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(sinPie)))"
-    texto = "Hola, Ana:\n\n¿Nos vemos el lunes? Son **treinta minutos**"
-    pie = "Usado del cerebro: docs/a.md\nNecesita aprobación: nada."
-    negrita = "\n\n**Usado del cerebro:** docs/a.md\n**Necesita aprobación:** nada."
-    suelta = texto + "\n\n- Necesita aprobación: el precio"
-    a, b, c, d = _node(guion, [texto + "\n\n---\n\n" + pie, texto + negrita, texto, suelta])
-    assert a == {"t": texto, "pie": pie} and b == {"t": texto, "pie": pie}
-    assert c == {"t": texto, "pie": ""} and d["t"] == texto and d["pie"].endswith("el precio")
+def _pies(textos: list) -> list:
+    guion = "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(sinPie)))"
+    return _node(_trozo("pie") + guion, textos)
+
+
+TEXTO = "Hola, Ana:\n\n¿Nos vemos el lunes? Son **treinta minutos**"
+PIE = "Usado del cerebro: docs/a.md\nNecesita aprobación: nada."
+
+
+@pytest.mark.parametrize("cola", [
+    "\n\n" + PIE, "\n\n---\n\n" + PIE, "\n\n**Usado del cerebro:** docs/a.md\n**Necesita aprobación:** nada.",
+    "\n\n## Usado del cerebro: docs/a.md\n### Necesita aprobación: nada.",
+    "\n\nUsado del cerebro (rutas):\n- docs/a.md › Uno\n- docs/b.md\n\nNecesita aprobación:\n- el precio\n- el plazo",
+    "\n\n- Necesita aprobación: el precio", "\n\nUsado del cerebro:\n" + "- docs/ruta-larga.md › Apartado\n" * 120
+    + "\nNecesita aprobación: nada"])
+def test_las_dos_lineas_para_el_socio_no_van_en_la_entrega(cola):
+    [r] = _pies([TEXTO + cola])
+    assert r["t"] == TEXTO and "Necesita aprobación" in r["pie"]
+
+
+def test_quitar_el_pie_no_se_come_trabajo():
+    """Revisión del 28/12: cortaba en la primera aparición y se perdía hasta la conclusión."""
+    paso = "## Reglas\n\n- Pago menor: automático\n- Necesita aprobación: pagos de más de 500 €\n- Rechazado: vuelve"
+    fin = "\n\n## Conclusión\n\nEmpezar el lunes."
+    anexo = "## Anexo\n\nTabla de pagos."
+    con_pie, sin_pie, con_anexo, nada, vacio = _pies([
+        paso + fin + "\n\n" + PIE, paso + fin, TEXTO + "\n\n" + PIE + "\n\n" + anexo, TEXTO, ""])
+    assert con_pie == {"t": paso + fin, "pie": PIE}
+    assert sin_pie == {"t": paso + fin, "pie": ""}
+    assert con_anexo == {"t": TEXTO + "\n\n" + anexo, "pie": PIE}
+    assert nada == {"t": TEXTO, "pie": ""} and vacio == {"t": "", "pie": ""}
+
+
+def test_en_equipo_cada_pieza_llega_al_jefe_sin_su_pie():
+    equipo = HTML[HTML.index("async function teamWork("):HTML.index("async function meetingWork(")]
+    assert equipo.count("sinPie(") == 2 and "## Piezas del equipo" not in equipo
 
 
 def _ve(expresion: str):
@@ -107,13 +146,31 @@ def test_la_palabra_todo_no_es_texto_de_relleno():
 
 
 def test_las_fuentes_del_archivo_no_llevan_rutas_nuestras():
-    r = _ve("window.VE.norm('docx',{fuentes:['docs/39-proceso.md › 2','[knowledge/identidad/voz.md]','RD 1007/2023']})")
-    assert r["fuentes"] == ["RD 1007/2023"]
+    entra = ["docs/39-proceso.md › 2", "[knowledge/identidad/voz.md]", "D-011", "DECISIONS.md › D-011", "RD 1007/2023",
+             "Reglamento (UE) 2022/2554 (DORA), visto en knowledge/fuentes/registro.md", "INE, fichero 2852.csv",
+             "docs.python.org: guía oficial", "Negocio y empresa: INE 2025"]
+    r = _ve(f"window.VE.norm('docx',{{fuentes:{json.dumps(entra)}}})")
+    assert r["fuentes"] == ["RD 1007/2023", "Reglamento (UE) 2022/2554 (DORA)", *entra[6:]]
 
 
-def test_no_se_suma_el_numero_de_fila():
-    patron = re.search(r"var SIN_SUMA = (/.*/i);", ENTREGABLES.read_text(encoding="utf-8")).group(1)
-    sin = ["Nº", "N.º", "#", "Año", "Semana", "Precio unitario", "Tarifa por hora"]
-    con = ["Previsto", "Horas", "Unidades", "Importe"]
-    dice = _node(f"console.log(JSON.stringify({json.dumps(sin + con)}.map(function(x){{return {patron}.test(x)}})))")
-    assert dice == [True] * len(sin) + [False] * len(con)
+def _sumables(nombres: list, tipo: str) -> list:
+    cols = json.dumps([{"nombre": n, "tipo": tipo} for n in nombres])
+    return _ve(f"(function(){{var h={{nombre:'H',columnas:{cols},filas:[[1]]}};"
+               "return h.columnas.map(function(c,i){return window.VE.sumable(h,i)})})()")
+
+
+def test_no_se_suma_el_numero_de_fila_y_si_el_dinero():
+    assert not any(_sumables(["Nº", "N.º", "#", "Año", "Semana", "Tarifa por hora", "Plazo de entrega"], "numero"))
+    assert not any(_sumables(["Precio unitario", "Tarifa €/h", "Coste por persona"], "euros"))
+    assert all(_sumables(["Inversión en social media (€)", "Gasto en medianas empresas", "Importe/hito", "Plazo 1 (€)",
+                          "Importe intermediarios"], "euros"))
+    assert all(_sumables(["Puntos", "Horas", "Horas a media jornada", "Unidades"], "numero"))
+
+
+def test_si_una_formula_cita_el_total_la_columna_lo_lleva():
+    r = _ve("""(function(){var h={nombre:'Notas',columnas:[{nombre:'Criterio',tipo:'texto'},
+      {nombre:'Prioridad',tipo:'numero'},{nombre:'Peso',tipo:'porcentaje'}],filas:[['Precio',40,'=B5/B$7'],['Plazo',60,'=B6/B$7']]},
+      otra={nombre:'Resumen',columnas:[{nombre:'X',tipo:'numero'}],filas:[["='Notas'!B7"]]},
+      sola={nombre:'Notas',columnas:h.columnas,filas:[['Precio',40,'=B5/2'],['Plazo',60,'=B6/2']]};
+      return [window.VE.sumable(h,1,[h]),window.VE.sumable(sola,1,[sola,otra]),window.VE.sumable(sola,1,[sola])]})()""")
+    assert r == [True, True, False]

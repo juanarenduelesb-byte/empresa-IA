@@ -620,7 +620,7 @@ var ROUT_DEF=[
 ];
 var PLAN=[['2026-11-18','S0 · Arranque'],['2026-11-23','S1 · Entorno'],['2026-11-30','S2 · Datos y auditoría'],['2026-12-07','S3 · Seguridad'],['2026-12-14','S4 · CEO limitado'],['2026-12-21','S5 · Motor (Navidad)'],['2026-12-28','S6 · Puerta (Navidad)'],['2027-01-04','S7 · Conocimiento'],['2027-01-11','S8 · Punta a punta'],['2027-01-18','S9 · Calidad'],['2027-01-25','S10 · Panel'],['2027-02-01','S11 · Puesta a punto'],['2027-02-08','S12 · Cierre']];
 var CTL={'2026-12-18':'Control A','2027-01-15':'Control B','2027-02-12':'Control C'};
-var FEST={'2026-12-08':'Festivo','2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-01-06':'Reyes'};
+var FEST={'2026-12-08':'Festivo','2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-01-06':'Reyes','2027-03-26':'Viernes Santo','2027-05-01':'Fiesta del Trabajo','2027-10-12':'Fiesta Nacional','2027-11-01':'Todos los Santos','2027-12-06':'Constitución','2027-12-08':'Inmaculada','2027-12-25':'Navidad'};
 
 // ======================= ESTADO Y ALMACÉN =======================
 var BASE={};A.forEach(function(a){BASE[a.id]={n:a.n,does:a.does,brief:a.brief,skills:a.skills.slice()}});
@@ -765,9 +765,12 @@ var BRN=null,IDX=null,DOCMAP={};
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 var STOP={};('de la que el en y a los se del las un por con no una su para es al lo como mas o pero sus le ya este si porque esta entre cuando muy sin sobre tambien me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos esto antes algunos unos otro otras otra tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas algo cada son ser fue han hace hacer debe puede sea tiene tienen segun prepara preparar haz dame quiero necesito').split(' ').forEach(function(w){STOP[w]=1});
 // EN2 (28/12): «VERI*FACTU» y «Verifactu» son la misma palabra, e «IA» cuenta aunque tenga dos letras.
-// PIDE: palabras de cómo se pide el encargo (informe, dos páginas, hazme), que no dicen de qué va y arrastraban secciones sin relación.
-var PIDE={};('hazme hacer escribe escribeme redacta redactame dibuja compara recomienda explica explicar prepárame preparame enseñar enseñarselo enseñarle pagina paginas diapositiva diapositivas presentacion informe documento resumen guion correo mensaje excel hoja tabla tablas propuesta comparativa minutos hora horas dia dias lunes martes miercoles jueves viernes enero febrero marzo diciembre empieza empiece incluye uno dos tres cuatro cinco seis siete ocho nueve diez persona personas empresa empresas inventado inventada ejemplo cifras').split(' ').forEach(function(w){PIDE[norm(w)]=1});
-function toks(s){var m=norm(s).replace(/veri\\?\*factu/g,'verifactu').match(/[a-z0-9]{3,}|\bia\b/g)||[];return m.filter(function(w){return !STOP[w]}).map(function(w){return w.length>5?w.replace(/(es|s)$/,''):w})}
+// PIDE: palabras de cómo se pide el encargo (informe, dos páginas, hazme), que casi nunca dicen de qué va: pesan menos de un tercio.
+var PIDE={};('hazme hacer escribe escribeme redacta redactame dibuja compara recomienda explica explicar prepárame preparame enseñar enseñarselo enseñarle pagina paginas diapositiva diapositivas presentacion informe documento resumen correo mensaje excel hoja tabla tablas comparativa minutos hora horas dia dias lunes martes miercoles jueves viernes enero febrero marzo diciembre empieza empiece incluye uno dos tres cuatro cinco seis siete ocho nueve diez persona personas empresa empresas inventado inventada ejemplo cifras').split(' ').forEach(function(w){PIDE[norm(w)]=1});
+var PIDES={};
+function vf(s){return norm(s).replace(/veri(?:\\?\*|[\s-])?factu/g,'verifactu')}
+function toks(s){var m=vf(s).match(/[a-z0-9]{3,}|\bia\b/g)||[];return m.filter(function(w){return !STOP[w]}).map(function(w){return w.length>5?w.replace(/(es|s)$/,''):w})}
+Object.keys(PIDE).forEach(function(w){toks(w).forEach(function(x){PIDES[x]=1})});
 var GR=null;
 function loadGraph(g){if(!g)return null;var A={},key=function(x){return x>=0?'n'+x:'c'+(-1-x)};
   g.aristas.forEach(function(e){var a=key(e[0]),b=key(e[1]),r=g.rels[e[2]],sc=e[3]/100,t=g.tags[e[4]];(A[a]=A[a]||[]).push([b,r,sc,t,1]);(A[b]=A[b]||[]).push([a,r,sc,t,0])});
@@ -783,25 +786,28 @@ function loadBrain(b){
   IDX.df=df;IDX.avg=tot/IDX.length;
 }
 // Dónde están las normas y las fuentes leídas. Si lo que se pide va de obligaciones, plazos o impuestos, van siempre hasta cuatro: nadie cita un plazo de memoria.
-var NORMATIVO=/\b(norma|normativa|ley|leyes|reglamento|obliga\w*|legal\w*|verifactu|rgpd|dora|nis2|multas?|sanci\w+|factura\w*|impuestos?|iva|irpf|licencia|cumpl\w+)\b/;
+var NORMATIVO=/\b(normas?|normativas?|ley|leyes|reglamento|obliga\w*|legal\w*|verifactu|rgpd|dora|nis2|multas?|sanci\w+|factura\w*|impuestos?|iva|irpf|licencias?|cumplimiento|cumplir con)\b/;
 function esFuente(p){return /^knowledge\/fuentes\/|\/normas\.md$|normativa\.md$/.test(p)}
 // Las normas por las que más se pregunta, con su ficha vigente en knowledge/fuentes/registro.md: no se dejan a la suerte de la búsqueda.
-var NORMAS=[[/verifactu/,['VERIFACTU-RDL43','RD-1007-2023']],[/factura\w* electronica/,['FACTURA-B2B']],[/reglamento (europeo )?(de |sobre )?(la )?(ia|inteligencia artificial)\b|\bai act\b|ley (europea )?de (la )?ia\b/,['RIA-2024-1689','UE-RIA-OMNIBUS','RIA-ART4-ALFABETIZACION']],[/\brgpd\b|proteccion de datos/,['RGPD-2016-679']],[/\bdora\b/,['DORA-2022-2554']],[/\bnis ?2\b/,['NIS2-ES','NIS2-DIRECTIVA']]];
-function fuentesFijas(q){if(!BRN)return [];var t=norm(q).replace(/veri\\?\*factu/g,'verifactu'),out=[];NORMAS.forEach(function(n){if(n[0].test(t))n[1].forEach(function(id){BRN.chunks.forEach(function(c,i){if(c.h===id&&DOCMAP[c.d].p==='knowledge/fuentes/registro.md'&&out.indexOf(i)<0)out.push(i)})})});return out}
+var NORMAS=[[/verifactu/,['VERIFACTU-RDL43','RD-1007-2023']],[/factura\w* electronica/,['FACTURA-B2B']],[/(ley|reglamento|normativa|norma)\b[^.]{0,25}\b(ia|inteligencia artificial)\b|\bai act\b/,['RIA-2024-1689','UE-RIA-OMNIBUS','RIA-ART4-ALFABETIZACION']],[/\brgpd\b|proteccion de datos/,['RGPD-2016-679']],[/\bdora\b/,['DORA-2022-2554']],[/\bnis ?2\b/,['NIS2-ES','NIS2-DIRECTIVA']]];
+function fuentesFijas(q){if(!BRN)return [];var t=vf(q),out=[],G=NORMAS.filter(function(n){return n[0].test(t)}).map(function(n){return n[1]});
+  // Por turnos: primero una ficha de cada norma nombrada y luego las segundas, para que ninguna se quede sin la suya.
+  for(var k=0;k<3;k++)G.forEach(function(ids){if(ids[k])BRN.chunks.forEach(function(c,i){if(c.h===ids[k]&&DOCMAP[c.d].p==='knowledge/fuentes/registro.md'&&out.indexOf(i)<0)out.push(i)})});return out.slice(0,6)}
 function search(q,k,vale){
-  if(!IDX)return [];var Q={},N=IDX.length,res=[],T=(norm(q).replace(/veri\\?\*factu/g,'verifactu').match(/[a-z0-9]+/g)||[]).filter(function(w){return !PIDE[w]}).join(' ');toks(T).forEach(function(w){Q[w]=1});if(!Object.keys(Q).length)toks(q).forEach(function(w){Q[w]=1});Q=Object.keys(Q);if(!Q.length)return [];
-  IDX.forEach(function(e){var s=0;Q.forEach(function(w){var f=e.tf[w];if(!f)return;var n=IDX.df[w];s+=Math.log(1+(N-n+.5)/(n+.5))*f*2.2/(f+1.2*(.25+.75*e.len/IDX.avg))});
+  if(!IDX)return [];var Q={},N=IDX.length,res=[],T=(vf(q).match(/[a-z0-9]+/g)||[]).join(' ');toks(T).forEach(function(w){Q[w]=PIDES[w]?.3:1});var PW=Q;Q=Object.keys(Q);if(!Q.length)return [];
+  IDX.forEach(function(e){var s=0;Q.forEach(function(w){var f=e.tf[w];if(!f)return;var n=IDX.df[w];s+=PW[w]*Math.log(1+(N-n+.5)/(n+.5))*f*2.2/(f+1.2*(.25+.75*e.len/IDX.avg))});
     if(s>0){var c=BRN.chunks[e.i],p=DOCMAP[c.d].p;if(vale&&(!vale(p)||c.h==='Registro de fuentes'))return;if(DOCMAP[c.d].g===3)s*=.85;if(c.t.length<90)s*=.5;if(/^knowledge\/(agentes|grafo)\/|^claude\//.test(p))s*=.5;res.push([s,e.i])}});
   res.sort(function(a,b){return b[0]-a[0]});if(vale&&res.length)res=res.filter(function(r){return r[0]>=res[0][0]*.55});
   var per={},out=[];res.forEach(function(r){var d=BRN.chunks[r[1]].d;if(out.length<k&&(per[d]||0)<(vale?4:2)){per[d]=(per[d]||0)+1;out.push(r[1])}});
   return out;
 }
 function brainFor(q,k,max){
-  max=max||9000;var ids=search(q,k||6),o='',refs=[],fu=fuentesFijas(q),fb=NORMATIVO.test(norm(q).replace(/veri\\?\*factu/g,'verifactu'))?search(q,4,esFuente):[];fu=fu.concat(fb).slice(0,4);ids=(fuentesFijas(q).length?fu.concat(ids):ids.slice(0,1).concat(fu,ids.slice(1))).filter(function(x,i,a){return a.indexOf(x)===i});
+  max=max||9000;var ids=search(q,k||6),o='',refs=[],fu=fuentesFijas(q),fb=NORMATIVO.test(vf(q))?search(q,4,esFuente):[];var fijas=fu.length;fu=fu.concat(fb).slice(0,Math.max(4,fijas));ids=(fijas?fu.concat(ids):ids.slice(0,1).concat(fu,ids.slice(1))).filter(function(x,i,a){return a.indexOf(x)===i});
   var room=GR?Math.round(max*0.72):max;
-  ids.forEach(function(i,n){var c=BRN.chunks[i],tx=c.t.slice(0,fu.indexOf(i)<0?2400:1500);
+  ids.forEach(function(i,n){var c=BRN.chunks[i],tx=c.t.slice(0,fu.indexOf(i)<0?2400:fijas>4?900:1500),solo=tx;
     // Si lo que más encaja es solo el principio de un documento (una guía, un guion), va también lo que sigue: antes llegaba la cabecera sola.
     if(n<2&&fu.indexOf(i)<0&&tx.length<700)for(var j=i+1;BRN.chunks[j]&&BRN.chunks[j].d===c.d&&ids.indexOf(j)<0&&tx.length+BRN.chunks[j].t.length<2400;j++){tx+='\n\n### '+BRN.chunks[j].h+'\n'+BRN.chunks[j].t}
+    if(o.length+tx.length+refLabel(i).length+6>room)tx=solo;
     var piece='['+refLabel(i)+']\n'+tx+'\n\n';if(o.length+piece.length>room)return;o+=piece;refs.push(i)});
   if(!GR||!refs.length)return {txt:o,refs:refs};
   // Lo conectado en el grafo a esas secciones: decisiones, procesos y fuentes que citan (EXTRACTADA) y secciones relacionadas (INFERIDA ≥ 0,75)
@@ -915,7 +921,24 @@ var QA_CRIT=[['criterio','Cumple el criterio de aceptación y el encargo, punto 
 var QA_CAT={criterio:'Antes de entregar, repasa el encargo y el criterio de aceptación punto por punto y asegúrate de cubrir cada uno.',completo:'No entregues secciones vacías ni a medias: si algo no se puede completar, di por qué y márcalo [POR CONFIRMAR].',veracidad:'Cada cifra, norma o fuente lleva su origen (ruta del cerebro o documento del proyecto) o se marca [POR CONFIRMAR]; nunca inventes.',coherencia:'Antes de entregar, comprueba que no contradices DECISIONS.md, el plan ni lo ya entregado en el proyecto; si discrepas, dilo explícitamente.',nivel:'Escribe a nivel senior: concreto, con ejemplos y pasos accionables; quita relleno y obviedades.',forma:'Conclusión primero, estructura clara con títulos, frases cortas, español de España y cifras en formato español.',riesgo:'Nunca prometas ni prepares acciones externas (envíos, pagos, firmas) sin marcarlas como pendientes de aprobación humana.'};
 // Las dos líneas finales son para el socio, no para quien recibe el trabajo: se guardan en t.pie y no van en el archivo ni en lo que se copia.
 // <pie>
-function sinPie(out){var o=String(out||''),m=o.match(/\n[\s>*_-]*(?:Usado del cerebro|Necesita aprobaci[oó]n)[\s*_]*:[\s\S]*$/i);if(!m||m[0].length>2500||m.index<20)return {t:o,pie:''};return {t:o.slice(0,m.index).replace(/(\s*\n\s*-{3,})?\s*$/,''),pie:m[0].replace(/[*_]{2}/g,'').replace(/\n\s*-{3,}\s*/g,'\n').trim()}}
+var PIE=/^[\s>*_#-]*(?:\d+[.)]\s*)?[*_]*(?:Usado del cerebro|Necesita aprobaci[oó]n|Qui[eé]n hizo qu[eé])\b[^:\n]{0,30}?[*_]*\s*(?::|$)/i;
+function sinPie(out){
+  var o=String(out||''),L=o.replace(/([.!?…»)])[ \t]+(Usado del cerebro:)/i,'$1\n$2').split('\n'),fin=-1,ini,i;
+  for(i=L.length-1;i>=0;i--)if(PIE.test(L[i])){fin=i;break}
+  if(fin<1)return {t:o,pie:''};
+  // Hacia arriba, las líneas del propio pie: otra marca, una ruta de una lista o un hueco.
+  var suelta=function(l){return !l.trim()||(/^\s*([-*•]|\d+[.)])\s/.test(l)&&/\.md\b|›|\]\(/.test(l))};
+  for(ini=fin,i=fin-1;i>=0&&(PIE.test(L[i])||suelta(L[i]));i--)if(PIE.test(L[i]))ini=i;
+  // Hacia abajo, lo que cuelga de la última marca. Lo que venga después (un anexo) es trabajo y se queda.
+  for(i=fin+1;i<L.length&&!/^\s*(#|\||```)/.test(L[i])&&(L[i].trim()?L[i-1].trim()||/^\s*[-*•]\s/.test(L[i]):true);i++)if(L[i].trim())fin=i;
+  // «Necesita aprobación:» dentro del trabajo (un paso, una condición) no es el pie: hace falta «Usado del cerebro» al lado o que sea lo último.
+  var cl=L.slice(ini,fin+1),resto=L.slice(fin+1).join('\n').trim();
+  if(!cl.some(function(l){return PIE.test(l)&&!/Necesita/i.test(l)})&&(resto||cl.filter(function(l){return l.trim()}).length>1))return {t:o,pie:''};
+  var t=L.slice(0,ini).join('\n').replace(/\s*\n\s*-{3,}\s*$/,'').replace(/\s+$/,'');
+  if(!t||!resto&&t.length<20)return {t:o,pie:''};
+  if((t.match(/^```/gm)||[]).length%2){if(/\n```\w*\s*$/.test(t)){t=t.replace(/\n```\w*\s*$/,'');resto=resto.replace(/^```\s*/,'')}else t+='\n```'}
+  resto=resto.replace(/^-{3,}\s*/,'').trim();
+  return {t:t+(resto?'\n\n'+resto:''),pie:cl.join('\n').replace(/[*_]{2}/g,'').replace(/^#+\s*/gm,'').trim()}}
 // </pie>
 function qaTxt(q){return (q.problemas||[]).map(function(p){return typeof p==='string'?p:p.problema}).join('; ')}
 function fmtN(x){return (Math.round((+x||0)*10)/10).toString().replace('.',',')}
@@ -1059,7 +1082,7 @@ async function teamWork(t,lead,extra,brain){
   if(!lead.lead)lead=team.find(function(x){return x.lead})||lead;
   var tt=clone(S.tasks[t.id]),old=(tt.pieces||[]).map(function(pid){return S.tasks[pid]}).filter(function(p){return p&&p.result});
   var res,notes=tt.notes||[];
-  if(extra&&old.length){res=old.map(function(p){return '### '+ag(p.agent).n+'\n'+p.result})}
+  if(extra&&old.length){res=old.map(function(p){return '### '+ag(p.agent).n+'\n'+sinPie(p.result).t})}
   else{
     var plan=await S.sample.json(agentContext(lead,brain)+'\n\nEres el jefe del departamento. Reparte este encargo en 2 a 4 piezas independientes entre tu equipo (puedes quedarte una).\nEQUIPO:\n'+team.map(function(x){return x.id+' | '+x.n+' | '+x.does}).join('\n')+'\n\nENCARGO: '+t.text+'\n\nResponde SOLO JSON: {"piezas":[{"agente":id,"encargo":texto}]}',{modelTier:'quick'});
     var pcs=(plan&&plan.piezas||[]).filter(function(p){return ag(p.agente)&&ag(p.agente).dep===lead.dep&&asignable(p.agente)}).slice(0,4);
@@ -1077,13 +1100,14 @@ async function teamWork(t,lead,extra,brain){
         chatPush(mate.id,{role:'assistant',content:'**Pieza para '+lead.n+'**\n\n'+x,task:t.id});
         goBrain(mate.id,lead.id);
         if(mate.id!==lead.id){var pc_=msgStart(mate.id,lead.id,'Entrega su pieza',t.id);msgLine(pc_,mate.id,'Mi pieza: '+x);nn.forEach(function(n){msgLine(pc_,mate.id,'@'+n.to+': '+n.txt)});msgEnd(pc_)}
-        return '### '+mate.n+'\n'+x});
+        return '### '+mate.n+'\n'+sinPie(x).t});
     }));
     tt=clone(S.tasks[t.id]);tt.notes=notes;await put('tasks',t.id,tt);
   }
   S.working[lead.id]=1;render();
   var fin=await S.sample(agentContext(lead,brain)+'\n\nEres el jefe del departamento. Une estas piezas en un único entregable coherente para el encargo: "'+t.text+'". Elimina repeticiones y contradicciones; ten en cuenta las notas entre compañeros. '+(extra?'\n\n'+extra+'\n':'')+'Termina con una línea "Quién hizo qué:".\n\nNOTAS ENTRE COMPAÑEROS:\n'+(notes.map(function(n){return n.from+' → '+n.to+': '+n.txt}).join('\n')||'(ninguna)')+'\n\nPIEZAS:\n'+res.join('\n\n'),{modelTier:t.tier||'default'});
-  return fin.text+'\n\n---\n\n## Piezas del equipo\n\n'+res.join('\n\n')+(notes.length?'\n\n## Notas entre compañeros\n\n'+notes.map(function(n){return '- '+n.from+' → '+n.to+': '+n.txt}).join('\n'):'');
+  // Las piezas quedan en sus propias fichas (t.pieces): en la entrega sobraban, repetidas detrás del trabajo ya unido.
+  return fin.text+(notes.length&&/Usado del cerebro|hizo qu[eé]/i.test(fin.text)?'\n'+notes.map(function(n){return '- '+n.from+' › '+n.to+': '+n.txt.replace(/\n/g,' ')}).join('\n'):'');
 }
 async function meetingWork(t,brain){
   var a=ag(t.meeting.a),b=ag(t.meeting.b);

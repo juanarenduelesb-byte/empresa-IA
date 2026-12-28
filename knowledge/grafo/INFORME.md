@@ -6,14 +6,14 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 ## Resumen
 
 - 7538 nodos: seccion 6571, documento 548, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 12015 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 12014 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
-1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 304 conexiones
+1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 303 conexiones
 2. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 290 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 226 conexiones
 4. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 125 conexiones

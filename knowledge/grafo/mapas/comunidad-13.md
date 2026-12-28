@@ -1,31 +1,44 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 14
-cohesion: 0.43
+miembros: 27
+cohesion: 0.19
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+# Comunidad 13 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
 
-14 nodos agrupados por el algoritmo de Louvain. Cohesión 0.43.
+27 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
-- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
-- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
-- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
-- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
-- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
-- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
-- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
-- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
-- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 
-## Decisiones
+## Habilidades
 
-- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
-- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

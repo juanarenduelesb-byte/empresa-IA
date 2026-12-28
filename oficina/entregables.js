@@ -104,7 +104,7 @@
   function estado(s) { return JSON.stringify(s).indexOf("POR CONFIRMAR") >= 0 ? "Final. Quedan datos marcados como [POR CONFIRMAR]" : "Final"; }
   // Repaso fijo (código) del archivo antes de entregarlo. Devuelve los fallos, en llano, para que el agente los arregle.
   function revisa(kind, s) {
-    var P = [], hay = function (t) { return /lorem ipsum|\bejemplo de texto\b|\bcompletar aquí\b|\bpor rellenar\b/i.test(t) || /\bTODO:|\bTODO\b(?=\s*[\]\)])/.test(t); }; // «todo» es una palabra corriente: solo cuenta la marca «TODO:»
+    var P = [], hay = function (t) { return /lorem ipsum|\bejemplo de texto\b|\bcompletar aquí\b|\bpor rellenar\b/i.test(t) || /(^|[^A-Za-zÀ-ÿ])TODO(:|\s*[\]\)])/.test(t); }; // «todo» es una palabra corriente: solo cuenta la marca «TODO:», y «MÉTODO:» no lo es
     if (hay(JSON.stringify(s))) P.push("Hay texto de relleno: escribe el contenido de verdad.");
     if (kind === "xlsx") {
       var N = s.hojas.map(function (h) { return h.nombre.toLowerCase(); });
@@ -141,8 +141,11 @@
   function fuentes(f) {
     return arr(f).map(function (x) {
       x = plain(x).trim();
-      var y = x.replace(/\[?\b(knowledge|docs|servicios|processes|precedents|governance|negocio|site|claude|oficina|tools|src)\/[^\s\],;)]+\]?(\s*›[^;]*)?/g, "").replace(/\b(DECISIONS|README|CLAUDE)(\.md)?\b(\s*›[^;]*)?/g, "").replace(/\[?\bD-\d{3}\b\]?/g, "");
-      return y === x ? x : y.replace(/[\s,;:·(]*(\b(visto en|leído en|en|ver|según)\b)?[\s,;:·()]*$/i, "").trim();
+      // Una dirección web se queda entera: «/docs/» o «/tools/» también salen en webs que no son nuestras.
+      var webs = [], sinWeb = x.replace(/https?:\/\/[^\s<>"»]*[^\s<>"».,;:)\]]/g, function (u) { webs.push(u); return "\u0001" + (webs.length - 1) + "\u0001"; });
+      var y = sinWeb.replace(/\[?\b(knowledge|docs|servicios|processes|precedents|governance|negocio|site|claude|oficina|tools|src)\/[^\s\],;)]+\]?(\s*›[^;]*)?/g, "").replace(/\b(DECISIONS|README|CLAUDE)(\.md)?\b(\s*›[^;]*)?/g, "").replace(/\[?\bD-\d{3}\b\]?/g, "");
+      if (y === sinWeb) return x;
+      return y.replace(/[\s,;:·(]*(\b(visto en|leído en|en|ver|según)\b)?[\s,;:·()]*$/i, "").trim().replace(/\u0001(\d+)\u0001/g, function (_, k) { return webs[+k]; });
     }).filter(function (x) { return /[A-Za-zÁ-ú0-9]{3}/.test(x); });
   }
   function norm(kind, s) {
@@ -415,7 +418,8 @@
         cell.font = { name: F, size: 10, bold: true, color: { argb: "FFFFFFFF" } }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: argb(T.wine) } };
         cell.alignment = c.tipo === "texto" ? { vertical: "middle", wrapText: true, horizontal: "left", indent: 1 } : { vertical: "middle", wrapText: true, horizontal: "right" }; cell.border = { bottom: { style: "thin", color: { argb: argb(T.wine) } } };
         var maxLen = Math.max(c.nombre.length, h.filas.reduce(function (m, r) { return Math.max(m, str(r[i]).length); }, 0));
-        ws.getColumn(i + 1).width = c.ancho || Math.max(10, Math.min(50, maxLen + 3));
+        // Un importe que no cabe se ve como «###»: de una fórmula no se sabe el largo, así que hay un mínimo por tipo.
+        ws.getColumn(i + 1).width = Math.max({ euros: 15, numero: 11, fecha: 12, porcentaje: 10 }[c.tipo] || 0, c.ancho || Math.max(10, Math.min(50, maxLen + 3)));
       });
       hr.height = 22;
       h.filas.forEach(function (r, ri) {

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 42
+miembros: 41
 cohesion: 0.15
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
@@ -21,12 +21,11 @@ tags:
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
 - [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[docs/43-rutinas-desde-fuera|43 · Las cuatro rutinas, sin la página abierta]]
 - [[negocio/comercial/guiones-y-materiales/demo-taller|Demo de diez minutos: taller]]
+- [[docs/43-rutinas-desde-fuera|43 · Las cuatro rutinas, sin la página abierta]]
 - [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[negocio/comercial/guiones-y-materiales/demo-bar|Demo de diez minutos: bar o restaurante]]

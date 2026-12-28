@@ -6,16 +6,16 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 ## Resumen
 
 - 7535 nodos: seccion 6568, documento 548, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 12007 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 12002 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
-1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 301 conexiones
+1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 304 conexiones
 2. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 290 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 226 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 227 conexiones
 4. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 106 conexiones
 6. **Estudios** (`knowledge/estudios/README.md`) · 90 conexiones
@@ -30,24 +30,22 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.08 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.073 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.043 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.079 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.074 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.043 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.025 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.011 · une la comunidad 13 con 0, 1, 2, 3, 5, 6
 - **Índice del conocimiento de Esclusa** · intermediación 0.009 · une la comunidad 5 con 0, 1, 2, 3, 6, 7
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.009 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.007 · une la comunidad 7 con 0, 1, 2, 3, 5, 9
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
-- **Estudios** · intermediación 0.006 · une la comunidad 12 con 0, 1, 2, 3, 5, 6
+- **Plataforma y operaciones** · intermediación 0.006 · une la comunidad 9 con 0, 1, 2, 3, 4, 5
 
 ## Conexiones sorprendentes
 
 Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlazan. Relación INFERIDA: compruébala.
 
 - `DECISIONS.md` › D-005 — Aislamiento multi-cliente  ↔  `docs/06-seguridad-y-gobierno.md` › Multi-tenancy  [INFERIDA 0.85]
-- `docs/37-catalogo-herramientas.md` › Resumen  ↔  `servicios/00-analisis-competidor.md` › 2. El catálogo de programas  [INFERIDA 0.85]
-- `docs/37-catalogo-herramientas.md` › Clínicas y centros  ↔  `servicios/00-analisis-competidor.md` › 2. El catálogo de programas  [INFERIDA 0.85]
 - `docs/40-esclusa-y-empresa-ia.md` › Diseño  ↔  `servicios/clinicas-y-centros/ESTILO.md` › Identidad  [INFERIDA 0.85]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.85]
 - `docs/informes/semanas/2026-S6-conversacion.md` › Conversación de validación · para la semana del 4 al 8/01/2027  ↔  `precedents/oficina/encargos/2026-11/2026-11-17-guion-y-8-preguntas-de-validacion-semanal-aq2vk.md` › Encargo  [INFERIDA 0.85]
@@ -55,24 +53,26 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README.md` › Lista completa  ↔  `negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx.md` › Hoja «Clientes»  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
 - `DECISIONS.md` › D-046 — El Director financiero es el jefe de Administración  ↔  `knowledge/agentes/admj.md` › Administración  [INFERIDA 0.85]
+- `DECISIONS.md` › D-056 — El proceso de referencia corre sobre la base de datos con una sola fuente de reglas  ↔  `docs/39-proceso-referencia.md` › P4 · Aprobación que pausa y reanuda, y parada (S6b)  [INFERIDA 0.85]
+- `docs/21-trabajo-nocturno.md` › Registro  ↔  `web/varios/README.md` › Repaso de la última tanda web (10/12, 04:20)  [INFERIDA 0.85]
 
 ## Comunidades
 
 ### 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
 
-Cohesión 0.06 · 117 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente); Servicios a medida (y 109 más)
+Cohesión 0.06 · 119 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente); Servicios a medida (y 111 más)
 
 ### 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-Cohesión 0.13 · 112 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 104 más)
+Cohesión 0.13 · 111 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 103 más)
 
-### 2 · claude/habilidades · CEO digital y Habilidades de los agentes
+### 2 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
+
+Cohesión 0.05 · 103 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 95 más)
+
+### 3 · claude/habilidades · CEO digital y Habilidades de los agentes
 
 Cohesión 0.05 · 101 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Éxito de cliente; Arquitecto de procesos; Arquitecto de procesos; CEO digital; Plan y seguimiento (y 93 más)
-
-### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
-
-Cohesión 0.06 · 100 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 92 más)
 
 ### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -104,15 +104,15 @@ Cohesión 0.23 · 45 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inven
 
 ### 11 · knowledge/sectores · Coordinación sectorial y seguros y Legal y privacidad
 
-Cohesión 0.13 · 45 nodos: Coordinación sectorial y seguros; Legal y privacidad; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Experto en servicios financieros no bancarios; Experto en industria manufacturera (y 37 más)
+Cohesión 0.13 · 43 nodos: Coordinación sectorial y seguros; Legal y privacidad; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios; Experto en industria manufacturera; Experto en logística y transporte (y 35 más)
 
 ### 12 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
 
-Cohesión 0.15 · 42 nodos: Estudios; Objeciones: qué hay detrás y cómo responder sin presionar; Kit para la primera conversación con clientes; Guía de voz; Diagnóstico rápido: una hora en el negocio; Hojas de una página; Propuesta de una página (taller o centro); Guion de 30 minutos: conversación de validación (y 34 más)
+Cohesión 0.15 · 41 nodos: Estudios; Objeciones: qué hay detrás y cómo responder sin presionar; Kit para la primera conversación con clientes; Guía de voz; Diagnóstico rápido: una hora en el negocio; Hojas de una página; Propuesta de una página (taller o centro); Guion de 30 minutos: conversación de validación (y 33 más)
 
 ### 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.41 · 15 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento (y 7 más)
+Cohesión 0.43 · 14 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento (y 6 más)
 
 ## Huecos
 
@@ -138,10 +138,10 @@ Cohesión 0.41 · 15 nodos: Acta de protección de la IA y examen de 50 casos; L
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
-  _Intermediación alta (0.08): es un puente entre temas._
+  _Intermediación alta (0.079): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?**
-  _Intermediación alta (0.073): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
+  _Intermediación alta (0.074): es un puente entre temas._
+- **¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
   _Intermediación alta (0.043): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 28 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
@@ -151,7 +151,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Deberían enlazarse «DECISIONS.md» y «docs/06-seguridad-y-gobierno.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
-- **¿Deberían enlazarse «docs/37-catalogo-herramientas.md» y «servicios/00-analisis-competidor.md»?**
+- **¿Deberían enlazarse «docs/40-esclusa-y-empresa-ia.md» y «servicios/clinicas-y-centros/ESTILO.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055? Ningún documento las cita.**
   _Decisiones que nadie menciona._

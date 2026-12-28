@@ -8,7 +8,7 @@ version: "BOE núm. 293, 25/11/2026; en vigor 26/11/2026; convalidación: la vot
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 8
+citada: 9
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,6 +23,7 @@ tags:
 ## Citada en
 
 - [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]

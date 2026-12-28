@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 15
-cohesion: 0.41
+miembros: 14
+cohesion: 0.43
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-15 nodos agrupados por el algoritmo de Louvain. Cohesión 0.41.
+14 nodos agrupados por el algoritmo de Louvain. Cohesión 0.43.
 
 ## Documentos
 
@@ -27,6 +27,5 @@ tags:
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
 - [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
 - [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]

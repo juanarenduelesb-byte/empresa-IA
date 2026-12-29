@@ -65,6 +65,10 @@ SELECT cliente_id, 'sistema:restauracion', 'parada_puesta', 'parada:' || id, 'pu
 COMMIT;"""
 
 
+# Dónde dejan las versiones sueltas Debian, Ubuntu y Homebrew (Apple e Intel).
+CLIENTES = ("/usr/lib/postgresql/{}/bin", "/opt/homebrew/opt/postgresql@{}/bin", "/usr/local/opt/postgresql@{}/bin")
+
+
 class Fallo(RuntimeError):
     """Algo no está como tiene que estar. El mensaje es para quien lo lanza."""
 
@@ -87,6 +91,33 @@ class Servidor:
 
     def orden(self, programa: str, base: str, *args: str) -> list[str]:
         return [*self.prefijo, programa, *self.conexion, "-d", base, *args]
+
+    def casar(self) -> None:
+        """Una copia hecha con un `pg_dump` más nuevo que la base no se puede restaurar en ella: se busca el de su
+        versión y, si no está, se dice antes de empezar. Lo vio GitHub el 29/12/2026 (cliente 18, base 16)."""
+        if self.prefijo:
+            return  # dentro del contenedor, el cliente es el de la base
+        base = int(self.sql("SHOW server_version_num")) // 10000
+
+        def mayor(entorno: dict) -> int:
+            v = [re.search(r"(\d+)", self._version(p, entorno)) for p in ("pg_dump", "pg_restore")]
+            return max(int(x.group(1)) for x in v)
+        if mayor(self.entorno) <= base:
+            return
+        for sitio in CLIENTES:
+            otro = {**self.entorno, "PATH": sitio.format(base) + os.pathsep + self.entorno.get("PATH", "")}
+            if mayor(otro) == base:
+                self.entorno = otro
+                return
+        raise Fallo(f"La base es PostgreSQL {base} y el pg_dump de este ordenador es más nuevo: su copia no se podría "
+                    f"restaurar. Instala el cliente de PostgreSQL {base} o usa el contenedor (sin --url)")
+
+    def _version(self, programa: str, entorno: dict) -> str:
+        try:
+            r = subprocess.run([programa, "--version"], env=entorno, stdout=subprocess.PIPE, check=True)
+            return r.stdout.decode()
+        except FileNotFoundError:
+            raise Fallo(f"Falta «{programa}» en este ordenador") from None
 
     def lanzar(self, orden: list[str], **k) -> subprocess.CompletedProcess:
         try:
@@ -166,6 +197,7 @@ def hacer(srv: Servidor, carpeta: Path) -> Path:
     carpeta.mkdir(parents=True, exist_ok=True, mode=0o700)
     destino = carpeta / f"{srv.base}-{datetime.now():%Y%m%d-%H%M%S}.dump"
     parcial = destino.with_suffix(".a-medias")
+    srv.casar()
     foto = Foto(srv)
     try:
         tablas = json.loads(foto.pide(TABLAS))
@@ -228,6 +260,7 @@ def restaurar(srv: Servidor, copia: Path, nueva: str | None = None) -> tuple[str
     if papel != "f":
         raise Fallo(f"En este servidor {'falta' if not papel else 'tiene demasiado poder'} el usuario {APP}, con "
                     "el que entra la aplicación. Con Docker lo crea la base al arrancar por primera vez")
+    srv.casar()
     empieza = time.monotonic()
     srv.sql(f'CREATE DATABASE "{nueva}" TEMPLATE template0', "postgres")
     with copia.open("rb") as f:

@@ -89,6 +89,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - [x] R14 · Repaso de R6, R7, R8 y R11 juntos (rutinas y agenda, centros, conversación con agentes, Cerebro, y la base que falla o no deja escribir), por alguien que no los hizo, intentando romperlos.
 - [x] R15 · Repaso de R12 y R13 (lo que no se leía y las entregas largas), por alguien que no los hizo, intentando romperlos.
 - [~] (en curso, tanda de las 05:20, 06:22) R16 · La #27, al día otra vez: fusionar `main` en `fase-1-mejoras` y comprobar que la oficina sigue abriendo y trabajando con sus fichas. Se deja abierta.
+- [~] (en curso, tanda de las 06:20, 06:23) R17 · Repaso de R14 y R15 (los cortes de la base, las frases de las rutinas y los documentos largos), por alguien que no los hizo, intentando romperlos.
 
 ### Noches anteriores
 - 26 al 27/12 (8 tandas): 18 de 18 (V1 a V4, N1 a N4, Q14 a Q16, S7 a S10, O1 y, en la rama, W16 y W17) y siete repasos; esclusa.eu de v75 a v80. Ver [informes/2026-12-27.md](informes/2026-12-27.md).

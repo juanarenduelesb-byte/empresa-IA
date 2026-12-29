@@ -12,11 +12,16 @@
  * - S3b: «Entrar» usa el flujo de código de autorización con PKCE (RFC 7636, S256) contra el proveedor simulado de la
  *   API (`/idp-simulado`, solo en local) y después lee `/yo` para enseñar quién ha entrado. «Salir» borra el token.
  *   Con el proveedor real (D-033) cambian solo las direcciones de `ENTRADA`.
+ * - R9 (29/12/2026), con el motor que retoma encargos (OF1): borrar un encargo lo cancela en la API y ya no vuelve como
+ *   «Llega de la API»; un reintento no apunta en la auditoría pasos que nadie dio; lo que no se pudo guardar por un corte
+ *   o porque caducó la entrada se apunta (`falta`) y se guarda solo al volver.
  */
 (function () {
   'use strict';
   var CLAVE = 'varios-api-token';
   var CLAVE_PKCE = 'varios-api-pkce';
+  var CLAVE_FALTA = 'varios-api-falta';     // encargos por guardar en la API: {id: quién}
+  var CLAVE_BORRADOS = 'varios-api-borrados';  // encargos quitados de esta oficina: {id de la API: {estado, propio}}
   var ENTRADA = {autorizar: '/idp-simulado/authorize', token: '/idp-simulado/token', estado: '/idp-simulado/estado',
     cliente: 'oficina'};
   // Estado de la API al que corresponde cada estado de la oficina.
@@ -33,18 +38,39 @@
   var DESDE_TAREA = {queued: 'marcha', running: 'marcha', needs_approval: 'preg', blocked: 'preg', succeeded: 'hecha',
     failed: 'rech', cancelled: 'rech'};
   var A = {activa: false, base: '', token: '', grafo: null, colas: {}, ops: null, avisado: {}, apis: {}, yo: '',
-    sondeo: null, quien: null, entrada: false, enVuelo: {}, toques: {}};
+    sondeo: null, quien: null, entrada: false, enVuelo: {}, toques: {}, caducada: false, siniestros: null,
+    falta: memoria('localStorage', CLAVE_FALTA), ultimoYo: '', borrados: memoria('localStorage', CLAVE_BORRADOS)};
   // N3d: estados en los que un encargo espera a una persona. Si otra persona u otra oficina lo deja en uno de ellos,
   // esta oficina lo enseña como pregunta y no lo mueve hasta que el socio responda.
   var FINALES = {CANCELADO: 'rech', RECHAZADO: 'rech'};
+  var EN_MARCHA = {cola: 1, prog: 1, marcha: 1, revision: 1, maqueta: 1};
   var PIEZA_PARA = {blocked: 'está bloqueada', needs_approval: 'espera el OK de una persona', failed: 'ha fallado',
     cancelled: 'se ha cancelado'};
+
+  function memoria(almacen, clave) {
+    try { var o = JSON.parse(window[almacen].getItem(clave) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+  }
+  function recuerda(almacen, clave, o) { try { window[almacen].setItem(clave, JSON.stringify(o)); } catch (e) { /* sin almacén */ } }
+  function pendiente(id, si) {
+    if (!!A.falta[id] === !!si) return;
+    if (si) A.falta[id] = A.ultimoYo || '?'; else delete A.falta[id];
+    recuerda('localStorage', CLAVE_FALTA, A.falta);
+  }
+  // La entrada dura una hora: si caduca, se dice y se vuelve a «Entrar» (antes seguía diciendo «API · PostgreSQL» sin
+  // guardar nada). Lo que cambie mientras tanto queda apuntado en `falta`.
+  function caducaEntrada() {
+    if (!A.activa) return;
+    salir();
+    A.caducada = true;
+    A.ops.toast('Tu entrada ha caducado. Vuelve a entrar: lo que hagas mientras se guardará en la API al volver.');
+  }
 
   function cab() { return {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + A.token}; }
   async function llamar(metodo, ruta, cuerpo) {
     var r = await fetch(A.base + ruta, {method: metodo, headers: cab(), body: cuerpo ? JSON.stringify(cuerpo) : undefined});
     var datos = null;
     try { datos = await r.json(); } catch (e) { datos = null; }
+    if (r.status === 401) caducaEntrada();
     if (!r.ok) { var err = new Error((datos && datos.detail) || ('HTTP ' + r.status)); err.status = r.status; throw err; }
     return datos;
   }
@@ -70,11 +96,15 @@
   async function sincronizar(t) {
     // Lo último que se sabe de este encargo en la API (la copia de `t` puede ser anterior a la última respuesta).
     var api = Object.assign({}, A.apis[t.id] || t.api || {}), cambio = false;
+    // «Volver a hacerlo» sobre algo ya cerrado en la API: de ahí no se sale, así que se da de alta otra vez.
+    if (api.id && FINALES[api.estado] && EN_MARCHA[t.status]) { apuntaBorrado(api.id, api.estado, true); api = {}; }
     if (!api.id) {
       var e = await llamar('POST', '/encargos', {titulo: (t.title || t.text || 'Encargo').slice(0, 300),
         descripcion: t.text || '', riesgo: RIESGOS[t.risk] ? t.risk : 'bajo'});
       api = {id: e.id, estado: e.estado, version: e.version}; cambio = true;
+      A.ops.guardarApi(t.id, api);  // enseguida: si la página se cierra ahora, no se da de alta dos veces
     }
+    A.apis[t.id] = api;  // cada paso que se da queda sabido aunque el siguiente falle
     // N3d: lo movió otra persona u otra oficina y el socio aún no ha respondido: no se toca hasta que responda.
     // Descartarlo (rech) sí se guarda: es una persona quien lo descarta desde la pregunta.
     if (t.externo && t.externo === api.estado && t.status !== 'rech') {
@@ -88,6 +118,13 @@
     // Lo mismo si el estado de la API ya corresponde al de la oficina (por ejemplo, decidido en otra oficina), y una
     // pregunta también vale para un encargo devuelto a RETRABAJO: espera a que una persona decida cómo seguir.
     if (DESDE_API[api.estado] === t.status || (t.status === 'preg' && api.estado === 'RETRABAJO')) destino = api.estado;
+    // R9: esperar un reintento, maquetar lo ya revisado o seguir desde Calidad no son pasos nuevos en la API, y lo
+    // entregado aquí cuya aprobación caducó sigue entregado: no se vuelve a pedir el OK solo.
+    if ((t.status === 'cola' && (api.estado === 'EN_EJECUCION' || api.estado === 'EN_QA')) ||
+        (api.estado === 'EN_QA' && (t.status === 'maqueta' || (t.status === 'marcha' && t.avance))) ||
+        (t.status === 'hecha' && api.estado === 'ESCALADO')) destino = api.estado;
+    // Tres intentos sin terminar: una persona decide cómo seguir. No es que falte un dato.
+    if (t.status === 'preg' && t.parado && api.estado === 'EN_EJECUCION') destino = 'ESCALADO';
     if (destino && destino !== api.estado) {
       var antes = api.estado;
       if (destino === 'PENDIENTE_APROBACION' || destino === 'ENTREGADO' || antes === 'PENDIENTE_APROBACION') {
@@ -218,19 +255,68 @@
 
   // Cola por encargo: los cambios de un mismo encargo se aplican en orden.
   function guardar(col, t) {
-    if (!A.activa || col !== 'tasks' || !t || !t.id) return;
+    if (col !== 'tasks' || !t || !t.id || t.ext) return;
     if (t.piece && t.apiLectura) return;  // piezas que llegan de la API: solo se muestran
+    if (!A.activa) { if (A.caducada) pendiente(t.id, true); return; }
     // Las piezas van en la cola de su encargo: así la tarea se crea después del encargo y en orden con él.
     var cola = t.piece ? t.parent : t.id;
     if (!cola) return;
     var hacer = t.piece ? sincronizarPieza : t.apiLectura ? sincronizarLectura : sincronizar;
+    pendiente(t.id, true);  // hasta que la API conteste: si la página se cierra a mitad, se termina al volver
+    return enCola(cola, function () {
+      return hacer(t).then(function () { pendiente(t.id, false); }, function (err) {
+        // Un corte, un error del servidor, la entrada caducada o un estado que ya había cambiado: se repite al leer.
+        if (!err.status || err.status >= 500 || err.status === 401 || err.status === 409) pendiente(t.id, true);
+        else pendiente(t.id, false);
+        if (err.status === 401) return;  // ya se ha dicho que la entrada ha caducado
+        aviso(t.id, 'No se ha podido guardar «' + (t.title || '').slice(0, 40) + '» en la API: ' + err.message +
+          (A.falta[t.id] ? '. Se volverá a intentar.' : ''));
+      });
+    });
+  }
+  function enCola(cola, hacer) {
     var previa = A.colas[cola] || Promise.resolve();
     A.enVuelo[cola] = (A.enVuelo[cola] || 0) + 1;
     A.toques[cola] = (A.toques[cola] || 0) + 1;
-    A.colas[cola] = previa.then(function () { return hacer(t); }).catch(function (err) {
-      aviso(t.id, 'No se ha podido guardar «' + (t.title || '').slice(0, 40) + '» en la API: ' + err.message);
-    }).then(function () { A.enVuelo[cola] -= 1; });
+    A.colas[cola] = previa.then(hacer).catch(function () { /* ya avisado; la cola sigue */ })
+      .then(function () { A.enVuelo[cola] -= 1; });
     return A.colas[cola];
+  }
+
+  // R9: lo que se borra aquí. Lo propio se cancela en la API; lo que llegó de ella solo se quita de esta oficina, y
+  // vuelve si alguien lo cambia. Lo que espera un OK no se puede cancelar sin decidirlo: allí caduca solo.
+  function apuntaBorrado(id, estado, propio) {
+    A.borrados[id] = {estado: estado, propio: propio ? 1 : 0};
+    var ids = Object.keys(A.borrados);
+    ids.slice(0, Math.max(0, ids.length - 1000)).forEach(function (k) { delete A.borrados[k]; });
+    recuerda('localStorage', CLAVE_BORRADOS, A.borrados);
+  }
+  async function cancelar(id, estado) {
+    if (FINALES[estado] || estado === 'PENDIENTE_APROBACION' || estado === 'ENTREGADO' || estado === 'CERRADO') return;
+    for (var p of (camino(estado, 'CANCELADO') || [])) await mover(id, p, 'Borrado en la oficina por quien lo pidió');
+  }
+  function borrar(t) {
+    if (!t || !t.id || t.ext) return;
+    pendiente(t.id, false);
+    if (!A.activa) {  // sin conexión se apunta igual: al volver a leer se cancela
+      if (t.api && t.api.id && !t.piece) apuntaBorrado(t.api.id, t.api.estado, !t.apiLectura);
+      return;
+    }
+    if (t.piece && t.apiLectura) return;
+    return enCola(t.piece ? t.parent : t.id, async function () {
+      pendiente(t.id, false);
+      var api = A.apis[t.id] || t.api || {};
+      if (!api.id) return;
+      if (t.piece) {
+        if (api.estado === 'queued' || api.estado === 'running') {
+          await llamar('POST', '/tareas/' + api.id + '/estado', {a: 'cancelled', motivo: 'Borrada en la oficina',
+            clave_idempotencia: 'oficina:' + t.id + ':cancelled:' + (api.n || 0)});
+        }
+        return;
+      }
+      apuntaBorrado(api.id, api.estado, !t.apiLectura);
+      if (!t.apiLectura) await cancelar(api.id, api.estado);
+    });
   }
 
   function iso(x) { return x ? new Date(x).toISOString() : ''; }
@@ -291,10 +377,23 @@
     });
   }
 
+  function volando() { return Object.keys(A.enVuelo).some(function (k) { return A.enVuelo[k] > 0; }); }
+  function otrosToques(antes) { return Object.keys(A.toques).some(function (k) { return A.toques[k] !== (antes[k] || 0); }); }
+
   async function leer() {
     // Repaso del 29/11: lo que esta oficina guarde mientras la lectura va y vuelve no sale en ella. Sin esto, un cambio
     // propio que termina antes de que llegue la respuesta se tomaba por uno ajeno (aviso falso, pregunta y A.apis viejo).
-    var toquesAntes = Object.assign({}, A.toques);
+    var toquesAntes = Object.assign({}, A.toques), volandoAntes = volando();
+    // R9: los siniestros se llevan en su bandeja, que enseña el mensaje, los datos y el parte. Aquí salían repetidos y se
+    // podía dar el OK sin verlos. Si esta lista falla, vale la última.
+    if (window.Siniestros) {
+      try {
+        var sin = {};
+        (await llamar('GET', '/siniestros')).siniestros.forEach(function (x) { sin[x.id] = x.espera || ''; });
+        A.siniestros = sin;
+      } catch (e) { if (!A.activa) throw e; }
+    }
+    var enBandeja = A.siniestros || {};
     var lista = await llamar('GET', '/encargos'), todas = A.ops.tareas(), locales = {};
     Object.values(todas).forEach(function (t) { if (t.api && t.api.id && !t.piece) locales[t.api.id] = t; });
     lista.forEach(function (e) {
@@ -303,13 +402,23 @@
       // Foto anterior a un cambio de esta oficina: se ignora este encargo y lo pone al día el siguiente sondeo. También
       // los que llegan de la API: si no, una decisión recién enviada volvía un momento a «espera tu OK».
       if (t && (A.toques[t.id] || 0) !== (toquesAntes[t.id] || 0)) return;
+      if (e.id in enBandeja && (!t || t.apiLectura)) { if (t) A.ops.quitar(t.id); return; }
+      var uc = e.ultimo_cambio, fuera = A.borrados[e.id];
+      if (!t && fuera && (fuera.propio || fuera.estado === e.estado)) {
+        // Se borró sin conexión o a medias: se termina de cancelar, si nadie más lo ha tocado.
+        if (fuera.propio && uc && uc.actor === A.yo && !volando()) cancelar(e.id, e.estado).catch(function () {});
+        return;
+      }
+      if (fuera) { delete A.borrados[e.id]; recuerda('localStorage', CLAVE_BORRADOS, A.borrados); }
+      // Un alta propia que aún no se ha apuntado en su encargo no es uno «que llega de la API».
+      if (!t && e.autor_id === A.yo && (volandoAntes || volando() || otrosToques(toquesAntes))) return;
       if (t && !t.apiLectura) {
         var previo = (A.apis[t.id] || t.api || {}).estado, ocupado = A.enVuelo[t.id] > 0;
         var api = deApi(e, t.api);
         if (!api.aprobacion && t.api.aprobacion && !caducada) api.aprobacion = t.api.aprobacion;
         A.apis[t.id] = api;
         var c = {api: api};
-        if (api.caduca) c.caduca = api.caduca;
+        if (api.caduca && t.status === 'aprob') c.caduca = api.caduca;  // en lo demás la oficina lo quita: se reescribía cada minuto
         if (pos) c.pospuesto = pos;
         else if (t.pospuesto && t.api.pospuesto === t.pospuesto) c.pospuesto = null;  // la API lo retiró
         var decidida = ap && (ap.decision === 'aprobada' || ap.decision === 'rechazada') && t.status === 'aprob' &&
@@ -325,6 +434,10 @@
           Object.assign(c, {status: 'preg', caducada: iso(ap.decidida_en), caduca: null, question: 'La aprobación ' +
             'caducó sin que nadie la decidiera. No se ha aprobado ni enviado nada. Revísala y decide si sigue.'});
           A.ops.actualizar(t.id, c, 'Caducada la aprobación en la API: no continúa, vuelve a Inicio');
+        } else if (caducada && t.status === 'hecha') {
+          A.ops.actualizar(t.id, c, 'La aprobación en la API caducó sin que nadie la decidiera. Aquí sigue entregado');
+        } else if (!ocupado && A.falta[t.id] === A.yo && uc && uc.actor === A.yo) {
+          A.ops.actualizar(t.id, c);  // es el paso propio que se quedó a medias: abajo se termina de guardar
         } else if (!ocupado && previo && e.estado !== previo) {
           cambioAjeno(t, e, previo, c);
         } else if (!ocupado && t.externo && t.externo === e.estado && t.status !== 'preg' &&
@@ -348,17 +461,23 @@
       if (piezas.length) cambios.pieces = piezas;
       A.ops.actualizar(id, cambios);
     });
+    // Lo que no se pudo guardar en su momento, los encargos antes que sus piezas.
+    Object.keys(A.falta).filter(function (id) { return A.falta[id] === A.yo; }).map(function (id) { return A.ops.tareas()[id] || {falta: id}; }).sort(function (a, b) {
+      return (a.piece ? 1 : 0) - (b.piece ? 1 : 0);
+    }).forEach(function (t) {
+      if (t.falta) pendiente(t.falta, false); else if (!(A.enVuelo[t.piece ? t.parent : t.id] > 0)) guardar('tasks', t);
+    });
     return lista.length;
   }
 
   async function conectar(token) {
     A.token = token;
     var def = await llamar('GET', '/definiciones/encargo');
-    A.grafo = def.transiciones; A.activa = true;
+    A.grafo = def.transiciones; A.activa = true; A.caducada = false;
     try { sessionStorage.setItem(CLAVE, token); } catch (e) { /* sin almacén: vale para esta visita */ }
     // Quién ha entrado lo dice la API (`/yo`, con nombre y roles de la base), no lo que se lea del token.
     A.quien = await llamar('GET', '/yo');
-    A.yo = A.quien.usuario_id || '';
+    A.yo = A.ultimoYo = A.quien.usuario_id || '';
     var n = await leer();
     A.ops.estado();
     // La caducidad la decide la API: se vuelve a leer cada minuto para que la oficina la vea sin recargar.
@@ -404,7 +523,7 @@
   function salir() {
     try { sessionStorage.removeItem(CLAVE); } catch (e) { /* nada guardado */ }
     if (A.sondeo) { clearInterval(A.sondeo); A.sondeo = null; }
-    A.token = ''; A.activa = false; A.quien = null; A.yo = '';
+    A.token = ''; A.activa = false; A.quien = null; A.yo = ''; A.caducada = false; A.siniestros = null;
     if (A.ops) A.ops.estado();
   }
 
@@ -430,7 +549,7 @@
   }
 
   window.VariosAPI = {
-    iniciar: iniciar, guardar: guardar, conectar: conectar, leer: leer, entrar: entrar, salir: salir,
+    iniciar: iniciar, guardar: guardar, borrar: borrar, conectar: conectar, leer: leer, entrar: entrar, salir: salir,
     // S3b: quién ha entrado según la API (`/yo`) y si hay un proveedor de entrada en esta dirección.
     quien: function () { return A.quien; }, entradaDisponible: function () { return !!A.entrada; },
     activa: function () { return A.activa; }, disponible: function () { return !!A.disponible; },
@@ -438,6 +557,8 @@
     yo: function () { return A.yo; },
     // Si la API guarda la caducidad de este encargo, la oficina no lo caduca por su cuenta.
     caducaEnApi: function (t) { return A.activa && !!(t && t.api && t.api.id && (t.api.aprobacion || t.apiLectura)); },
+    // R9: cuántos siniestros esperan a una persona, para que Inicio lo diga.
+    siniestrosEsperan: function () { var s = A.siniestros || {}; return Object.keys(s).filter(function (k) { return s[k]; }).length; },
     // Q7: la bandeja de siniestros (siniestros.js) habla con la API por aquí, con el mismo token.
     llamar: llamar,
     _camino: function (de, a, grafo) { var g = A.grafo; A.grafo = grafo; try { return camino(de, a); } finally { A.grafo = g; } }

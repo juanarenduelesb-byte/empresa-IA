@@ -665,7 +665,8 @@ async function put(col,id,obj){
 }
 async function del(col,id){
   if(col==='tasks')Object.values(S.tasks).forEach(function(x){if(x.piece&&x.parent===id)del('tasks',x.id)}); // las piezas del equipo se van con su encargo
-  delete S[col][id];render();
+  var fue=S[col][id];delete S[col][id];render();
+  if(col==='tasks'&&window.VariosAPI)VariosAPI.borrar(fue); // si no, la API lo devolvía como encargo de fuera (R9)
   if(!S.db){lsSave();return}
   var key=col+'/'+id;BORRA[key]=1;
   try{await S.db.collection(col).doc(id).delete()}catch(e){}
@@ -1310,6 +1311,8 @@ async function answer(id,txt){
     var pide='CALIDAD NO DABA POR BUENA TU ENTREGA. Problemas pendientes: '+qaTxt(t.qa||{})+'\nINSTRUCCIONES DEL SOCIO: '+txt+'\nRehaz la entrega completa aplicándolas.\n\nBORRADOR ANTERIOR:\n'+String(t.result||'').slice(0,14000);await aMedias(t,pide);
     remember({kind:'correccion',title:'Atasco en Calidad: '+t.title,text:'Calidad no lo daba por bueno ('+qaTxt(t.qa||{})+'). El socio indicó: '+txt,task:id,project:t.project,agent:t.agent});
     run(id,pide);return}
+  // Lo que llegó de la API pasa a esta oficina al contestarlo: antes la siguiente lectura lo devolvía a la pregunta (R9).
+  if(t.apiLectura){delete t.apiLectura;t.agent='';t.intentos=1;t.de=yo();t.question='';t.status='cola';t.text+='\n\nRespuesta del socio: '+txt;lg(t,'Lo coge esta oficina. Respuesta del socio: '+txt);INFLIGHT[id]=Date.now();await put('tasks',id,t);await encamina(id,true);return}
   var fuera=t.decision==='PREGUNTAR'&&destino(t,t.text);
   t.text=t.text+'\n\nRespuesta del socio a la pregunta del CEO ('+(t.question||'')+'): '+txt;t.question='';t.decision='CONTINUAR';
   lg(t,'Respuesta del socio: '+txt);if(fuera){await put('tasks',id,t);dejaTurno(id);return}
@@ -1622,7 +1625,7 @@ function setStatus(){var s=document.getElementById('status');if(S.sample){s.clas
   if(V.activa()){b.textContent='API · PostgreSQL';b.className='status live';b.title='Los encargos se guardan también en PostgreSQL a través de la API (D-028).'}
   else if(V.entradaDisponible&&V.entradaDisponible()){b.textContent='Entrar';b.className='status demo';b.title='Entra con tu usuario (proveedor de identidad simulado, solo en local, S3b).'}
   else{b.textContent='Conectar API';b.className='status demo';b.title='La API está disponible: pega un token para guardar los encargos en PostgreSQL.'}}
-var API_OPS={toast:function(m){toast(m)},estado:function(){setStatus()},tareas:function(){return S.tasks},
+var API_OPS={toast:function(m){toast(m)},quitar:function(id){del('tasks',id)},estado:function(){setStatus()},tareas:function(){return S.tasks},
   guardarApi:function(id,api){var x=clone(S.tasks[id]);if(!x.id)return;x.api=api;if(api.aprobacion&&api.caduca&&x.status==='aprob')x.caduca=api.caduca;put('tasks',id,x)},
   // N3c: cambios que llegan de la API. Un valor null borra el campo; si no cambia nada, no se guarda.
   actualizar:function(id,c,m){var x=clone(S.tasks[id]);if(!x.id)return;var dif=Object.keys(c).some(function(k){return c[k]===null?k in x:JSON.stringify(x[k])!==JSON.stringify(c[k])});if(!dif)return;Object.keys(c).forEach(function(k){if(c[k]===null)delete x[k];else x[k]=c[k]});if(m)lg(x,m);put('tasks',id,x)},
@@ -2607,7 +2610,7 @@ function goAgents(){closeAll();setNav('bAg');start3D();var sc=q('scene');if(sc&&
   q('bBoard').onclick=function(){openBoard()};q('bProj').onclick=function(){openProjects()};q('bCal').onclick=function(){openCal()};q('bBrain').onclick=function(){openBrain()};q('bDec').onclick=function(){openDecisions()};q('bMeet').onclick=function(){openMeeting()};q('bNewP').onclick=function(){openNewProject()}})();
 function homeWanted(){try{return localStorage.getItem('varios-inicio')==='1'}catch(e){return true}}
 // Lo primero que se lee: qué te espera, qué está parado, qué está en marcha y qué se ha terminado hoy. Sin ceros.
-function resumenHoy(w,p,m,h){var L=[];if(w)L.push(plural(w,'cosa espera','cosas esperan')+' tu respuesta');if(p)L.push(plural(p,'encargo parado','encargos parados'));if(m)L.push(m+' en marcha');if(h)L.push(plural(h,'terminado hoy','terminados hoy'));
+function resumenHoy(w,p,m,h){var L=[],si=window.VariosAPI?VariosAPI.siniestrosEsperan():0;if(w)L.push(plural(w,'cosa espera','cosas esperan')+' tu respuesta');if(si)L.push(plural(si,'siniestro espera','siniestros esperan')+' en su bandeja');if(p)L.push(plural(p,'encargo parado','encargos parados'));if(m)L.push(m+' en marcha');if(h)L.push(plural(h,'terminado hoy','terminados hoy'));
   if(!L.length)return 'No tienes nada pendiente.';var t=L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];return t.charAt(0).toUpperCase()+t.slice(1)+'.'}
 function openHome(){
   var draw=function(){

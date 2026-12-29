@@ -8,7 +8,7 @@ h1,h2,h3,h4{text-wrap:balance}
 .btn.p,.tbtn.hl{background:var(--accent)}.btn.p:hover{background:color-mix(in srgb,var(--accent) 86%,var(--ink))}.btn.g:hover{background:color-mix(in srgb,var(--good) 86%,var(--ink))}[data-theme=dark] .btn.g{color:#04210F}
 .btn.sm{min-height:32px;padding:0 13px;font-size:13px}.btn.q{background:none;color:var(--ink-muted)}.btn.q:hover{background:var(--track);color:var(--ink)}
 .pill{white-space:nowrap}.pill::before{flex:none}
-.pie .status{white-space:nowrap}
+.pie .status{white-space:nowrap}.pie button.status{border:0;font-family:inherit;cursor:pointer}
 textarea,select,input[type=text],input:not([type]),input[type=date],input[type=search],input[type=time]{min-height:42px;transition:border-color .15s,box-shadow .15s}
 textarea:focus,select:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2375858a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:17px;text-overflow:ellipsis}
@@ -43,7 +43,7 @@ body.focus{--side:0px}body.focus .top{display:none}body.focus .scene::after{disp
 .drawer{inset:12px 12px 12px auto;width:min(620px,calc(100vw - 24px));border:0;border-radius:24px;overflow:hidden;box-shadow:0 30px 90px -20px rgba(4,20,24,.5);transform:translateX(calc(100% + 30px));visibility:hidden;transition:transform .36s var(--ease),visibility 0s .36s}.drawer.on{visibility:visible;transition:transform .36s var(--ease)}
 }
 @media(min-width:1181px){:root{--side:228px}}
-@media(min-width:701px) and (max-width:1180px){.top{padding:18px 14px 14px}.top .logo{font-size:0;padding:2px 11px 16px}.top .l,.top .nuevo .l,.pie .status{display:none!important}.top .tbtn,.top .nuevo{justify-content:center;padding:0!important;position:relative}.top .tbtn .n{position:absolute;right:2px;top:2px;min-width:16px;padding:0 4px;font-size:10px}.pie{justify-content:center}.top .pie .tbtn.ic{margin:0 auto}}
+@media(min-width:701px) and (max-width:1180px){.top{padding:18px 14px 14px}.top .logo{font-size:0;padding:2px 11px 16px}.top .l,.top .nuevo .l,.pie span.status,.pie #bApi.live{display:none!important}.pie button.status{font-size:11px;padding:6px 7px;max-width:64px;white-space:normal;text-align:center}.pie button.status::before{display:none}.top .tbtn,.top .nuevo{justify-content:center;padding:0!important;position:relative}.top .tbtn .n{position:absolute;right:2px;top:2px;min-width:16px;padding:0 4px;font-size:10px}.pie{justify-content:center}.top .pie .tbtn.ic{margin:0 auto}}
 
 /* ---- Oficina ---- */
 .panel{display:none!important}.scene .cmd svg,.scene .seg svg{position:static}
@@ -138,7 +138,7 @@ body.focus{--side:0px}body.focus .top{display:none}body.focus .scene::after{disp
 .callout{border-radius:18px;padding:16px 18px}.empty{border:0;background:var(--track);border-radius:20px;padding:40px 24px}.empty b{font-size:19px;letter-spacing:-.02em}
 .brainview{grid-template-columns:minmax(0,1fr) 340px}.brainview svg{min-height:0}.decwrap{border-top:1px solid var(--line);padding-top:16px}
 .npj section .step{background:var(--accent);color:var(--on-accent)}.full .npj{margin:0 auto!important}
-@media(max-width:700px){.full .db,.full .clg,.full .declist,.full .decside,.full .brainside{padding:4px 14px 24px!important}.full>.dh{padding:16px 16px 10px;border:0}.full>.dh h2{font-size:26px;letter-spacing:-.03em}.full>.dh small{font-size:13.5px}.full:not([data-sec=""])>.dh #cx{display:none}.brainview{grid-template-columns:minmax(0,1fr);overflow:auto}.brainview svg{min-height:340px}.pjg,.clg{grid-template-columns:minmax(0,1fr)}.top .nuevo,.top .pie #bApi{display:none}.pie{display:flex;margin-left:auto;gap:6px}.pie .clock{display:none}}
+@media(max-width:700px){.full .db,.full .clg,.full .declist,.full .decside,.full .brainside{padding:4px 14px 24px!important}.full>.dh{padding:16px 16px 10px;border:0}.full>.dh h2{font-size:26px;letter-spacing:-.03em}.full>.dh small{font-size:13.5px}.full:not([data-sec=""])>.dh #cx{display:none}.brainview{grid-template-columns:minmax(0,1fr);overflow:auto}.brainview svg{min-height:340px}.pjg,.clg{grid-template-columns:minmax(0,1fr)}.top .nuevo,.top .pie #bApi.live,.pie:has(#quien:not([hidden])) #status{display:none}.pie #quien{max-width:32vw}.pie{display:flex;margin-left:auto;gap:6px}.pie .clock{display:none}}
 
 .top .tbtn svg,.top .nuevo svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.drawer .dh{flex-wrap:nowrap}
 @media(max-width:700px){.top .tbtn.ic svg{width:20px;height:20px}.drawer .dh{padding:16px 14px 10px}.drawer .dh h2{font-size:18px}.drawer .dh>div:first-of-type{flex:1 1 auto}.drawer .dh .spacer{display:none}.drawer .db{padding:6px 14px 20px}.drawer .df{padding:12px 14px calc(14px + env(safe-area-inset-bottom))}.drawer .tabs{padding:0 6px}.lista th:first-child{width:60%!important}.lista th:nth-child(2){width:40%!important}.lista td,.lista th{padding-left:4px;padding-right:4px}.dh .spacer{display:none}}

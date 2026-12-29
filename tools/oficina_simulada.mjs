@@ -34,7 +34,7 @@ export class Oficina {
     if (clase === 'reparto') return { v: { piezas: [{ agente: 'pmo', encargo: 'Pieza uno' }, { agente: 'bib', encargo: 'Pieza dos' }] } };
     return { v: '## Entrega\n\nTexto inventado de la entrega, completo.\n\nUsado del cerebro: nada\nNecesita aprobación: nada' };
   }
-  async abre(persona = 'juan', { claude = true, contexto, ancho = 1440, alto = 900 } = {}) {
+  async abre(persona = 'juan', { claude = true, conBase = true, contexto, ancho = 1440, alto = 900 } = {}) {
     const ctx = contexto || await nav.newContext({ viewport: { width: ancho, height: alto }, serviceWorkers: 'block' });
     if (!contexto) await ctx.clock.install({ time: this.ahora || INICIO });
     const p = await ctx.newPage(); p.on('pageerror', e => this.errores.push(e.message));
@@ -45,7 +45,7 @@ export class Oficina {
     await p.exposeFunction('__lee', cuenta(c => Object.entries(O.col(c))));
     await p.exposeFunction('__pon', cuenta(async (c, id, d) => { if (O.tarda) await pausa(O.tarda); if (O.fallaGuardar && O.fallaGuardar(c, id)) return false; if (d === null) delete O.col(c)[id]; else O.col(c)[id] = d; await O.reparte(c); return true; }));
     await p.exposeFunction('__turno', cuenta((id, h, ttl, ahora) => { const t = O.turnos[id]; if (t && t.h !== h && t.hasta > ahora) return { acquired: false }; O.turnos[id] = { h, hasta: ahora + ttl }; return { acquired: true }; }));
-    await p.addInitScript(([persona, conClaude]) => {
+    await p.addInitScript(([persona, conClaude, conBase]) => {
       const oyen = {}, doc = ([id, d]) => ({ id, exists: true, data: () => d }), foto = d => ({ docs: d.map(doc), metadata: { fromCache: false } });
       window.__llega = (c, d) => (oyen[c] || []).forEach(f => f(foto(d)));
       const pide = async q => { const r = await window.__claude(String(q)); if (r.error) throw { code: r.error, message: r.error }; return r.v; };
@@ -54,9 +54,9 @@ export class Oficina {
         doc: id => ({ get: async () => { const x = (await window.__lee(c)).find(x => x[0] === id); return x ? doc(x) : { id, exists: false, data: () => undefined }; },
           set: async d => { if (!await window.__pon(c, id, d)) throw { code: 'unavailable' }; }, delete: () => window.__pon(c, id, null),
           acquire: o => window.__turno(c + '/' + id, o.holder, o.ttlMs, Date.now()) }) }) };
-      window.claude = { use: async n => n === 'db' ? db : n === 'user' ? { id: async () => persona } : n === 'sample' && conClaude ? sample : null };
-    }, [persona, claude]);
-    this.paginas.push(p); await p.goto(URL_); await p.clock.runFor(1000); await pausa(300); await p.clock.runFor(6000); await pausa(300); return p;
+      window.claude = { use: async n => n === 'db' ? (conBase ? db : null) : n === 'user' ? { id: async () => persona } : n === 'sample' && conClaude ? sample : null };
+    }, [persona, claude, conBase]);
+    this.paginas.push(p); await p.goto(this.url || URL_); await p.clock.runFor(1000); await pausa(300); await p.clock.runFor(6000); await pausa(300); return p;
   }
   // Pasa el tiempo en todas las páginas abiertas, a saltos, dejando que contesten las llamadas.
   async calma() { for (let q = 0, i = 0; q < 3 && i < 400; i++) { await pausa(8); q = this.vuelo ? 0 : q + 1; } }

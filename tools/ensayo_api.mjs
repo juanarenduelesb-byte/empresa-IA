@@ -1,0 +1,62 @@
+// La oficina servida por la API, con el motor que retoma encargos (R9). Lo lanza `python3 tools/ensayo_api.py`, que
+// arranca PostgreSQL y la API. El navegador guarda en su almacén, como en http://localhost:8000/oficina/.
+import { Oficina, nav, cierra, pausa } from './oficina_simulada.mjs';
+const { url, pases } = JSON.parse(process.env.ENSAYO), SOLO = process.argv[2] && new RegExp(process.argv[2]);
+const pide = (ok, m) => { if (!ok) throw new Error(m); };
+const api = async (quien, ruta, cuerpo) => { const r = await fetch(url + ruta, { method: cuerpo ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + pases[quien], 'content-type': 'application/json' }, body: cuerpo && JSON.stringify(cuerpo) }); if (!r.ok) throw new Error(ruta + ' ' + r.status + ' ' + await r.text()); return r.json(); };
+const tareas = p => p.evaluate(() => Object.values(window.__ops.tareas()).filter(t => !t.piece));
+const mia = async p => (await tareas(p)).find(t => !t.apiLectura);
+const ficha = async (p, id) => { await p.evaluate(() => document.getElementById('bBoard').click()); await p.click(`#full [data-t="${id}"]`); };
+// Una página de una persona, con su sesión puesta y las rutinas al día para que no salgan solas.
+const abre = async (o, quien, contexto) => {
+  o.url = `${url}/oficina/#token=${pases[quien]}`; o.ahora ||= new Date();
+  if (!contexto) {
+    contexto = await nav.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }); await contexto.clock.install({ time: o.ahora });
+    await contexto.addInitScript(() => {
+      if (!localStorage.getItem('varios-oficina-v1')) localStorage.setItem('varios-oficina-v1', JSON.stringify({ routines: Object.fromEntries(['r1', 'r2', 'r3', 'r4'].map(id => [id, { id, last: new Date().toISOString() }])) }));
+      let v; Object.defineProperty(window, 'VariosAPI', { get: () => v, set: x => { const f = x.iniciar; x.iniciar = ops => { window.__ops = ops; return f(ops); }; v = x; } });
+    });
+  }
+  const p = await o.abre(quien, { conBase: false, contexto }); await o.pasa(.2); return p;
+};
+const enApi = async p => { const t = await mia(p); return (await api('tramitadora', '/encargos')).find(e => t && t.api && e.id === t.api.id); };
+const TXT = 'Haz un informe inventado de prueba';
+
+const ENSAYOS = {
+  'se entrega y en la API queda pendiente del OK de otra persona, que lo da': async o => {
+    const p = await abre(o, 'tramitadora'); await o.encarga(p, TXT); await o.pasa(1); await pausa(500); const e = await enApi(p); pide((await mia(p)).status === 'hecha' && e.estado === 'PENDIENTE_APROBACION', e && e.estado);
+    const g = await abre(o, 'gerente'), t = (await tareas(g)).find(t => t.api.id === e.id); pide(t && t.status === 'aprob', 'el gerente no lo ve'); await ficha(g, t.id); await g.click('#bOk'); await pausa(600); await o.pasa(2); pide((await enApi(p)).estado === 'ENTREGADO' && (await mia(p)).status === 'hecha', (await enApi(p)).estado);
+  },
+  'se cierra a mitad y sigue sin dar de alta otro': async o => {
+    o.modo = c => c === 'trabajo' && o.cuenta('trabajo') === 1 ? 'cuelga' : null; const p = await abre(o, 'tramitadora'), n = (await api('tramitadora', '/encargos')).length; await o.encarga(p, TXT); await o.pasa(1); const c = p.context(); await o.cierra(p);
+    const q = await abre(o, 'tramitadora', c); await o.pasa(4); await pausa(500); pide((await mia(q)).status === 'hecha', (await mia(q)).status); pide((await api('tramitadora', '/encargos')).length === n + 1, 'repetido');
+  },
+  'parar y borrar lo cancela y no vuelve': async o => {
+    o.modo = c => c === 'trabajo' ? 'cuelga' : null; const p = await abre(o, 'tramitadora'); await o.encarga(p, TXT); await o.pasa(1); const e = await enApi(p); await ficha(p, (await mia(p)).id); await p.click('#bDel'); await p.click('#bDel'); await pausa(500); await o.pasa(2);
+    pide((await api('tramitadora', '/encargos')).find(x => x.id === e.id).estado === 'CANCELADO', 'no se cancela'); pide(!(await tareas(p)).some(t => t.api && t.api.id === e.id), 'ha vuelto');
+  },
+  'la API se cae y al volver se guarda': async o => {
+    const p = await abre(o, 'tramitadora'); let caida = true; await p.route(/\/(encargos|aprobaciones)/, r => caida ? r.abort() : r.continue()); await o.encarga(p, TXT); await o.pasa(1); pide(!(await mia(p)).api, 'se guardó'); caida = false; await o.pasa(2); await pausa(500); pide((await enApi(p))?.estado === 'PENDIENTE_APROBACION', 'no se guarda');
+  },
+  'contestar uno de fuera lo coge esta oficina': async o => {
+    const e = await api('tramitadora', '/encargos', { titulo: 'Informe inventado de otra persona', riesgo: 'bajo' }), g = await abre(o, 'gerente'); await o.pasa(1); await ficha(g, 'api-' + e.id); await g.fill('#ans', 'Para el lunes'); await g.click('#bAns'); await o.pasa(3); await pausa(500);
+    const t = (await tareas(g)).find(t => t.api && t.api.id === e.id); pide(t.status === 'hecha', t.status); pide((await api('gerente', '/encargos')).find(x => x.id === e.id).estado === 'PENDIENTE_APROBACION', 'no avanza en la API');
+  },
+  'un siniestro, solo en su bandeja: lo revisa una persona y lo aprueba otra': async o => {
+    const ids = (await api('gerente', '/siniestros')).siniestros.map(s => s.id); pide(ids.length > 5, 'sin siniestros');
+    for (const [quien, boton] of [['tramitadora', 'Aceptar los hechos'], ['gerente', 'Aprobar la apertura']]) {
+      const p = await abre(o, quien); pide(!(await tareas(p)).some(t => t.api && ids.includes(t.api.id)), 'sale también como encargo'); await p.evaluate(() => document.getElementById('bApr').click()); pide(/siniestros esperan en su bandeja/.test(await p.innerText('#full')), 'Inicio no lo dice');
+      await p.evaluate(() => document.getElementById('bSin').click()); await o.pasa(.1); await p.click('.sn-i'); await p.waitForSelector(`.sn-de .btn:has-text("${boton}")`); await p.locator('.sn-de textarea:visible').first().fill('Bien (ensayo)'); await p.click(`.sn-de .btn:has-text("${boton}")`); await pausa(1500);
+    }
+    pide((await api('gerente', '/siniestros')).siniestros.filter(s => !s.espera).length === 1, 'no termina');
+  },
+};
+let mal = 0;
+for (const [n, f] of Object.entries(ENSAYOS)) {
+  if (SOLO && !SOLO.test(n)) continue;
+  const o = new Oficina();
+  try { await f(o); if (o.errores.length) throw new Error('errores en la página: ' + o.errores.slice(0, 3).join(' | ')); console.log('bien  ' + n); }
+  catch (e) { mal++; console.log('MAL   ' + n + '\n      ' + String(e.message).slice(0, 700)); }
+  for (const c of new Set(o.paginas.map(p => p.context()))) await c.close().catch(() => {});
+}
+await cierra(); console.log(mal ? mal + ' ensayos mal' : 'Todos bien'); process.exit(mal ? 1 : 0);

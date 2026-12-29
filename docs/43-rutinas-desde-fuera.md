@@ -1,6 +1,6 @@
 # 43 · Las cuatro rutinas, sin la página abierta
 
-Las rutinas de la oficina solo salen con la página abierta y Claude activo. Esta hoja dice cómo las hace una tarea programada desde fuera. **La tarea no está creada:** la programa Claude con Juan, en el chat.
+Las rutinas de la oficina solo salen con la página abierta y Claude activo. Esta hoja dice cómo las hace una tarea programada desde fuera. **Programadas el 29/12/2026** con el sí de Juan: «Esclusa · Rutinas de lunes y martes» (8:08) y «Esclusa · Rutinas del viernes» (16:07). Las cuatro están pausadas en la página para que no salgan dos veces.
 
 Por qué conviene hacerlas fuera: la tarea ve el repositorio entero. La página lee el cerebro para invitados, que no lleva el plan de 12 semanas ni los informes, así que no puede comparar la semana con su «hecho cuando».
 

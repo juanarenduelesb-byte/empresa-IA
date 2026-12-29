@@ -1,18 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 23
-miembros: 3
+miembros: 4
 cohesion: 1.0
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 23 · processes/examenes-puestos · Academias Brañal: correo a Nuria y guion de la sesión del 14 y Academias Brañal: correo a Nuria y guion del 14 de octubre
+# Comunidad 23 · negocio/_texto · hoja-taller.pdf y hoja-visita.pdf
 
-3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
+4 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[processes/examenes-puestos/exito/salidas-casa-corta/c2|Academias Brañal: correo a Nuria y guion de la sesión del 14]]
-- [[processes/examenes-puestos/exito/salidas-casa/c2|Academias Brañal: correo a Nuria y guion del 14 de octubre]]
-- [[processes/examenes-puestos/exito/salidas-casa-control/c2|Academias Brañal: correo a Nuria y guion de la sesión del 14]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]

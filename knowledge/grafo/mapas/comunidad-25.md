@@ -1,18 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 25
-miembros: 3
-cohesion: 1.0
+miembros: 4
+cohesion: 0.5
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 25 · processes/examenes-puestos · Piloto de IA en partes de daños por agua y Nota para el socio (no va al comité)
+# Comunidad 25 · processes/examenes-puestos · Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas) y Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)
 
-3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
+4 nodos agrupados por el algoritmo de Louvain. Cohesión 0.5.
 
 ## Documentos
 
-- [[processes/examenes-puestos/fnz/salidas-retoque/c3|Piloto de IA en partes de daños por agua]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c3|Nota para el socio (no va al comité)]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c3|Piloto de IA en partes de daños de agua]]
+- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
+- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]

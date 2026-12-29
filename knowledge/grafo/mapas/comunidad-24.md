@@ -1,18 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 24
-miembros: 3
-cohesion: 1.0
+miembros: 4
+cohesion: 0.33
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 24 · processes/examenes-puestos · Clínicas Tresolmos: propuesta en una página (borrador) y Propuesta a Clínicas Tresolmos en una página
+# Comunidad 24 · processes/examenes-puestos · Gestoría Cantil: control de notificaciones electrónicas y Gestoría Cantil: control de notificaciones electrónicas
 
-3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
+4 nodos agrupados por el algoritmo de Louvain. Cohesión 0.33.
 
 ## Documentos
 
-- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
-- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
-- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
+- [[processes/examenes-puestos/ase/salidas-nuevos/c3|Gestoría Cantil: control de notificaciones electrónicas]]
+- [[processes/examenes-puestos/ase/salidas-control/c3|Gestoría Cantil: control de notificaciones electrónicas]]
+- [[processes/examenes-puestos/ase/salidas-nuevos/c1|Tresvalles: extras sin cobrar en marzo y cómo detectarlos]]
+- [[processes/examenes-puestos/ase/salidas-control/c1|Tresvalles: extras sin cobrar en marzo de 2027 y cómo detectarlos]]

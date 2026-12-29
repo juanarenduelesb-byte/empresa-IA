@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 198
+miembros: 197
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · docs/informes · Trabajo nocturno de Claude y Registro de decisiones
 
-198 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+197 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -49,15 +49,15 @@ tags:
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
-- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/oficios/concesionario/GUIA|Guía rápida: Concesionario]]
+- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
-- [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
+- [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
@@ -73,7 +73,7 @@ tags:
 - [[servicios/oficios/concesionario/README|Concesionario]]
 - [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
-- … y 65 más
+- … y 64 más
 
 ## Decisiones
 

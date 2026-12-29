@@ -2,7 +2,7 @@
 
 **Para:** Juan · **Fecha:** 27/12/2026 (W17; la primera es del 25/12) · **Se lee en dos minutos**
 
-**Hecho el 28/12 (AG1): la 4.** `sal` v4 está activada, con el sí de Juan de ese día. **Lo demás sigue sin hacer** y espera tu respuesta: «sí a la 1», «no a la 2»…
+**Hecho el 28/12 (AG1): la 4.** `sal` v4 está activada, con el sí de Juan de ese día. **Hecho el 29/12: la propuesta #27 está aceptada** y la oficina trabaja con las fichas nuevas. **Lo demás sigue sin hacer** y espera tu respuesta: «sí a la 1», «no a la 2»…
 
 ## Qué cambia desde el 25/12
 
@@ -36,9 +36,9 @@ Los otros 25 puestos activos se quedan como están.
 - **La corta está probada en nueve puestos de 29.** En los otros, no. Con la regla de cumplirlo todo, de los cuatro con leyes solo pasa `seg`, con la larga y con la corta.
 - **Nadie ha comprobado si lo que dicen de la ley es cierto**, solo si citan el artículo o avisan de que falta leerlo. Eso es de un abogado.
 
-## Qué cambia en la oficina si aceptas la #27
+## Qué ha cambiado en la oficina con la #27 (aceptada el 29/12)
 
-| | Hoy | Con la #27 |
+| | Antes | Con la #27 |
 |---|---|---|
 | Puestos que reciben trabajo | 22 | **29**: entran `admj`, `conta`, `sal`, `ase`, `fnz`, `ind` y `logi`, que hoy están en reserva. Un encargo de sanidad lo hace hoy el experto en seguros; con la #27, el de sanidad |
 | Fichas que cambian de texto | — | Las 29. Las de los 22 de siempre pasan a ocupar entre dos y tres veces y media más. Los cinco fusionados siguen igual |

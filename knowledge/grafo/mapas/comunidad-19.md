@@ -1,24 +1,28 @@
 ---
 tipo: "mapa"
 comunidad: 19
-miembros: 9
-cohesion: 0.44
+miembros: 10
+cohesion: 0.4
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 19 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)
+# Comunidad 19 · processes/examenes-puestos · Calidad y riesgo y Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío
 
-9 nodos agrupados por el algoritmo de Louvain. Cohesión 0.44.
+10 nodos agrupados por el algoritmo de Louvain. Cohesión 0.4.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[integrations/README|Integraciones]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/README|Comercial]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
+- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
+- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
+- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+
+## Habilidades
+
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]

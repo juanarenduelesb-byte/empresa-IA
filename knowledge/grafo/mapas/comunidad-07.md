@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 54
-cohesion: 0.27
+miembros: 53
+cohesion: 0.28
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos
 
-54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.27.
+53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.28.
 
 ## Documentos
 
@@ -33,8 +33,8 @@ tags:
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
 - [[processes/catalog/P16-gobierno-de-modelos-e-instrucciones|P16 · Gobierno de modelos e instrucciones]]
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
-- [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
 - [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
+- [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
 - [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
 - [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
 - [[processes/catalog/P04-recuperacion-de-conocimiento|P04 · Recuperación de conocimiento]]
@@ -55,11 +55,10 @@ tags:
 - [[processes/runbooks/README|Runbooks]]
 - [[processes/referencia-seguros-apertura-siniestros/INCIDENTES|Si algo va mal · proceso de siniestros]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
 - [[negocio/finanzas/README|Finanzas]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 - [[negocio/finanzas/modelos/README|Modelos financieros]]
+- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 - [[negocio/finanzas/precios/README|Precios]]

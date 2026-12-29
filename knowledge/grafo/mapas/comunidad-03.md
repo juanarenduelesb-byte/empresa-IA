@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 96
+miembros: 98
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,15 +9,15 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-96 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
 - [[DECISIONS|Registro de decisiones]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
-- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
+- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
@@ -25,21 +25,19 @@ tags:
 - [[docs/informes/semanas/2026-S5-decisiones|Decisiones propuestas de la semana S5 · 21 al 27/12/2026]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
+- [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[negocio/README|Negocio: finanzas y comercial]]
-- [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[servicios/clinicas-y-centros/instalador/README|El paquete que se instala (N1)]]
+- [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[docs/41-oficina-al-dia|41 · La oficina, siempre al día]]
-- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[negocio/_texto/README|Texto generado]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 - [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]
 - [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
-- [[servicios/clinicas-y-centros/instalador/SI-ALGO-VA-MAL|Si algo va mal: hoja para quien da soporte (N4)]]
 - [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
 - [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
 
@@ -57,8 +55,8 @@ tags:
 - [[knowledge/grafo/decisiones/D-023|D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas]]
 - [[knowledge/grafo/decisiones/D-038|D-038 · Las referencias entre tablas de cliente exigen el mismo cliente en la propia base]]
 - [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
-- [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
 - [[knowledge/grafo/decisiones/D-028|D-028 · La oficina guarda en la API: identidad por token firmado y PyJWT]]
+- [[knowledge/grafo/decisiones/D-053|D-053 · Servicios a medida como familia propia]]
 - [[knowledge/grafo/decisiones/D-031|D-031 · Posponer, caducar y tareas se guardan en la API; una aprobación caducada vuelve como pregunta]]
 - [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
 - [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
@@ -67,7 +65,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]
 - [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
-- [[knowledge/grafo/decisiones/D-063|D-063 · Lo que se pide se entrega hecho: Calidad mejora, no frena]]
+- [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
 - [[knowledge/grafo/decisiones/D-066|D-066 · Facturas de proveedores, como módulo de Gestión y con el lector apagado]]
 - [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
@@ -104,14 +102,18 @@ tags:
 - [[knowledge/grafo/fuentes/OWASP-FASTAPI|OWASP-FASTAPI · FastAPI Security Cheat Sheet]]
 - [[knowledge/grafo/fuentes/REDIS-EXPIRE|REDIS-EXPIRE · Redis: comando EXPIRE (cómo caducan las claves)]]
 - [[knowledge/grafo/fuentes/AUTHENTIK-REPO|AUTHENTIK-REPO · Repositorio goauthentik/authentik]]
+- [[knowledge/grafo/fuentes/BASECAMP-5|BASECAMP-5 · Basecamp 5: inicio orientado a la acción]]
 - [[knowledge/grafo/fuentes/DOCKER-PUERTOS|DOCKER-PUERTOS · Docker: Port publishing and mapping]]
 - [[knowledge/grafo/fuentes/ENTRA-EXTERNAL-ID-PRECIOS|ENTRA-EXTERNAL-ID-PRECIOS · Microsoft Entra External ID pricing]]
 - [[knowledge/grafo/fuentes/GEPA-2026|GEPA-2026 · GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral)]]
 - [[knowledge/grafo/fuentes/KEYCLOAK-DB|KEYCLOAK-DB · Keycloak: Configuring the database]]
 - [[knowledge/grafo/fuentes/KEYCLOAK-DOCKER|KEYCLOAK-DOCKER · Keycloak: Getting started with Docker]]
+- [[knowledge/grafo/fuentes/LINEAR-TRIAGE|LINEAR-TRIAGE · Linear: Triage e Inbox]]
 - [[knowledge/grafo/fuentes/NEAT-2002|NEAT-2002 · Neuroevolution of augmenting topologies (NEAT)]]
-- [[knowledge/grafo/fuentes/OWASP-INYECCION|OWASP-INYECCION · LLM Prompt Injection Prevention Cheat Sheet]]
 - [[knowledge/grafo/fuentes/ZITADEL-AGPL|ZITADEL-AGPL · Strengthening Our Open Source Foundation: Moving to AGPL 3.0]]
 - [[knowledge/grafo/fuentes/ZITADEL-MFA|ZITADEL-MFA · ZITADEL Default Settings (segundos factores)]]
+- [[knowledge/grafo/fuentes/APPLE-HIG-TAB-BARS|APPLE-HIG-TAB-BARS · Human Interface Guidelines: Tab bars]]
 - [[knowledge/grafo/fuentes/DOCKER-IMAGEN|DOCKER-IMAGEN · Docker: Building best practices (USER)]]
+- [[knowledge/grafo/fuentes/GITHUB-NOTIF-INBOX|GITHUB-NOTIF-INBOX · GitHub: gestionar notificaciones desde el inbox]]
+- [[knowledge/grafo/fuentes/NNG-HIDDEN-NAV|NNG-HIDDEN-NAV · Hamburger Menus and Hidden Navigation Hurt UX Metrics]]
 - [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]

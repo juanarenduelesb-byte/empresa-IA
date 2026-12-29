@@ -67,6 +67,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - **«Parar y borrar» (R5):** quien pidió un encargo puede pararlo mientras se hace. Borrar pide confirmación, se lleva las piezas del equipo y lo que llegue después no lo resucita. Los encargos de un plan se paran pausando el plan.
   - Lo de fuera (`ext`) no se toca. Sin permiso para usar Claude, el encargo espera; ya no se entrega el texto de demostración como si estuviera hecho.
   - Pruebas: `node tools/ensayo_oficina.mjs` (Claude simulado que se corta, falla y llega al límite, con varias páginas a la vez) y `tests/test_oficina_retomar.py`.
+- **Lo que se está escribiendo no se pierde y nadie te cambia de pantalla (R6):** cuando llega un plan, una propuesta, una respuesta del chat o una versión nueva, se avisa y se queda donde toca. Se prueba con `node tools/ensayo_secciones.mjs` (proyectos, rutinas, agenda, decisiones, reglas, chat, memoria y reunión) y `tests/test_oficina_secciones.py`, que también comprueba cómo se leen los Word y Excel subidos.
 - **Recorrido de pantallas (OF2):** `node tools/recorrido_oficina.mjs [carpeta]` abre cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, y avisa de errores, textos rotos y lo que se sale. Con `DATOS` y `CEREBRO` se hace con una copia de los datos de verdad, que no se guarda en el repositorio.
 - **Botón a botón (R5):** `node tools/botones_oficina.mjs [ancho]` pulsa cada botón de cada pantalla y avisa de los que no hacen nada o dan error. Lo que genera la página no puede llevar un `id` que ya exista en ella: lo comprueba `tests/test_oficina_retomar.py`.
 - **Flujo visible** de cada encargo, en los once pasos de `docs/03`.
@@ -78,6 +79,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - entrevista de cinco preguntas del jefe de departamento (escribe "prepara" en su chat).
 - **Rutinas:**
   - se crean escribiendo "cada lunes a las 9, …", con el botón Repetir o desde un día del calendario;
+  - se entiende como se habla: «los lunes a las 5 de la tarde», «de lunes a viernes a las 8 y media»; si falta la hora, avisa de que se hará una sola vez (R6);
   - se pueden pausar, reanudar, borrar, o ejecutar ya;
   - también hay encargos programados para un día y hora.
 - **Equipos:** el jefe reparte en piezas, cada compañero trabaja a la vez, pueden dejarse notas (`@Nombre: …`) y el jefe une el resultado.

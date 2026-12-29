@@ -240,6 +240,8 @@ def main(dst, invitados=False):
                 links.add(tuple(sorted((ids[p], ids[q]))))
     texto = open(os.path.join(ROOT, "DECISIONS.md"), encoding="utf-8").read()
     dec, pend = decisions(texto)
+    # Solo el número: a los invitados les faltan decisiones y la oficina no puede proponer uno ya usado (R6).
+    ultima = max((int(d["id"][2:]) for d in dec), default=0)
     if invitados:  # una decisión que nombra a quien no debe, o que manda a un documento privado, no sale
         dec = [d for d in dec if not reservado.search(d["t"] + d["raw"]) and not MANDA_A_PRIVADO.search(d["raw"])]
         quita = lineas_socios("DECISIONS.md", texto)
@@ -265,7 +267,7 @@ def main(dst, invitados=False):
 
     auditoria = {i: {"estado": {"fusionar": "fusionado", "retirar": "reserva"}.get(v["veredicto"], "activo"), "destino": v.get("destino")}
                  for i, v in AUD.items()}
-    out = {"built": __import__("datetime").date.today().isoformat(), "docs": docs, "links": sorted(links), "chunks": chunks, "decisions": dec, "pending": pend,
+    out = {"built": __import__("datetime").date.today().isoformat(), "docs": docs, "links": sorted(links), "chunks": chunks, "decisions": dec, "ultima_decision": ultima, "pending": pend,
            "processes": procs, "graph": grafo.a_json(G, A), "auditoria": auditoria}
     if invitados and (mal := fugas(out)):
         raise SystemExit("No se guarda: un invitado vería lo que no debe.\n- " + "\n- ".join(mal[:20]) + ("\n… y %d más" % (len(mal) - 20) if len(mal) > 20 else ""))

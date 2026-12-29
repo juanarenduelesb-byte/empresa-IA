@@ -31,8 +31,8 @@ tags:
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/alojamientos/AUDITORIA|Auditoría de Alojamientos (A10, 19/12/2026)]]
-- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
+- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
@@ -57,7 +57,6 @@ tags:
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
@@ -73,7 +72,8 @@ tags:
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- … y 32 más
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- … y 31 más
 
 ## Decisiones
 
@@ -92,6 +92,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
+- [[knowledge/grafo/decisiones/D-068|D-068 · El paquete instalable: una carpeta con su propio Python]]
 
 ## Fuentes
 

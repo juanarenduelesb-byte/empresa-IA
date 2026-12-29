@@ -163,9 +163,9 @@
     } else if (kind === "xlsx") {
       var used = {};
       s.hojas = arr(s.hojas).slice(0, 6).map(function (h, i) {
-        h = h || {}; var nm = clip(str(h.nombre || "Hoja " + (i + 1)).replace(/[\[\]\*\?\/\\:]/g, " "), 28) || "Hoja " + (i + 1);
+        h = h || {}; var nm = clip(str(h.nombre || "Hoja " + (i + 1)).replace(/[\[\]\*\?\/\\:]/g, " ").replace(/^[\s']+|[\s']+$/g, ""), 28) || "Hoja " + (i + 1);
         if (/^portada$/i.test(nm)) nm = nm + " 2"; while (used[nm.toLowerCase()]) nm = clip(nm, 25) + " " + (i + 1); used[nm.toLowerCase()] = 1;
-        var cols = arr(h.columnas).slice(0, 20).map(function (c) { c = typeof c === "string" ? { nombre: c } : (c || {}); return { nombre: clip(plain(c.nombre || "Columna"), 60), tipo: ["texto", "numero", "euros", "porcentaje", "fecha"].indexOf(c.tipo) >= 0 ? c.tipo : "texto", ancho: Math.max(8, Math.min(60, +c.ancho || 0)) || 0, entrada: !!c.entrada }; });
+        var cols = arr(h.columnas).slice(0, 20).map(function (c) { c = typeof c === "string" ? { nombre: c } : (c || {}); return { nombre: clip(plain(c.nombre || "Columna"), 60), tipo: ["texto", "numero", "euros", "porcentaje", "fecha"].indexOf(c.tipo) >= 0 ? c.tipo : "texto", ancho: +c.ancho > 0 ? Math.max(8, Math.min(60, +c.ancho)) : 0, entrada: !!c.entrada }; });
         var filas = arr(h.filas).slice(0, 500).map(function (r) { return arr(r).slice(0, cols.length || 20); });
         if (!cols.length) cols = (filas[0] || ["Dato"]).map(function (_, k) { return { nombre: "Columna " + (k + 1), tipo: "texto", ancho: 0, entrada: false }; });
         return { nombre: nm, descripcion: clip(plain(h.descripcion), 300), columnas: cols, filas: filas, totales: !!h.totales };
@@ -402,7 +402,7 @@
     info.forEach(function (r, i) { var a = cov.getCell("B" + (8 + i)), b = cov.getCell("C" + (8 + i)); a.value = r[0]; b.value = r[1]; a.font = { name: F, size: 10, bold: true, color: { argb: argb(T.wine) } }; b.font = { name: F, size: 10, color: { argb: argb(T.ink) } }; a.border = b.border = { bottom: { style: "thin", color: { argb: argb(T.hair) } } }; });
     var r0 = 8 + info.length + 2;
     cov.getCell("B" + r0).value = "Cómo usar este libro"; cov.getCell("B" + r0).font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) } };
-    s.hojas.forEach(function (h, i) { var a = cov.getCell("B" + (r0 + 1 + i)), b = cov.getCell("C" + (r0 + 1 + i)); a.value = { text: h.nombre, hyperlink: "#'" + h.nombre + "'!A1" }; a.font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) }, underline: true }; b.value = h.descripcion || ""; b.font = { name: F, size: 10, color: { argb: argb(T.ink) } }; b.alignment = { wrapText: true, vertical: "top" }; });
+    s.hojas.forEach(function (h, i) { var a = cov.getCell("B" + (r0 + 1 + i)), b = cov.getCell("C" + (r0 + 1 + i)); a.value = { text: h.nombre, hyperlink: "#'" + h.nombre.replace(/'/g, "''") + "'!A1" }; a.font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) }, underline: true }; b.value = h.descripcion || ""; b.font = { name: F, size: 10, color: { argb: argb(T.ink) } }; b.alignment = { wrapText: true, vertical: "top" }; });
     var rn = r0 + 2 + s.hojas.length;
     cov.getCell("B" + rn).value = "Celdas con fondo azulado: datos que rellenas tú. Fila de total: fórmulas."; cov.getCell("B" + rn).font = { name: F, size: 9, italic: true, color: { argb: argb(T.mut) } };
     s.notas.forEach(function (n, i) { var c = cov.getCell("B" + (rn + 2 + i)); c.value = "· " + n; c.font = { name: F, size: 9, color: { argb: argb(T.mut) } }; c.alignment = { wrapText: true, vertical: "top" }; cov.getRow(rn + 2 + i).height = 13 * Math.max(1, Math.ceil(n.length / 105)); cov.mergeCells("B" + (rn + 2 + i) + ":C" + (rn + 2 + i)); });
@@ -417,7 +417,7 @@
         var cell = hr.getCell(i + 1); cell.value = c.nombre;
         cell.font = { name: F, size: 10, bold: true, color: { argb: "FFFFFFFF" } }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: argb(T.wine) } };
         cell.alignment = c.tipo === "texto" ? { vertical: "middle", wrapText: true, horizontal: "left", indent: 1 } : { vertical: "middle", wrapText: true, horizontal: "right" }; cell.border = { bottom: { style: "thin", color: { argb: argb(T.wine) } } };
-        var maxLen = Math.max(c.nombre.length, h.filas.reduce(function (m, r) { return Math.max(m, str(r[i]).length); }, 0));
+        var maxLen = Math.max(c.nombre.length + 4, h.filas.reduce(function (m, r) { return Math.max(m, str(r[i]).length); }, 0));
         // Un importe que no cabe se ve como «###»: de una fórmula no se sabe el largo, así que hay un mínimo por tipo.
         ws.getColumn(i + 1).width = Math.max({ euros: 15, numero: 11, fecha: 12, porcentaje: 10 }[c.tipo] || 0, c.ancho || Math.max(10, Math.min(50, maxLen + 3)));
       });
@@ -623,21 +623,45 @@
   // ---------- Lectura de documentos subidos ----------
   function xmlText(xml, tag) { var re = new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "g"), out = [], m; while ((m = re.exec(xml))) out.push(m[1]); return out; }
   function unxml(t) { return str(t).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }
+  // Una tabla sale por filas, con sus celdas separadas; un tabulador o un salto de línea no pega dos palabras (R6).
+  function textoDocx(dx) {
+    var out = [], parrafos = function (x) { return xmlText(x.replace(/<w:p(\s[^>]*)?\/>/g, "").replace(/<w:(tab|br|cr)(\s[^>]*)?\/>/g, "<w:t> </w:t>"), "w:p").map(function (p) { return xmlText(p, "w:t").map(unxml).join("").trim(); }).filter(Boolean); };
+    var fila = function (r) { return r.split(/<\/w:tc>/).slice(0, -1).map(function (c) { return parrafos(c).join(" "); }).join(" | "); };
+    dx.split(/(<w:tbl>[\s\S]*?<\/w:tbl>)/).forEach(function (z) {
+      if (/^<w:tbl>/.test(z) && z.lastIndexOf("<w:tbl>") === 0) z.split(/<\/w:tr>/).forEach(function (r) { var t = fila(r); if (t.replace(/[\s|]/g, "")) out.push(t); });
+      else out = out.concat(parrafos(z)); // las tablas metidas dentro de otras van párrafo a párrafo
+    });
+    return out;
+  }
+  // Excel guarda las fechas como un número y no escribe las celdas vacías: sin esto se leía 46399 y las columnas se corrían (R6).
+  function fechasXlsx(st) {
+    var propios = {}; (st.match(/<numFmt [^>]*>/g) || []).forEach(function (m) { var i = m.match(/numFmtId="(\d+)"/), c = m.match(/formatCode="([^"]*)"/); if (i && c) propios[i[1]] = /[dy]/i.test(unxml(c[1]).replace(/"[^"]*"|\[[^\]]*\]|\\./g, "")); });
+    return ((xmlText(st, "cellXfs")[0] || "").match(/<xf [^>]*>/g) || []).map(function (x) { var i = (x.match(/numFmtId="(\d+)"/) || [])[1]; return i in propios ? propios[i] : +i >= 14 && +i <= 17 || +i === 22; });
+  }
+  function fechaXlsx(v, de1904) { var n = Number(v); if (!isFinite(n) || n < 1) return v; var d = new Date(Math.round((n + (de1904 ? 1462 : 0) - 25569) * 864e5)), p = function (x) { return ("0" + x).slice(-2); }; return p(d.getUTCDate()) + "/" + p(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear() + (n % 1 ? " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) : ""); }
+  function colN(r) { return str(r).split("").reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0) - 1; }
   async function extractText(file) {
     var name = file.name || "documento", ext = (name.split(".").pop() || "").toLowerCase();
     if (/^(txt|md|csv|tsv|json|html?|xml|yml|yaml|log)$/.test(ext) || /^text\//.test(file.type || "")) { var t = await file.text(); if (/^html?$/.test(ext)) t = unxml(t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")); return { text: t, nota: "" }; }
     if (/^(docx|xlsx|pptx)$/.test(ext)) {
       var Z = await need("zip"), zip = await Z.loadAsync(await file.arrayBuffer()), out = [];
-      if (ext === "docx") { var dx = await zip.file("word/document.xml").async("string"); xmlText(dx, "w:p").forEach(function (p) { var s = xmlText(p, "w:t").map(unxml).join(""); if (s.trim()) out.push(s); }); }
+      if (ext === "docx") { var dx = await zip.file("word/document.xml").async("string"); out = textoDocx(dx); }
       if (ext === "pptx") { var sl = Object.keys(zip.files).filter(function (f) { return /^ppt\/slides\/slide\d+\.xml$/.test(f); }).sort(function (a, b) { return parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]); }); for (var i = 0; i < sl.length; i++) { var sx = await zip.file(sl[i]).async("string"); out.push("— Diapositiva " + (i + 1) + " —"); xmlText(sx, "a:p").forEach(function (p) { var s = xmlText(p, "a:t").map(unxml).join(""); if (s.trim()) out.push(s); }); } }
       if (ext === "xlsx") {
         var ss = zip.file("xl/sharedStrings.xml") ? xmlText(await zip.file("xl/sharedStrings.xml").async("string"), "si").map(function (si) { return xmlText(si, "t").map(unxml).join(""); }) : [];
-        var wbx = zip.file("xl/workbook.xml") ? await zip.file("xl/workbook.xml").async("string") : "", names = (wbx.match(/<sheet [^>]*name="[^"]*"/g) || []).map(function (m) { return unxml(m.match(/name="([^"]*)"/)[1]); });
+        var wbx = zip.file("xl/workbook.xml") ? await zip.file("xl/workbook.xml").async("string") : "", leeme = function (f) { return zip.file(f) ? zip.file(f).async("string") : ""; }, fechas = fechasXlsx(await leeme("xl/styles.xml")), de1904 = /date1904="(1|true)"/.test(wbx), rels = {};
+        ((await leeme("xl/_rels/workbook.xml.rels")).match(/<Relationship [^>]*>/g) || []).forEach(function (m) { var i = m.match(/ Id="([^"]*)"/), t = m.match(/ Target="([^"]*)"/); if (i && t) rels[i[1]] = t[1].charAt(0) === "/" ? t[1].slice(1) : "xl/" + t[1]; });
+        // Cada hoja con su nombre y en el orden en que se ven, que no siempre es el de los archivos.
+        var orden = (wbx.match(/<sheet [^>]*>/g) || []).map(function (m) { return { n: unxml((m.match(/ name="([^"]*)"/) || [])[1] || ""), f: rels[(m.match(/ r:id="([^"]*)"/) || [])[1]] }; }).filter(function (h) { return h.f && /worksheets\//.test(h.f) && zip.file(h.f); }), names = orden.map(function (h) { return h.n; });
         var sheets = Object.keys(zip.files).filter(function (f) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(f); }).sort(function (a, b) { return parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]); });
+        if (orden.length) sheets = orden.map(function (h) { return h.f; });
         for (var k = 0; k < sheets.length; k++) {
           var wx = await zip.file(sheets[k]).async("string"); out.push("— Hoja: " + (names[k] || k + 1) + " —");
           (wx.match(/<row[\s\S]*?<\/row>/g) || []).slice(0, 2000).forEach(function (r) {
-            var cells = (r.match(/<c [^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) || []).map(function (c) { var tt = (c.match(/ t="(\w+)"/) || [])[1], v = (c.match(/<v>([\s\S]*?)<\/v>/) || [])[1], is = xmlText(c, "t").map(unxml).join(""); return tt === "s" ? (ss[+v] || "") : tt === "inlineStr" ? is : unxml(v || ""); });
+            var cells = []; (r.match(/<c [^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) || []).forEach(function (c) { var tt = (c.match(/ t="(\w+)"/) || [])[1], v = (c.match(/<v>([\s\S]*?)<\/v>/) || [])[1], is = xmlText(c, "t").map(unxml).join(""), ref = (c.match(/ r="([A-Z]+)\d+"/) || [])[1], est = (c.match(/ s="(\d+)"/) || [])[1], fx = (c.match(/<f[^>]*>([\s\S]*?)<\/f>/) || [])[1];
+              var pos = ref ? colN(ref) : cells.length; if (pos > 300) return; while (cells.length < pos) cells.push("");
+              cells[pos] = tt === "s" ? (ss[+v] || "") : tt === "inlineStr" ? is : v == null ? (fx ? "=" + unxml(fx) : "") : !tt || tt === "n" ? (fechas[+est] ? fechaXlsx(v, de1904) : v) : tt === "b" ? (v === "1" ? "Sí" : "No") : unxml(v); });
+            cells = cells.map(function (c) { return str(c).replace(/[\t\n\r]+/g, " "); });
             if (cells.some(function (c) { return str(c).trim(); })) out.push(cells.join("\t"));
           });
         }

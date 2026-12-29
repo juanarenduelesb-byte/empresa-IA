@@ -1,0 +1,90 @@
+// Ensaya lo que ensayo_oficina.mjs no pulsa: proyectos y su plan, rutinas, agenda, decisiones, reglas, chat, memoria y
+// documentos, con un Claude simulado (R6). Lo que se está escribiendo no se pierde y nadie te cambia de pantalla.
+//   node tools/ensayo_secciones.mjs [texto del ensayo que se quiere pasar]
+import { Oficina, INICIO, cierra, pausa } from './oficina_simulada.mjs';
+const SOLO = process.argv[2], pide = (ok, m) => { if (!ok) throw new Error(m); };
+const PLAN = { resumen: 'Plan inventado', fases: [{ nombre: 'Uno', objetivo: 'a' }, { nombre: 'Dos', objetivo: 'b' }], preguntas: [], riesgos: [],
+  encargos: [['Primero', 'pmo', 'Uno'], ['Segundo', 'bib', 'Uno'], ['Tercero', 'pmo', 'Dos']].map(([titulo, agente, fase]) => ({ titulo, encargo: `Haz el informe ${titulo} inventado`, agente, formato: 'docx', fase })) };
+class Secciones extends Oficina {
+  // `responde` contesta lo que el Claude simulado de siempre no conoce.
+  async claude(p, quien) { const r = this.responde && await this.responde(p, quien); return r === undefined ? super.claude(p, quien) : { v: r }; }
+}
+const clic = (p, s) => p.evaluate(s => { const b = document.querySelector(s); if (!b) throw new Error('no hay ' + s); b.click(); }, s);
+const pon = (p, s, v) => p.evaluate(([s, v]) => { const e = document.querySelector(s); if (!e) throw new Error('no hay ' + s); e.value = v; for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true })); }, [s, v]);
+const vale = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return e && (e.type === 'checkbox' ? e.checked : e.value); }, s);
+const suelta = p => p.evaluate(() => document.activeElement && document.activeElement.blur()); // sin el cursor dentro, la página se repinta
+const proyecto = async (p, plan) => { await clic(p, '#bNewP'); await pon(p, '#nN', 'Proyecto inventado'); await pon(p, '#nO', 'Conseguir algo inventado'); await clic(p, '#nOk'); await clic(p, plan ? '#nPlan' : '#nSave'); await pausa(300); };
+const agente = async (p, id, tab) => { await clic(p, '#bEq'); await p.evaluate(id => { const b = document.querySelector(`#full [data-a="${id}"], #full [data-ag="${id}"], #full [data-ea="${id}"]`); if (!b) throw new Error('no está ' + id); b.click(); }, id); if (tab) await clic(p, `#drawer [data-tab="${tab}"]`); };
+const propias = o => Object.values(o.col('routines')).filter(r => r.custom);
+
+const ENSAYOS = {
+  'el plan llega mientras estás en otra pantalla: ni te cambia ni borra lo escrito': async o => {
+    let da; o.responde = q => /Diseña el plan de trabajo/.test(q) ? new Promise(s => { da = () => s(PLAN); }) : undefined;
+    const p = await o.abre(); await proyecto(p, true); pide(await p.evaluate(() => document.getElementById('pjPlan').disabled), 'deja pedir otro plan mientras se hace uno');
+    await clic(p, '#bDec'); await pon(p, '#dTxt', 'Lo que estoy escribiendo'); await suelta(p); da(); await pausa(400);
+    pide(await vale(p, '#dTxt') === 'Lo que estoy escribiendo', 'te saca de Decisiones o borra el texto'); pide(Object.values(o.col('projects'))[0].plan.encargos.length === 3, 'sin plan');
+    await clic(p, '#bProj'); await clic(p, '#full [data-pj]'); await clic(p, '#pjAuto'); await o.pasa(4); pide(o.tareas().length === 3 && o.tareas().every(t => t.status === 'hecha' && t.deliv), 'el plan no termina'); pide(/Plan terminado/.test(await p.innerText('#full')), 'no lo dice');
+  },
+  'el plan llega con el proyecto delante: se ve y conserva lo escrito': async o => {
+    let da; o.responde = q => /Diseña el plan de trabajo/.test(q) ? new Promise(s => { da = () => s(PLAN); }) : undefined;
+    const p = await o.abre(); await proyecto(p, true); await p.focus('#pjTxt'); await p.fill('#pjTxt', 'Medio encargo'); da(); await pausa(400);
+    pide(/Plan inventado/.test(await p.innerText('#full')), 'no se ve'); pide(await vale(p, '#pjTxt') === 'Medio encargo', 'borra el texto');
+  },
+  'un plan vacío no se da por bueno': async o => { o.responde = q => /Diseña el plan de trabajo/.test(q) ? { resumen: 'x', encargos: [] } : undefined; const p = await o.abre(); await proyecto(p, true); pide(!Object.values(o.col('projects'))[0].plan, 'plan sin encargos'); pide(/no ha podido/.test(await p.innerText('#toast')), 'no se dice'); },
+  'el caso Atalaya se hace entero solo': async o => {
+    o.responde = q => /Recibes un encargo de un socio/.test(q) ? { titulo: 'Encargo inventado', agente: 'pmo', decision: 'CONTINUAR', riesgo: 'bajo', formato: 'docx' } : undefined;
+    const p = await o.abre(); await clic(p, '#bProj'); await clic(p, '#pjCase'); await pausa(500); await clic(p, '#pjAuto'); await o.pasa(12);
+    pide(o.tareas().length === 13 && o.tareas().every(t => t.status === 'hecha'), JSON.stringify(o.tareas().map(t => [t.agent, t.status]))); pide(Object.values(o.col('projects'))[0].plan.terminado, 'no se da por terminado'); pide(new Set(o.tareas().map(t => t.agent)).size > 8, 'no trabaja cada uno en lo suyo');
+  },
+  'rutina: no se pierde si se cierra antes de que conteste el CEO': async o => {
+    o.responde = q => /Recibes un encargo de un socio/.test(q) ? new Promise(() => {}) : undefined; const p = await o.abre(); await o.encarga(p, 'cada martes a las 5 de la tarde, haz un informe inventado'); await o.cierra(p);
+    const [r] = propias(o); pide(r && r.h === '17:00' && r.task === 'haz un informe inventado' && r.active, JSON.stringify(r)); o.responde = null; await o.abre(); await o.pasa(1); pide(!o.tareas().length, 'sale antes de hora');
+  },
+  'rutina: crear, sale a su hora, pausar, hacer ya y borrar': async o => {
+    const p = await o.abre(); await o.encarga(p, 'cada martes a las 10:05, haz un informe inventado'); await o.pasa(8); pide(o.tareas().length === 1 && o.tareas()[0].status === 'hecha', 'no sale'); const id = propias(o)[0].id; pide(propias(o)[0].name === 'Informe inventado', 'no recoge el nombre del CEO');
+    await clic(p, '#bCal'); await clic(p, `#full [data-rtog="${id}"]`); await pausa(80); pide(o.col('routines')[id].active === false, 'no se pausa'); await clic(p, `#full [data-run="${id}"]`); await o.pasa(1); pide(o.tareas().length === 2 && o.col('routines')[id].active === false, 'hacer ya');
+    await clic(p, `#full [data-rdel="${id}"]`); await suelta(p); await o.reparte('tasks'); await pausa(80); await clic(p, `#full [data-rdel="${id}"]`); await pausa(80); pide(o.col('routines')[id].deleted, 'si la agenda se repinta, el segundo toque no borra');
+  },
+  'rutina sin hora: avisa de que se hace una sola vez': async o => { const p = await o.abre(); await pon(p, '#tTxt', 'cada lunes prepara un informe'); pide(/una sola vez/.test(await p.evaluate(() => document.getElementById('tHint').textContent)), 'no avisa'); },
+  'agenda: la hora elegida no vuelve sola a las 9': async o => {
+    const p = await o.abre(); await clic(p, '#bCal'); await clic(p, '[data-day="2027-01-13"]'); await pon(p, '#sT', 'Haz un informe inventado'); await pon(p, '#sH', '17:30'); await suelta(p); await o.reparte('tasks'); await pausa(100);
+    pide(await vale(p, '#sH') === '17:30', 'vuelve a ' + await vale(p, '#sH')); await clic(p, '#sAdd'); await o.pasa(1); const [t] = o.tareas(); pide(t.status === 'prog' && t.when === '2027-01-13T16:30:00.000Z', t.when);
+  },
+  'decisiones: números sin repetir y sin perder lo escrito': async o => {
+    o.responde = q => /Redacta una entrada para DECISIONS/.test(q) ? { titulo: 'Algo', decision: 'd', motivo: 'm', impacto: 'i' } : undefined; const p = await o.abre(); await clic(p, '#bDec');
+    for (const t of ['Una', 'Dos']) { await pon(p, '#dTxt', t); await clic(p, '#dAdd'); } await pausa(400); const D = Object.keys(o.col('decisions')); pide(D.length === 2, 'una pisa a la otra: ' + D);
+    await pon(p, '#dTxt', 'Tercera'); await suelta(p); await o.reparte('tasks'); await pausa(100); pide(await vale(p, '#dTxt') === 'Tercera', 'borra el texto'); await clic(p, '#dOk'); await pausa(100); pide(Object.values(o.col('decisions')).filter(d => d.estado === 'aceptada').length === 1, 'no se acepta');
+  },
+  'reglas y habilidades: añadir una no borra la otra a medio escribir, y llegan al agente': async o => {
+    const p = await o.abre(); await agente(p, 'pmo', 'aprende'); await pon(p, '#kN', 'mi-habilidad'); await pon(p, '#kB', 'Paso inventado'); await pon(p, '#nRule', 'Todo cabe en una página'); await clic(p, '#aRule'); await pausa(150);
+    pide(await vale(p, '#kB') === 'Paso inventado' && !await vale(p, '#nRule'), 'borra lo escrito'); await clic(p, '#kSave'); await pausa(150); pide(!await vale(p, '#kB'), 'no limpia'); await clic(p, '#cx'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(1);
+    const q = o.llamadas.find(x => x.clase === 'trabajo').p; pide(/Todo cabe en una página/.test(q) && /Paso inventado/.test(q), 'no le llega');
+  },
+  'chat: la respuesta no borra lo que escribes ni te saca de otra pestaña': async o => {
+    let da; o.responde = q => /object Object|Vas a conversar/.test(q) ? new Promise(s => { da = () => s('Respuesta inventada'); }) : undefined; const p = await o.abre(); await agente(p, 'pmo', 'chat');
+    await pon(p, '#cin', 'Hola'); await clic(p, '#csend'); await pausa(150); await pon(p, '#cin', 'Y otra cosa'); da(); await pausa(200); pide(/Respuesta inventada/.test(await p.innerText('#drawer')) && await vale(p, '#cin') === 'Y otra cosa', 'borra lo escrito');
+    await clic(p, '#csend'); await pausa(150); await clic(p, '#drawer [data-tab=ficha]'); await pon(p, '#fD', 'Lo que cambio'); da(); await pausa(200); pide(await vale(p, '#fD') === 'Lo que cambio', 'te saca de la ficha');
+  },
+  'versión nueva de un archivo: no te trae de vuelta': async o => {
+    let da; const p = await o.abre(); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(1); o.responde = q => /pide este cambio en un entregable/.test(q) ? new Promise(s => { da = () => s({ titulo: 'Con cambio', resumen: 'Más corto.', secciones: [{ titulo: 'Uno', bloques: [{ tipo: 'parrafo', texto: 'Texto inventado, completo y más corto.' }] }], fuentes: [] }); }) : undefined;
+    const id = Object.keys(o.col('deliverables'))[0]; await clic(p, '#bBoard'); await clic(p, `#full [data-t="${o.tareas()[0].id}"]`); await clic(p, `#drawer [data-dv="${id}"]`); await pon(p, '#dvRev', 'Más corto'); await clic(p, '#dvGo'); await pausa(100); await clic(p, '#bDec'); da(); await pausa(300);
+    pide(await p.evaluate(() => !!document.getElementById('dTxt')), 'cambia de pantalla'); pide(Object.values(o.col('deliverables')).some(d => d.version === 2), 'no la guarda');
+  },
+  'móvil: con la memoria abierta, «Nuevo encargo» sigue abriendo su hoja': async o => {
+    const p = await o.abre('juan', { ancho: 390, alto: 844 }); await p.keyboard.press('m'); await pausa(100); pide(/Memoria de la oficina/.test(await p.innerText('#full')), 'no abre la memoria'); await clic(p, '#mtNew'); await pausa(100);
+    pide(await p.evaluate(() => document.querySelector('.msheet#mNew').classList.contains('on')), 'el botón no hace nada');
+  },
+  'reunión: un acta con lo que dijo cada uno, aunque se corte': async o => {
+    let n = 0; o.responde = q => /Estás en una reunión con/.test(q) ? (++n === 2 ? new Promise(() => {}) : 'Mi punto de vista') : /Redacta el acta/.test(q) ? 'Acta inventada.\n\nUsado del cerebro: nada\nNecesita aprobación: nada' : undefined;
+    const p = await o.abre(); await clic(p, '#bMeet'); await pon(p, '#mT', 'Un tema inventado'); await clic(p, '#mGo'); await o.pasa(1); await o.cierra(p); await o.abre(); await o.pasa(5); const [t] = o.tareas(); pide(t.status === 'hecha' && /Acta inventada/.test(t.result) && /Lo que dijo cada uno/.test(t.result), t.status);
+  },
+};
+let mal = 0;
+for (const [n, f] of Object.entries(ENSAYOS)) {
+  if (SOLO && !n.includes(SOLO)) continue;
+  const o = new Secciones(); for (const r of ['r1', 'r2', 'r3', 'r4']) o.col('routines')[r] = { id: r, last: INICIO.toISOString() };
+  try { await f(o); if (o.errores.length) throw new Error('errores en la página: ' + o.errores.slice(0, 3).join(' | ')); console.log('bien  ' + n); }
+  catch (e) { mal++; console.log('MAL   ' + n + '\n      ' + String(e.message).slice(0, 700)); }
+  for (const c of new Set(o.paginas.map(p => p.context()))) await c.close().catch(() => {});
+}
+await cierra(); console.log(mal ? mal + ' ensayos mal' : 'Todos bien'); process.exit(mal ? 1 : 0);

@@ -5,7 +5,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7543 nodos: seccion 6576, documento 548, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 7544 nodos: seccion 6577, documento 548, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
 - 12018 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
@@ -46,6 +46,8 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlazan. Relación INFERIDA: compruébala.
 
 - `DECISIONS.md` › D-005 — Aislamiento multi-cliente  ↔  `docs/06-seguridad-y-gobierno.md` › Multi-tenancy  [INFERIDA 0.85]
+- `docs/37-catalogo-herramientas.md` › Resumen  ↔  `servicios/00-analisis-competidor.md` › 2. El catálogo de programas  [INFERIDA 0.85]
+- `docs/37-catalogo-herramientas.md` › Clínicas y centros  ↔  `servicios/00-analisis-competidor.md` › 2. El catálogo de programas  [INFERIDA 0.85]
 - `docs/40-esclusa-y-empresa-ia.md` › Diseño  ↔  `servicios/clinicas-y-centros/ESTILO.md` › Identidad  [INFERIDA 0.85]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.85]
 - `docs/informes/semanas/2026-S6-conversacion.md` › Conversación de validación · para la semana del 4 al 8/01/2027  ↔  `precedents/oficina/encargos/2026-11/2026-11-17-guion-y-8-preguntas-de-validacion-semanal-aq2vk.md` › Encargo  [INFERIDA 0.85]
@@ -53,8 +55,6 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README.md` › Lista completa  ↔  `negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx.md` › Hoja «Clientes»  [INFERIDA 0.85]
 - `DECISIONS.md` › D-046 — El Director financiero es el jefe de Administración  ↔  `knowledge/agentes/admj.md` › Administración  [INFERIDA 0.85]
 - `DECISIONS.md` › D-056 — El proceso de referencia corre sobre la base de datos con una sola fuente de reglas  ↔  `docs/39-proceso-referencia.md` › P4 · Aprobación que pausa y reanuda, y parada (S6b)  [INFERIDA 0.85]
-- `docs/21-trabajo-nocturno.md` › Registro  ↔  `web/varios/README.md` › Repaso de la última tanda web (10/12, 04:20)  [INFERIDA 0.85]
-- `docs/27-finanzas.md` › 4. Modelo de precio y previsión de caja  ↔  `negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx.md` › Hoja «Léeme»  [INFERIDA 0.85]
 
 ## Comunidades
 
@@ -68,7 +68,7 @@ Cohesión 0.06 · 107 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan ma
 
 ### 2 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.05 · 103 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 95 más)
+Cohesión 0.05 · 102 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 94 más)
 
 ### 3 · claude/habilidades · CEO digital y Habilidades de los agentes
 
@@ -92,7 +92,7 @@ Cohesión 0.16 · 60 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 8 · processes/catalog · P22 · Gestión de errores y reintentos y P28 · Gestión de incidentes
 
-Cohesión 0.27 · 52 nodos: P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P11 · Entrega y cierre; P12 · Gestión de cambios; P38 · Gestión de despliegue por cliente (y 44 más)
+Cohesión 0.27 · 52 nodos: P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P11 · Entrega y cierre; P12 · Gestión de cambios; P09 · Control de calidad (y 44 más)
 
 ### 9 · claude/habilidades · Backend y Especialista en ciberseguridad
 
@@ -108,7 +108,7 @@ Cohesión 0.13 · 43 nodos: Coordinación sectorial y seguros; Legal y privacida
 
 ### 12 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
 
-Cohesión 0.15 · 41 nodos: Estudios; Objeciones: qué hay detrás y cómo responder sin presionar; Kit para la primera conversación con clientes; Guía de voz; Diagnóstico rápido: una hora en el negocio; Hojas de una página; Propuesta de una página (taller o centro); Guion de 30 minutos: conversación de validación (y 33 más)
+Cohesión 0.15 · 42 nodos: Estudios; Objeciones: qué hay detrás y cómo responder sin presionar; Kit para la primera conversación con clientes; Guía de voz; Diagnóstico rápido: una hora en el negocio; Hojas de una página; Propuesta de una página (taller o centro); Guion de 30 minutos: conversación de validación (y 34 más)
 
 ### 13 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
 
@@ -155,7 +155,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Deberían enlazarse «DECISIONS.md» y «docs/06-seguridad-y-gobierno.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
-- **¿Deberían enlazarse «docs/40-esclusa-y-empresa-ia.md» y «servicios/clinicas-y-centros/ESTILO.md»?**
+- **¿Deberían enlazarse «docs/37-catalogo-herramientas.md» y «servicios/00-analisis-competidor.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055? Ningún documento las cita.**
   _Decisiones que nadie menciona._

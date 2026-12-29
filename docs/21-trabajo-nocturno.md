@@ -79,6 +79,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - [~] (en curso, tanda de las 23:20, 23:25) R4 · Repaso de lo que no cae en R1 a R3: T1 (las pruebas que caducaban) y lo que ve un invitado de la oficina publicada (cerebro, archivos de la página y lo apuntado esta noche en la base).
 - [x] R5 · Repaso de lo que se cruza entre líneas: el recorrido entero de un encargo (pedir, preguntar, aprobar, corregir, posponer, rechazar, equipo, adjuntos, archivo) con el motor nuevo de OF1 y los arreglos de R2 y R3 juntos, intentando romperlo.
 - [~] (en curso, tanda de las 01:20, 01:27) R6 · Repaso de lo que se usa menos y nadie ha pulsado de principio a fin: crear un proyecto y lanzar su plan, rutinas (crear, pausar, hacer ya, saltar), agenda, reunión, reglas y fichas enseñadas, memoria, decisiones y las descargas, intentando romperlo.
+- [~] (en curso, tanda de las 00:20, 01:35) R7 · Repaso de los centros de mando de cada departamento y de la conversación y la entrevista con los agentes: lo que guardan, lo que pasa si Claude falla o se cambia de pantalla, y sus botones.
 
 ### Noches anteriores
 - 26 al 27/12 (8 tandas): 18 de 18 (V1 a V4, N1 a N4, Q14 a Q16, S7 a S10, O1 y, en la rama, W16 y W17) y siete repasos; esclusa.eu de v75 a v80. Ver [informes/2026-12-27.md](informes/2026-12-27.md).

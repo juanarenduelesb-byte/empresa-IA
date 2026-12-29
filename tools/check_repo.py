@@ -111,6 +111,18 @@ def entornos_subidos(rastreados: list[str] | None = None) -> list[str]:
                   if re.fullmatch(r"\.env(\..+)?", Path(r).name) and Path(r).name != ".env.example")
 
 
+def conflictos(raiz: Path = RAIZ) -> list[str]:
+    """Marcas de un conflicto de Git sin resolver. El 29/12/2026 llegaron a `main` en la página de la oficina."""
+    hallados = []
+    for p in raiz.rglob("*"):
+        rel = p.relative_to(raiz).as_posix()
+        if rel.startswith(".git/") or "node_modules/" in rel or not p.is_file() or p.suffix.lower() in BINARIOS:
+            continue
+        if re.search(rb"^(<{7}|>{7}) ", p.read_bytes(), re.M):
+            hallados.append(rel)
+    return sorted(hallados)
+
+
 def agentes() -> list[str]:
     import agentes_gen
 
@@ -128,6 +140,7 @@ def main() -> int:
         "fuentes inexistentes": fuentes_inexistentes(),
         "posibles secretos": secretos(),
         "archivos .env subidos": entornos_subidos(),
+        "conflictos sin resolver": conflictos(),
     }
     total = 0
     for nombre, lista in problemas.items():

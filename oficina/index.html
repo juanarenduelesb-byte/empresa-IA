@@ -2746,13 +2746,8 @@ q('aviso').children[1].onclick=function(){location.reload()};q('aviso').children
     try{S.mcp=await claude.use('mcp')}catch(e){}
     var db=await claude.use('db');
     if(db){try{var u=await claude.use('user');if(u){if(u.can)S.escribe=u.can('data.write');if(u.id)S.uid=await u.id()}}catch(e){}S.db=db;subscribe();if(S.escribe===false)soloMira('ver')}
-<<<<<<< HEAD
     else await sinBase();
   }}catch(e){if(!S.db)await sinBase()}
-=======
-    else if(!/^\/oficina\//.test(location.pathname))soloMira('base'); // servida por la API guarda en el navegador y en PostgreSQL: no le falta ninguna base (R9)
-  }}catch(e){if(!S.db)soloMira('base')}
->>>>>>> 5a38738f (R12: los textos que no se leían en la oficina, medidos y arreglados, y las casillas con nombre)
   S.arrancada=true;conectada();setStatus();render();start3D();
   setTimeout(tick,4000);
 })();

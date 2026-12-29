@@ -52,7 +52,7 @@ export class Oficina {
       const sample = async q => ({ text: await pide(q) }); sample.json = pide;
       const db = { collection: c => ({ onSnapshot(f) { (oyen[c] ||= []).push(f); window.__lee(c).then(d => f(foto(d))); },
         doc: id => ({ get: async () => { const x = (await window.__lee(c)).find(x => x[0] === id); return x ? doc(x) : { id, exists: false, data: () => undefined }; },
-          set: async d => { if (!await window.__pon(c, id, d)) throw { code: 'unavailable' }; }, delete: () => window.__pon(c, id, null),
+          set: async d => { if (!await window.__pon(c, id, d)) throw { code: 'unavailable' }; }, delete: async () => { if (!await window.__pon(c, id, null)) throw { code: 'unavailable' }; },
           acquire: o => window.__turno(c + '/' + id, o.holder, o.ttlMs, Date.now()) }) }) };
       window.claude = { use: async n => n === 'db' ? (conBase ? db : null) : n === 'user' ? { id: async () => persona } : n === 'sample' && conClaude ? sample : null };
     }, [persona, claude, conBase]);

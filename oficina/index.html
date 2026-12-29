@@ -656,8 +656,8 @@ function miraTxt(){return S.mira==='base'?'No se ha podido abrir lo guardado en 
 function soloMira(por){S.mira=por;S.sample=null;setStatus();avisa();render()}
 // Un aviso que se queda mientras sea verdad; lo pasajero va en toast().
 function avisa(){var e=document.getElementById('aviso');if(!e)return;
-  var m=S.mira?miraTxt():S.corte?'La oficina ha dejado de recibir cambios: lo que ves puede no estar al día.':S.lenta?'Aún no llegan los datos guardados: lo que ves puede no estar al día.':'';
-  e.hidden=!m||m===S.avisoVisto;e.firstElementChild.textContent=m;e.children[1].hidden=S.mira!=='base'&&!S.corte}
+  var m=S.mira?miraTxt():S.corte?'La oficina ha dejado de recibir cambios: lo que ves puede no estar al día.':Object.keys(SINRED).length?'No hay conexión: lo último que has hecho aún no está guardado. No cierres esta página: se sigue intentando.':S.lenta?'Aún no llegan los datos guardados: lo que ves puede no estar al día.':'';
+  if(!m)S.avisoVisto='';e.hidden=!m||m===S.avisoVisto;e.firstElementChild.textContent=m;e.children[1].hidden=S.mira!=='base'&&!S.corte}
 // <cabe>
 // Un documento de la base no puede pasar de 256 KB. Lo que crece solo se recorta por lo más viejo; lo demás se dice.
 var TOPE=25e4;function pesa(o){return new Blob([JSON.stringify(o)]).size}
@@ -668,6 +668,16 @@ function cabe(col,o){if(pesa(o)<=TOPE)return true;
   return pesa(o)<=TOPE}
 // </cabe>
 var CONECTA=null;
+// Un corte pasajero no se lleva lo hecho: se vuelve a guardar durante un minuto largo, y mientras tanto se dice (R3 y R14).
+// Con un solo reintento al segundo, un corte de medio minuto deshacía el cambio sin avisar cuando llegaba el siguiente dato.
+var SINRED={},ESPERAS=[1,4,10,20,30],NOVALE=/^(invalid_argument|permission_denied|quota_exceeded|revoked|not_granted|capability_disabled|capability_removed|transform_error)$/;
+async function insiste(key,f,sobra){
+  try{for(var i=0;;i++){
+    if(i&&sobra())throw {code:'borrado'};
+    try{return await f()}catch(e){if(i>=ESPERAS.length||e&&NOVALE.test(e.code))throw e;if(i){SINRED[key]=1;avisa()}}
+    await new Promise(function(si){setTimeout(si,ESPERAS[i]*1000*(.9+Math.random()*.2))})}
+  }finally{if(SINRED[key]){delete SINRED[key];avisa()}}
+}
 async function put(col,id,obj){
   if(S.mira){toast(miraTxt());return false}
   if(col==='tasks'&&!obj.id)return false; // lo han borrado mientras se trabajaba en él: escribirlo lo resucitaría vacío (R5)
@@ -685,9 +695,8 @@ async function put(col,id,obj){
   if(!cabe(col,obj)){toast('Es demasiado largo para guardarlo. Pártelo o súbelo como documento a un proyecto.');return false}
   PEND[key]=(PEND[key]||0)+1;
   while(writing[key])await writing[key];
-  // Un fallo pasajero de la base se repite una vez: sin esto, el trabajo terminado se perdía al llegar el siguiente aviso (R3).
   var D_=S.db.collection(col).doc(id),fijo=clone(obj);
-  var p=D_.set(fijo).catch(function(e){if(!e||!/^(unavailable|resource_exhausted)$/.test(e.code))throw e;return new Promise(function(si){setTimeout(si,900+Math.random()*900)}).then(function(){return D_.set(fijo)})}).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){if(S.escribe==null&&!Object.keys(LLEGO).some(function(c){return Object.keys(S[c]).some(function(k){return !PEND[c+'/'+k]})}))soloMira('ver');toast(S.mira?miraTxt():'No se ha podido guardar ese cambio.')}});
+  var p=insiste(key,function(){return D_.set(fijo)},function(){return !S[col][id]}).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){if(S.escribe==null&&!Object.keys(LLEGO).some(function(c){return Object.keys(S[c]).some(function(k){return !PEND[c+'/'+k]})}))soloMira('ver');toast(S.mira?miraTxt():'No se ha podido guardar ese cambio.')}else if(e&&e.code!=='borrado')toast('No se ha podido guardar el último cambio: no hay conexión. Repítelo cuando vuelva.')});
   writing[key]=p;await p;delete writing[key];if(!--PEND[key])delete PEND[key];return bien;
 }
 async function del(col,id){
@@ -697,8 +706,9 @@ async function del(col,id){
   if(col==='tasks'&&window.VariosAPI)VariosAPI.borrar(fue); // si no, la API lo devolvía como encargo de fuera (R9)
   if(!S.db){lsSave();return}
   var key=col+'/'+id;BORRA[key]=1;
-  try{await S.db.collection(col).doc(id).delete()}catch(e){}
-  delete BORRA[key];
+  try{await insiste(key,function(){return S.db.collection(col).doc(id).delete()},function(){return !!S[col][id]})}
+  catch(e){if(!e||e.code!=='borrado'){if(fue&&!S[col][id])S[col][id]=fue;toast('No se ha podido borrar. Prueba otra vez.')}}
+  delete BORRA[key];render();
 }
 // ======================= LO QUE LLEGA DE LA BASE =======================
 // En la base compartida puede escribir cualquiera con permiso en la oficina, también un invitado de fuera, y las tareas
@@ -761,15 +771,21 @@ var LLEGO={};function listo(){return S.arrancada&&!S.mira&&(!S.db||['tasks','rou
 var SANO_AVISO=0;
 function sanear(col,id,dato){var d=null;try{d=sano(col,id,dato,{agente:function(x){return A.some(function(a){return a.id===x})},estados:ST,formatos:VE.KINDS})}catch(e){}
   if(!d&&!SANO_AVISO++)toast('Hay datos guardados con un formato que la oficina no entiende: no se enseñan.');return d}
+var MUDA={}; // listas que han dejado de llegar, con su motivo
 function subscribe(){
   setTimeout(function(){S.lenta=COLS.some(function(c){return !LLEGO[c]});avisa()},10000);
-  COLS.forEach(function(c){
-    S.db.collection(c).onSnapshot(function(snap){
-      if(!snap.metadata.fromCache){LLEGO[c]=1;if(S.lenta&&COLS.every(function(k){return LLEGO[k]})){S.lenta=0;avisa()}}
-      var m={};snap.docs.forEach(function(d){var x=sanear(c,d.id,d.data());if(x)m[d.id]=x});
-      m=conLoMio(c,m);S[c]=m;if(c==='convs')extConvs(m);if(c==='agents'){applyAgents();refreshLabels()}render();
-    },function(){delete LLEGO[c];S.corte=1;avisa()}); // esa lista ya no vuelve sola: ni se lanza ni se retoma nada con ella
-  });
+  COLS.forEach(oye);
+  // «unavailable» es que dejó de contestar lo que hay detrás de la página (un equipo que se durmió): esa lista no vuelve
+  // sola, hay que pedirla otra vez. Sin esto, una oficina abierta todo el día se quedaba sin rutinas hasta recargarla (R14).
+  window.addEventListener('online',reoye);document.addEventListener('visibilitychange',function(){if(!document.hidden)reoye()});setInterval(reoye,6e5);
+}
+function reoye(){Object.keys(MUDA).forEach(function(c){if(MUDA[c]==='unavailable'){delete MUDA[c];oye(c)}})}
+function oye(c){
+  S.db.collection(c).onSnapshot(function(snap){
+    if(!snap.metadata.fromCache){LLEGO[c]=1;if((S.lenta||S.corte)&&COLS.every(function(k){return LLEGO[k]})){S.lenta=0;S.corte=0;avisa()}}
+    var m={};snap.docs.forEach(function(d){var x=sanear(c,d.id,d.data());if(x)m[d.id]=x});
+    m=conLoMio(c,m);S[c]=m;if(c==='convs')extConvs(m);if(c==='agents'){applyAgents();refreshLabels()}render();
+  },function(e){delete LLEGO[c];MUDA[c]=e&&e.code||'unavailable';S.corte=1;avisa()}); // con una lista vieja ni se lanza ni se retoma nada
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function now(){return new Date().toISOString()}
@@ -1360,7 +1376,8 @@ function decAll(){
   return repo.concat(Object.values(S.decisions).sort(function(a,b){return a.id.localeCompare(b.id)}));
 }
 // El cerebro publicado no lleva todas las decisiones: dice cuál es la última para no repetir un número (R6).
-function nextDecId(){var max=(BRN&&+BRN.ultima_decision)||0;decAll().forEach(function(d){var n=+String(d.id).replace(/\D/g,'');if(n>max)max=n});return 'D-'+String(max+1).padStart(3,'0')}
+// Si el cerebro no ha cargado, no se sabe cuál es la última: queda como pendiente de número, en vez de llamarse D-001 (R14).
+function nextDecId(){var max=(BRN&&+BRN.ultima_decision)||0,k=1;if(!BRN){while(S.decisions['D-PEND-'+k])k++;return 'D-PEND-'+k}decAll().forEach(function(d){var n=+String(d.id).replace(/\D/g,'');if(n>max)max=n});return 'D-'+String(max+1).padStart(3,'0')}
 function pendDate(s){var m=String(s).match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null}
 async function proposeDecision(src){
   var a=ag('dec'),id,d,donde=[cur.view,cur.task,cur.agent];
@@ -1382,18 +1399,28 @@ var DN={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6},DNS=
 // <horario>
 // Entiende lo que se escribe de verdad: «a las 5 de la tarde», «y media», «de lunes a viernes», «los lunes» (R6).
 var DIAS_RE='(?:lunes|martes|miercoles|jueves|viernes|sabados?|domingos?)';
-var SCHED_RE=new RegExp('^\\s*(?:de (lunes a viernes)|(?:cada|todos los|todas las|los)\\s+(dias? laborables?|dias?|'+DIAS_RE+'(?:\\s*(?:,|y)\\s*'+DIAS_RE+')*))\\s*,?\\s+a las?\\s+(\\d{1,2})(?:[:.h](\\d{2})(?!\\d))?(?:\\s*(?:horas|hs?)\\b)?(?:\\s+(y media|y cuarto|menos cuarto|en punto)\\b)?(?:\\s*(?:(?:de|por) la (manana|tarde|noche)|(a\\.?m|p\\.?m))\\b)?[\\s,:;.-]*');
+// R14: «cada mañana a las 9», «los fines de semana», «de lunes a jueves», «a mediodía»; antes se hacían una sola vez sin decirlo.
+var LISTA_RE=DIAS_RE+'(?:\\s*(?:,|y)\\s*'+DIAS_RE+')*';
+var SCHED_RE=new RegExp('^\\s*(?:de (?<de>'+DIAS_RE+') a (?<a>'+DIAS_RE+')|(?<diario>diariamente|a diario)|(?:cada|todos los|todas las|los|las)\\s+(?<que>dias? laborables?|dias?|fin(?:es)? de semana|mananas?|tardes?|noches?|'+LISTA_RE+'))(?:\\s+por la (?<antes>manana|tarde|noche))?\\s*,?\\s+(?:a las?\\s+(?<h>\\d{1,2})(?:[:.h](?<m>\\d{2})(?!\\d))?(?:\\s*(?:horas|hs?)\\b)?(?:\\s+(?<pico>y media|y cuarto|menos cuarto|en punto)\\b)?(?:\\s*(?:(?:de|por) la (?<parte>manana|tarde|noche)|(?<medio>del mediodia)|(?<ap>a\\.?m|p\\.?m))\\b)?|(?:a|al) (?<fijo>mediodia|medianoche)\\b)[\\s,:;.-]*');
 function parseSched(s){
-  s=String(s||'').normalize('NFC');var m=norm(s).match(SCHED_RE);if(!m)return null;
-  var w=m[2]||'',days=m[1]||/laborable/.test(w)?[1,2,3,4,5]:/^dias?$/.test(w)?[0,1,2,3,4,5,6]:w.match(/lunes|martes|miercoles|jueves|viernes|sabado|domingo/g).map(function(d){return DN[d]});
-  var hh=+m[3],mm=+(m[4]||0),parte=m[6]||'',ap=(m[7]||'').charAt(0);if(hh>23||mm>59)return null;
-  if((parte==='tarde'||ap==='p')&&hh<12)hh+=12;else if(parte==='noche'&&hh>5&&hh<12)hh+=12;else if((parte==='noche'||ap==='a')&&hh===12)hh=0;
-  if(m[5]==='y media')mm=30;else if(m[5]==='y cuarto')mm=15;else if(m[5]==='menos cuarto'){mm=45;hh=(hh+23)%24}
+  s=String(s||'').normalize('NFC');var x=norm(s).match(SCHED_RE);if(!x)return null;var g=x.groups,w=g.que||'',days,i;
+  var task=s.slice(x[0].length).trim();if(new RegExp('^y\\s+(?:a las?\\s+\\d|(?:(?:los|cada)\\s+)?'+DIAS_RE+'\\b)').test(norm(task)))return null; // dos horas a la vez: no se adivina, se avisa
+  if(g.de)for(days=[],i=DN[g.de.replace(/(sabado|domingo)s$/,'$1')];days.length<7;i=(i+1)%7){days.push(i);if(i===DN[g.a.replace(/(sabado|domingo)s$/,'$1')])break}
+  else days=/laborable/.test(w)?[1,2,3,4,5]:/^fin/.test(w)?[6,0]:g.diario||/^(dia|manana|tarde|noche)/.test(w)?[0,1,2,3,4,5,6]:w.match(/lunes|martes|miercoles|jueves|viernes|sabado|domingo/g).map(function(d){return DN[d]});
+  var hh=+(g.h||0),mm=+(g.m||0),parte=g.parte||g.antes||(w.match(/^(manana|tarde|noche)/)||[''])[0],ap=(g.ap||'').charAt(0);if(hh>23||mm>59)return null;
+  if(g.fijo)hh=g.fijo==='mediodia'?12:0;
+  else if((parte==='tarde'||ap==='p')&&hh<12||g.medio&&hh<5)hh+=12;else if(parte==='noche'&&hh>5&&hh<12)hh+=12;else if((parte==='noche'||ap==='a')&&hh===12)hh=0;
+  if(g.pico==='y media')mm=30;else if(g.pico==='y cuarto')mm=15;else if(g.pico==='menos cuarto'){mm=45;hh=(hh+23)%24}
   days=days.filter(function(x,i){return days.indexOf(x)===i}).sort();
-  return {days:days,h:pad(hh)+':'+pad(mm),task:s.slice(m[0].length).trim()};
+  return {days:days,h:pad(hh)+':'+pad(mm),task:task};
 }
-// Quiere que se repita pero no dice la hora: se haría una sola vez, y hay que avisarlo.
-function sinHora(s){return !parseSched(s)&&/^\s*(?:cada|todos los|todas las)\s+(?:dias?|semanas?|mes(?:es)?|lunes|martes|miercoles|jueves|viernes|sabados?|domingos?)\b/.test(norm(s))}
+// Quiere que se repita y no se ha entendido cuándo: se haría una sola vez, y hay que avisarlo. Solo avisa, también si lo dice
+// al final: «avisa de que la reunión es cada lunes a las 9» no es una rutina.
+function sinHora(s){if(parseSched(s))return false;var n=norm(s).trim(),C='(?:cada|todos los|todas las)\\s+',Q='(?:(?:\\d+|dos|tres)\\s+)?(?:dias?(?: laborables?)?|semanas?|quincenas?|mes(?:es)?|horas?|fin(?:es)? de semana|mananas?|tardes?|noches?|'+LISTA_RE+')\\b';
+  return new RegExp('^(?:'+C+Q+'|los '+DIAS_RE+'\\b|los fines de semana|(?:de )?'+DIAS_RE+' a '+DIAS_RE+'\\b|a diario|diariamente|semanalmente|mensualmente|el (?:primer|ultimo|dia) .{1,20}de cada mes|a las? \\d.{0,25}'+C+Q+')').test(n)||
+    new RegExp('\\b(?:'+C+Q+'(?:\\s+por la \\w+)?(?:,?\\s+a las? \\d[^,;]{0,25})?|a diario|diariamente|semanalmente|mensualmente)\\s*[.!]?$').test(n)}
+// Dice otro día u otra hora, y se va a hacer ahora mismo.
+function otroDia(s){return !parseSched(s)&&new RegExp('^\\s*(?:hoy|manana|pasado manana|esta tarde|esta noche|el (?:proximo )?(?:'+DIAS_RE+'|(?:dia )?\\d{1,2}))\\b[^:.;]{0,30}\\ba las? \\d').test(norm(s))}
 function diasTxt(ds){if(ds.length===7)return 'Cada día';if(ds.join()==='1,2,3,4,5')return 'Cada día laborable';var L=ds.slice().sort(function(a,b){return (a+6)%7-(b+6)%7}).map(function(d){return DNS[d]});return 'Cada '+(L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0])}
 // </horario>
 function routines(){
@@ -1661,7 +1688,11 @@ var API_OPS={toast:function(m){toast(m)},quitar:function(id){del('tasks',id)},es
   actualizar:function(id,c,m){var x=clone(S.tasks[id]);if(!x.id)return;var dif=Object.keys(c).some(function(k){return c[k]===null?k in x:JSON.stringify(x[k])!==JSON.stringify(c[k])});if(!dif)return;Object.keys(c).forEach(function(k){if(c[k]===null)delete x[k];else x[k]=c[k]});if(m)lg(x,m);put('tasks',id,x)},
   importarPieza:function(pid,padre,e,st){var x=S.tasks[pid];if(x&&x.status===st)return;var o=x?clone(x):{id:pid,parent:padre,piece:1,apiLectura:1,agent:A.some(function(a){return a.id===e.responsable})?e.responsable:'ceo',title:e.titulo,text:e.titulo,created:now(),log:[{t:now(),m:'Pieza que llega de la API'}]};o.status=st;o.api={id:e.id,estado:e.estado,tarea:1};put('tasks',pid,o)},
   importar:function(e,st){var id='api-'+e.id;if(S.tasks[id])return id;put('tasks',id,{id:id,title:e.titulo,text:e.descripcion||e.titulo,status:st,agent:'ceo',risk:e.riesgo,created:e.creado_en,apiLectura:1,api:{id:e.id,estado:e.estado,version:e.version},question:st==='preg'?'Este encargo se creó fuera de esta oficina (API). Revísalo antes de seguir.':'',log:[{t:now(),m:'Llega de la API en estado '+e.estado}]});return id}};
-function render(){renderFloor();renderFeed();fillProjSel();renderDeptMetrics();if(O3)O3.sync();document.getElementById('nApr').textContent=cnt(function(t){return !t.piece&&(t.status==='aprob'||t.status==='preg')&&!pospuesta(t)})||'';document.getElementById('nDec').textContent=Object.values(S.decisions).filter(function(d){return d.estado==='propuesta'}).length||'';var ae=document.activeElement;if(cur.view&&!(ae&&q('full').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!aMedioEscribir())cur.view()}
+// Volver a pintar la pantalla abierta no mueve lo que se está leyendo: mientras un agente trabaja llega un cambio cada pocos
+// segundos, y en un proyecto, Proyectos, Clientes o la agenda del móvil la lista volvía arriba (R14).
+function repinta(){var f=document.getElementById('full'),v=cur.view,Z='.db,.clg,.ag2',Y=[].map.call(f.querySelectorAll(Z),function(e){return e.scrollTop});v();
+  if(cur.view===v)f.querySelectorAll(Z).forEach(function(e,i){if(Y[i]&&!e.scrollTop)e.scrollTop=Y[i]})}
+function render(){renderFloor();renderFeed();fillProjSel();renderDeptMetrics();if(O3)O3.sync();document.getElementById('nApr').textContent=cnt(function(t){return !t.piece&&(t.status==='aprob'||t.status==='preg')&&!pospuesta(t)})||'';document.getElementById('nDec').textContent=Object.values(S.decisions).filter(function(d){return d.estado==='propuesta'}).length||'';var ae=document.activeElement;if(cur.view&&!(ae&&q('full').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!aMedioEscribir())repinta()}
 // Lo que llega de la base repinta la pantalla: si hay un texto sin enviar, espera (R7).
 function aMedioEscribir(){return [].some.call(q('full').querySelectorAll('textarea,input[type=text],input:not([type])'),function(e){return e.value.trim()&&e.value!==e.defaultValue})}
 // Trabajo hecho fuera de esta página (t.ext = 'chat' o 'programada'): lo escribe Claude en la base de datos y aquí solo se enseña, nunca se ejecuta.
@@ -1720,7 +1751,7 @@ function openDrawer(html){var d=document.getElementById('drawer');if(!d.classLis
 function openFull(html,view){var f=document.getElementById('full');if(q('drawer').classList.contains('on')){q('drawer').classList.remove('on');cur.agent=null;cur.task=null}f.classList.remove('behind');f.innerHTML=html;f.classList.add('on');document.getElementById('ov').classList.remove('on');cur.view=view||null}
 function closeAll(){var ae=document.activeElement;if(ae&&ae.blur&&(q('drawer').contains(ae)||q('full').contains(ae)))ae.blur();document.getElementById('drawer').classList.remove('on');document.getElementById('full').classList.remove('on');document.getElementById('ov').classList.remove('on');cur.view=null;cur.agent=null;cur.task=null}
 function closeDrawer(){var d=q('drawer'),f=q('full');if(d.contains(document.activeElement))document.activeElement.blur();d.classList.remove('on');cur.agent=null;cur.task=null;
-  if(f.classList.contains('on')){f.classList.remove('behind');if(cur.view)cur.view()}q('ov').classList.remove('on');var e=VUELVE&&document.querySelector(VUELVE);VUELVE=null;if(e)e.focus({preventScroll:true})}
+  if(f.classList.contains('on')){f.classList.remove('behind');if(cur.view)repinta()}q('ov').classList.remove('on');var e=VUELVE&&document.querySelector(VUELVE);VUELVE=null;if(e)e.focus({preventScroll:true})}
 function closeFull(){setNav('bAg');setTimeout(start3D,0);var f=q('full');if(f.contains(document.activeElement))document.activeElement.blur();f.classList.remove('on','behind');cur.view=null;if(!q('drawer').classList.contains('on'))q('ov').classList.remove('on')}
 function closeTop(){if(q('drawer').classList.contains('on'))closeDrawer();else if(q('full').classList.contains('on'))closeFull();else closeAll()}
 document.getElementById('ov').onclick=closeTop;
@@ -1909,8 +1940,9 @@ async function chatSend(a,v){
     chatPush(id,{role:'assistant',content:'Rehago «'+last.title+'» con tu corrección.',task:last.id});revise(last.id,m[1].trim());return reopen(id)}
   if(a.lead&&/^(prepara|preparar|configura|set ?up)\b/.test(n))return startInterview(a);
   if(a.lead&&/^rutinas?\b/.test(n)){var rr=routines().filter(function(r){return ag(r.ag).dep===a.dep});chatPush(id,{role:'assistant',content:rr.length?rr.map(function(r){var nx=nextDue(r);return '- **'+r.name+'** · '+ag(r.ag).n+' · '+diasTxt(r.days).toLowerCase()+' a las '+r.h+(r.active?(nx?' · próxima en '+inTxt(nx-new Date()):''):' · en pausa')}).join('\n')+'\n\nPuedes decir **pausa**, **reanuda**, **ejecuta** o **borra** y unas palabras del nombre.':'Este departamento no tiene rutinas. Escribe en la barra de encargos, por ejemplo, "cada lunes a las 9, …".'});return reopen(id)}
-  if(a.lead&&(m=n.match(/^(pausa|reanuda|ejecuta|borra)\s+(.+)/))){var rt=routines().filter(function(r){return ag(r.ag).dep===a.dep}).find(function(r){return norm(r.name).indexOf(m[2].trim())>-1});
-    if(!rt)chatPush(id,{role:'assistant',content:'No encuentro esa rutina. Escribe **rutinas** para ver la lista.'});
+  if(a.lead&&(m=n.match(/^(pausa|reanuda|ejecuta|borra)\s+(.+)/))){var rt=routines().filter(function(r){return ag(r.ag).dep===a.dep}).filter(function(r){return norm(r.name).indexOf(m[2].trim())>-1}),varias=rt.length>1&&rt;rt=rt[0];
+    if(varias)chatPush(id,{role:'assistant',content:'Hay '+varias.length+' que se llaman parecido: '+varias.map(function(r){return '«'+r.name+'»'}).join(', ')+'. Dime cuál con más palabras del nombre. No he tocado ninguna.'});
+    else if(!rt)chatPush(id,{role:'assistant',content:'No encuentro esa rutina. Escribe **rutinas** para ver la lista.'});
     else{if(m[1]==='pausa')setRoutine(rt,{active:false});if(m[1]==='reanuda')setRoutine(rt,{active:true});if(m[1]==='ejecuta')runRoutine(rt,false);if(m[1]==='borra')setRoutine(rt,{deleted:true});chatPush(id,{role:'assistant',content:'Hecho: '+{pausa:'pausada',reanuda:'reanudada',ejecuta:'en marcha',borra:'borrada'}[m[1]]+' «'+rt.name+'».'})}
     return reopen(id)}
   if(!S.sample){chatPush(id,{role:'assistant',content:'Modo demostración: sin Claude no puedo responder. Si me lo preguntaras de verdad, leería: '+(BRN?search(v,3).map(function(i){return '`'+refLabel(i)+'`'}).join(', '):'el resumen del repositorio')+'.'});return reopen(id)}
@@ -2090,7 +2122,7 @@ function docGraph(did){var k=gDocKey(did);if(!k)return '';var seen={},L=[];
   return '<p class="sec">En el grafo ('+L.length+')</p><ul class="fx">'+L.slice(0,24).map(function(x){var e=x[0];return '<li>'+(e[4]?esc(e[1])+' →':'← '+esc(e[1]))+' '+esc(gLabel(e[0]))+' <span class="hint">('+x[1]+' · '+e[3]+(e[3]!=='EXTRACTADA'?' '+String(e[2]).replace('.',','):'')+')</span></li>'}).join('')+'</ul>'}
 function grafoPanel(){if(!GR)return '';var g=GR.g,L=function(i){return esc(g.nodos[i][2])};
   var h='<p class="sec">Grafo de conocimiento</p><p class="hint" style="margin-top:0">'+g.nodos.length+' nodos (decisiones, procesos, agentes, fuentes…) y '+g.aristas.length.toLocaleString('es-ES')+' relaciones: EXTRACTADAS (escritas en la fuente), INFERIDAS (mismo tema, con puntuación) y AMBIGUAS (para revisar). Informe completo: <code>knowledge/grafo/INFORME.md</code>.</p>';
-  h+='<p class="sec">Camino entre dos cosas</p><div class="row" style="gap:6px"><input id="gA" placeholder="Ej.: D-011" value="'+esc(GPATH.a)+'" style="flex:1;min-width:0"><input id="gB" placeholder="Ej.: Experto en sanidad privada" value="'+esc(GPATH.b)+'" style="flex:1;min-width:0"><button class="btn sm" type="button" id="gGo">Ver</button></div><div id="gOut"></div>';
+  h+='<p class="sec">Camino entre dos cosas</p><div class="row" style="gap:6px"><input id="gA" aria-label="Primera cosa que se quiere relacionar" placeholder="Ej.: D-011" value="'+esc(GPATH.a)+'" style="flex:1;min-width:0"><input id="gB" aria-label="Segunda cosa que se quiere relacionar" placeholder="Ej.: Experto en sanidad privada" value="'+esc(GPATH.b)+'" style="flex:1;min-width:0"><button class="btn sm" type="button" id="gGo">Ver</button></div><div id="gOut"></div>';
   h+='<details class="skd"><summary><b>Nodos centrales</b></summary><ol class="fx">'+g.centrales.slice(0,10).map(function(c){return '<li>'+L(c[0])+' · '+c[1]+' conexiones</li>'}).join('')+'</ol></details>';
   h+='<details class="skd"><summary><b>Comunidades de temas ('+g.comunidades.length+')</b></summary><ul class="fx">'+g.comunidades.map(function(c){return '<li><b>'+esc(c.etiqueta)+'</b> · '+c.n+' nodos · cohesión '+String(c.cohesion).replace('.',',')+'</li>'}).join('')+'</ul></details>';
   h+='<details class="skd"><summary><b>Puentes entre temas</b></summary><ul class="fx">'+g.puentes.map(function(p){return '<li>'+L(p[0])+' · une '+(p[2].length+1)+' comunidades</li>'}).join('')+'</ul></details>';
@@ -2128,7 +2160,7 @@ function openBrain(opt){
     }else{
       var res=qtxt&&BRN?search(qtxt,8):[];
       side='<p class="sec" style="margin-top:0">Qué es</p><p>El cerebro es el repositorio <b>empresa-ia</b>: '+(BRN?BRN.docs.length+' documentos troceados en '+BRN.chunks.length+' secciones, con '+BRN.links.length+' enlaces. Generado el '+BRN.built.split('-').reverse().join('/')+'.':'no se ha podido cargar; los agentes usan solo el resumen fijo.')+' Antes de trabajar, cada agente recibe las secciones que mejor encajan con su encargo. Los cuadrados de colores de abajo son entregas.</p>'+
-      (BRN?'<p class="sec">Buscar en el cerebro</p><input type="text" id="bq" placeholder="Lo mismo que harían los agentes: escribe un tema" value="'+esc(qtxt)+'">'+(qtxt?'<div style="margin-top:8px">'+(res.map(function(i){return '<button type="button" class="tag lnk" data-ch="'+i+'">'+esc(refLabel(i))+'</button>'}).join('')||'<p class="hint">Nada encaja.</p>')+'</div>':''):'')+
+      (BRN?'<p class="sec">Buscar en el cerebro</p><input type="text" id="bq" aria-label="Buscar en el cerebro" placeholder="Lo mismo que harían los agentes: escribe un tema" value="'+esc(qtxt)+'">'+(qtxt?'<div style="margin-top:8px">'+(res.map(function(i){return '<button type="button" class="tag lnk" data-ch="'+i+'">'+esc(refLabel(i))+'</button>'}).join('')||'<p class="hint">Nada encaja.</p>')+'</div>':''):'')+
       grafoPanel()+'<p class="sec">Leyenda</p><p><span class="tag"><i class="lg" style="background:var(--ink)"></i>Raíz</span><span class="tag"><i class="lg" style="background:var(--accent)"></i>docs/</span><span class="tag"><i class="lg" style="background:var(--wine)"></i>Atlas</span><span class="tag"><i class="lg" style="background:var(--ochre)"></i>Fuentes</span><span class="tag"><i class="lg" style="background:var(--ink-muted)"></i>Otros</span></p><p class="hint">Se pone al día cada vez que se publica la oficina. No están los documentos que son solo de los socios, y lo que se hace aquí no se copia solo a GitHub.</p>';
     }
     var f=q('full');
@@ -2153,8 +2185,10 @@ function openBrain(opt){
 // ---------- Decisiones ----------
 var DEC_TXT='';
 function openDecisions(selId){
-  var sel=selId||null,clave=function(d){return (d.src==='repo'?'repo:':'')+d.id};
+  // Desde los centros llega «D-064» a secas: si no es una propuesta de la oficina, es la del repositorio (R14).
+  var sel=selId?(S.decisions[selId]||/^repo:/.test(selId)?'':'repo:')+selId:null,ira=!!sel,clave=function(d){return (d.src==='repo'?'repo:':'')+d.id};
   var draw=function(){
+    var ls=q('full').querySelector('.declist'),y=ls?ls.scrollTop:0;
     var all=decAll(),today=new Date(new Date().toDateString());
     var h='<div class="dh"><div><h2>Decisiones</h2><small>Lo decidido en Esclusa, lo que propone la oficina y lo que tiene fecha</small></div><button class="btn x" id="cx" type="button">Cerrar</button></div><div class="decwrap"><div class="declist">';
     if(BRN&&BRN.pending.length)h+='<p class="sec" style="margin-top:0">Pendientes con fecha límite</p><table class="pt"><tr><th>Decisión</th><th>Quién</th><th>Antes de</th><th></th></tr>'+(BRN?BRN.pending:[]).map(function(p,i){var dd=pendDate(p[2]),days=dd?Math.round((dd-today)/864e5):null;return '<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td><td><span class="due'+(days!=null&&days<0?' late':days!=null&&days<=7?' soon':'')+'">'+esc(p[2])+(days!=null?' · '+(days<0?'hace '+(-days)+' días':days===0?'hoy':'en '+days+' días'):'')+'</span></td><td><button class="btn sm" type="button" data-prep="'+i+'">Preparar</button></td></tr>'}).join('')+'</table>';
@@ -2166,8 +2200,8 @@ function openDecisions(selId){
       else h+='<p class="hint"><a href="'+GH+'DECISIONS.md" target="_blank" rel="noopener">Ver DECISIONS.md en GitHub</a></p>';
     }else h+='<p class="hint">Elige una decisión para verla. El agente Registro de decisiones redacta propuestas desde cualquier entrega ("Proponer como decisión") o desde aquí.</p>';
     h+='<p class="sec">Nueva propuesta</p><textarea id="dTxt" aria-label="La decisión y su motivo" placeholder="Qué se ha decidido o se quiere decidir, y por qué"></textarea><div class="row" style="margin-top:6px"><button class="btn p" type="button" id="dAdd">Redactar propuesta</button></div></div></div>';
-    var f=q('full');f.innerHTML=h;
-    
+    var f=q('full');f.innerHTML=h;ls=f.querySelector('.declist');var on=f.querySelector('.decrow.on');
+    ls.scrollTop=ira&&on?on.offsetTop-ls.offsetTop-60:y;ira=false; // la lista se queda donde estaba al elegir una o al llegar datos (R14)
     f.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){sel=b.dataset.d;draw()}});
     f.querySelectorAll('[data-t2]').forEach(function(b){b.onclick=function(e){e.preventDefault();openTask(b.dataset.t2)}});
     f.querySelectorAll('[data-prep]').forEach(function(b){b.onclick=function(){var p=BRN.pending[+b.dataset.prep];closeAll();addTask('Prepara la decisión pendiente "'+p[0]+'" (responsable: '+p[1]+', antes del '+p[2]+'): opciones, pros y contras de cada una, qué recomiendas y qué hay que preguntar o confirmar antes de decidir. No decides tú: lo deciden los socios.',{});toast('Encargado al CEO')}});
@@ -2413,7 +2447,7 @@ function openProject(id,tab){
   var vista=function(){if(tab==='docs'&&UPS.up2&&UPS.up2.docs.length)return;draw()};vista.pj=id;openFull('',vista);draw();
 }
 async function planProject(id){
-  if(PLANEANDO[id])return;PLANEANDO[id]=1;var pinta=function(){if(cur.view&&cur.view.pj===id)cur.view()};pinta();
+  if(PLANEANDO[id])return;PLANEANDO[id]=1;var pinta=function(){if(cur.view&&cur.view.pj===id)repinta()};pinta();
   try{await hazPlan(id)}finally{delete PLANEANDO[id];pinta()}
 }
 async function hazPlan(id){
@@ -2574,7 +2608,8 @@ q('rDays').innerHTML='<option value="1,2,3,4,5">Cada día laborable</option><opt
 function hint(){var v=q('tTxt').value,sc=parseSched(v),rep=q('tRep').getAttribute('aria-pressed')==='true',h=q('tHint');
   if(sc&&sc.task)h.innerHTML='<b>Rutina:</b> '+diasTxt(sc.days).toLowerCase()+' a las '+sc.h+' · «'+esc(sc.task.slice(0,80))+'». Sale con la oficina abierta a esa hora, o al abrirla ese mismo día.';
   else if(rep)h.innerHTML='<b>Rutina:</b> '+esc(q('rDays').selectedOptions[0].textContent.toLowerCase())+' a las '+esc(q('rH').value||'09:00')+'. Sale con la oficina abierta a esa hora, o al abrirla ese mismo día.';
-  else if(sinHora(v))h.innerHTML='<b>Así se hace una sola vez.</b> Para que se repita, di el día y la hora: «cada lunes a las 9, …». O pulsa Repetir.';
+  else if(sinHora(v))h.innerHTML='<b>Así se hace una sola vez.</b> Para que se repita, empieza por el día y una hora: «cada lunes a las 9, …». O pulsa Repetir.';
+  else if(otroDia(v))h.innerHTML='<b>Así se hace ahora, no a esa hora.</b> Para dejarlo para un día, elige el día en Agenda.';
   else if(wantsTeam(v)||q('tTeam').getAttribute('aria-pressed')==='true')h.innerHTML='<b>En equipo:</b> el jefe del departamento lo reparte entre su equipo y une las piezas.';
   else h.textContent='El CEO lee el encargo, consulta el cerebro, decide (seguir, preguntar, escalar, rechazar o derivar) y elige al agente. Calidad lo repasa una vez y te llega terminado. Se hace con esta página abierta: si la cierras, sigue donde se quedó cuando vuelvas. Escribe "cada lunes a las 9, …" para una rutina.';
   q('tTxt').style.height='auto';q('tTxt').style.height=Math.min(220,Math.max(70,q('tTxt').scrollHeight))+'px';}

@@ -11,9 +11,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Habilidades de los agentes y Jefe comercial]] (115 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (113 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Registro de fuentes y Esclusa · empresa-IA]] (111 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (96 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (111 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Registro de fuentes y Esclusa · empresa-IA]] (107 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (102 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (80 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (74 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (60 nodos)

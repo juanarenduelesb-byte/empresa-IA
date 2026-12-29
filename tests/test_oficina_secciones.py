@@ -141,3 +141,37 @@ def test_lo_que_leyo_un_encargo_no_cambia_con_el_cerebro():
     var t={read:[0,7],leido:['docs/a.md › Una','docs/ya-no-esta.md › Dos']};
     console.log(JSON.stringify([leidos(t),leidos({read:[0,1]}),nLeidos({read:[0,1]})]))"""
     assert _node(guion) == [[{"n": "docs/a.md › Una", "i": 1}, {"n": "docs/ya-no-esta.md › Dos", "i": -1}], [], 2]
+
+
+@con_node
+def test_se_entienden_mas_formas_de_decir_una_rutina():
+    """R14: «cada mañana a las 9» se hacía una sola vez, en el momento, y sin decirlo."""
+    todos, laborables = [0, 1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5]
+    casos = {
+        "cada mañana a las 9, haz un informe": (todos, "09:00"),
+        "todas las tardes a las 5 haz un informe": (todos, "17:00"),
+        "cada noche a las 10 haz un informe": (todos, "22:00"),
+        "diariamente a las 8:15, haz un informe": (todos, "08:15"),
+        "los fines de semana a mediodía haz un informe": ([0, 6], "12:00"),
+        "de lunes a jueves a las 9 haz un informe": ([1, 2, 3, 4], "09:00"),
+        "de sábado a martes a las 9 haz un informe": ([0, 1, 2, 6], "09:00"),
+        "cada lunes por la tarde a las 5, haz un informe": ([1], "17:00"),
+        "cada lunes a las 12 del mediodía, haz un informe": ([1], "12:00"),
+        "de lunes a viernes a las 9, haz un informe": (laborables, "09:00"),
+    }
+    assert _horario("parseSched(f)", list(casos)) == [
+        {"days": d, "h": h, "task": "haz un informe"} for d, h in casos.values()]
+
+
+@con_node
+def test_lo_que_se_hara_una_sola_vez_o_ahora_se_avisa():
+    repite = ["haz un informe cada lunes a las 9", "haz un informe todos los viernes a las 5 de la tarde",
+              "los lunes haz un informe", "a las 9 cada lunes haz un informe", "cada 15 días haz un informe",
+              "el primer lunes de cada mes haz un informe", "cada lunes a las 9 y a las 17 haz un informe",
+              "cada lunes a las 9 y los jueves a las 10 haz un informe"]
+    assert _horario("[parseSched(f),sinHora(f)]", repite) == [[None, True]] * len(repite)
+    otro = ["mañana a las 9 haz un informe", "el lunes a las 9 haz un informe", "el 15 de enero a las 9 haz un informe"]
+    assert _horario("[parseSched(f),otroDia(f)]", otro) == [[None, True]] * len(otro)
+    nada = ["haz un informe a las 9", "mañana tengo una reunión: haz un guion", "prepara el plan de cada departamento",
+            "los clientes que llaman a las 9 son muchos: propón algo", "haz un informe del mes"]
+    assert _horario("[parseSched(f),sinHora(f),otroDia(f)]", nada) == [[None, False, False]] * len(nada)

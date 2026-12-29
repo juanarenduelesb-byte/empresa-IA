@@ -47,6 +47,26 @@ const ENSAYOS = {
     await clic(p, `#full [data-rdel="${id}"]`); await suelta(p); await o.reparte('tasks'); await pausa(80); await clic(p, `#full [data-rdel="${id}"]`); await pausa(80); pide(o.col('routines')[id].deleted, 'si la agenda se repinta, el segundo toque no borra');
   },
   'rutina sin hora: avisa de que se hace una sola vez': async o => { const p = await o.abre(); await pon(p, '#tTxt', 'cada lunes prepara un informe'); pide(/una sola vez/.test(await p.evaluate(() => document.getElementById('tHint').textContent)), 'no avisa'); },
+  'rutinas por chat: «borra» con dos que se llaman parecido no borra ninguna': async o => {
+    for (const i of [1, 2]) o.col('routines')['u' + i] = { id: 'u' + i, custom: true, name: 'Resumen inventado ' + i, ag: 'ceo', days: [1], h: '09:00', task: 'x', active: true, last: '', created: INICIO.toISOString() };
+    const p = await o.abre(); await agente(p, 'ceo', 'chat'); for (const [t, q] of [['borra resumen', 0], ['borra resumen inventado 2', 1]]) { await pon(p, '#cin', t); await clic(p, '#csend'); await pausa(200); const b = propias(o).filter(r => r.deleted); pide(b.length === q && b.every(r => r.id === 'u2'), t + ': ' + JSON.stringify(b.map(r => r.name))); }
+  },
+  'sin el cerebro cargado no se inventa el número de una decisión': async o => {
+    o.cerebro = ''; o.responde = q => /Redacta una entrada para DECISIONS/.test(q) ? { titulo: 'Algo', decision: 'd', motivo: 'm', impacto: 'i' } : undefined; const p = await o.abre(); await clic(p, '#bDec'); await pon(p, '#dTxt', 'Una'); await clic(p, '#dAdd'); await pausa(400);
+    pide(!o.col('decisions')['D-001'], 'la llama D-001, que ya existe'); pide(o.col('decisions')['D-PEND-1'], 'no la guarda');
+  },
+  'desde un centro se abre la decisión elegida, y la lista no vuelve arriba': async o => {
+    o.cerebro = CEREBRO; const p = await o.abre(); await pausa(500); await clic(p, '#bProj'); await clic(p, '#full [data-ce=ing]'); await clic(p, '#full [data-cs=decisiones]'); await clic(p, '#full [data-dd]');
+    pide(await p.evaluate(() => !!document.querySelector('.decrow.on') && !!document.getElementById('full').querySelector('.decside h3')), 'no se abre ninguna');
+    const [a, b] = await p.evaluate(() => { const y = () => document.querySelector('.declist').scrollTop, L = [...document.querySelectorAll('.decrow')]; L[L.length - 5].scrollIntoView(); const a = y(); L[L.length - 5].click(); return [a, y()]; }); pide(a > 200 && Math.abs(a - b) < 5, `salta de ${a} a ${b}`);
+  },
+  'mientras un agente trabaja, lo que se está leyendo no vuelve arriba': async o => {
+    for (let i = 0; i < 40; i++) o.col('tasks')['t' + i] = { id: 't' + i, de: 'juan', agent: 'pmo', project: 'py', title: 'Encargo inventado ' + i, text: 'x', status: 'hecha', created: INICIO.toISOString(), done: INICIO.toISOString(), result: 'Hecho', log: [] };
+    for (let i = 0; i < 30; i++) o.col('projects')['p' + i] = { id: 'p' + i, name: 'Proyecto ' + i, client: 'Cliente inventado ' + i, objective: 'x', status: 'abierto', risk: 'bajo', created: INICIO.toISOString() };
+    o.col('projects').py = { id: 'py', name: 'Inventado', client: 'Nadie', objective: 'x', status: 'abierto', risk: 'bajo', created: INICIO.toISOString() };
+    const p = await o.abre(), mira = async (n, s) => { await p.evaluate(s => { document.querySelector(s).scrollTop = 150; }, s); await o.reparte('tasks'); await pausa(60); const y = await p.evaluate(s => document.querySelector(s).scrollTop, s); pide(y === 150, n + ' salta a ' + y); };
+    await clic(p, '#bCli'); await mira('Clientes', '#full .clg'); await clic(p, '#bProj'); await mira('Proyectos', '#full .db'); await clic(p, '#full [data-pj=py]'); await p.evaluate(() => [...document.querySelectorAll('#full button')].find(b => /^Encargos/.test(b.textContent)).click()); await mira('Un proyecto', '#full .db');
+  },
   'agenda: la hora elegida no vuelve sola a las 9': async o => {
     const p = await o.abre(); await clic(p, '#bCal'); await clic(p, '[data-day="2027-01-13"]'); await pon(p, '#sT', 'Haz un informe inventado'); await pon(p, '#sH', '17:30'); await suelta(p); await o.reparte('tasks'); await pausa(100);
     pide(await vale(p, '#sH') === '17:30', 'vuelve a ' + await vale(p, '#sH')); await clic(p, '#sAdd'); await o.pasa(1); const [t] = o.tareas(); pide(t.status === 'prog' && t.when === '2027-01-13T16:30:00.000Z', t.when);

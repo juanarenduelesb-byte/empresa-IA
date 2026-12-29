@@ -74,6 +74,27 @@ const ENSAYOS = {
     pide(D().version === 2 && D().spec.secciones.length === N && D().spec.secciones[2].titulo === 'Tercero, cambiado' && marcas(JSON.stringify(D().spec)) === N - 1, 'el cambio pierde lo demás'); pide(/cambiado por el socio/.test(D().spec.resumen), 'no cambia el resumen');
     await clic(p, '#bBoard'); await clic(p, `#full [data-t="${t.id}"]`); await p.fill('#rev', 'Más directo'); await clic(p, '#bRev'); await o.pasa(3); pide(marcas(ult('trabajo')) === N, 'para corregir se lee ' + marcas(ult('trabajo')));
   },
+  'si la base deja de mandar cambios, vuelve sola al volver la conexión': async o => {
+    const p = await abre(o, 'muere'); await p.evaluate(() => window.__matar.forEach(f => f())); await pausa(50); pide(/dejado de recibir/.test(await aviso(p)), 'se calla');
+    await p.evaluate(() => window.dispatchEvent(new Event('online'))); await pausa(200); pide(!await aviso(p), 'sigue el aviso'); await o.encarga(await abre(o, 'normal'), 'Haz un informe inventado'); await o.pasa(1);
+    await clic(p, '#bBoard'); pide(/Informe inventado/.test(await texto(p, '#full')), 'no recibe lo de otra página');
+  },
+  // R14: un solo reintento al segundo no bastaba. En un corte de medio minuto el cambio se deshacía sin decirlo.
+  'un corte de medio minuto no deshace lo que se acaba de cambiar, y se dice': async o => {
+    o.col('decisions')['D-900'] = { id: 'D-900', t: 'Decisión inventada', fecha: '2027-01-12', decision: 'd', motivo: 'm', impacto: 'i', estado: 'propuesta', src: 'oficina' };
+    const p = await abre(o, 'normal'); await clic(p, '#bDec'); await clic(p, '[data-d="D-900"]'); o.fallaGuardar = () => true; await clic(p, '#dOk'); await o.pasa(.2); await o.reparte('decisions'); await pausa(100);
+    pide(/no está guardado/.test(await aviso(p)), 'no lo dice: ' + await aviso(p)); pide(/Aceptada/.test(await texto(p, '#full')), 'el aviso de la base deshace el cambio');
+    o.fallaGuardar = null; await o.pasa(1); pide(o.col('decisions')['D-900'].estado === 'aceptada', 'no se guarda al volver'); pide(!await aviso(p), 'el aviso se queda: ' + await aviso(p));
+  },
+  'si el corte no acaba, se dice que no se ha guardado': async o => {
+    const p = await abre(o, 'normal'); await p.evaluate(() => { window.__dichos = []; new MutationObserver(() => window.__dichos.push(document.getElementById('toast').textContent)).observe(document.getElementById('toast'), { childList: true, characterData: true, subtree: true }); });
+    o.fallaGuardar = () => true; await o.encarga(p, 'Haz un informe inventado'); await o.pasa(2); pide((await p.evaluate(() => window.__dichos)).some(x => /No se ha podido guardar/.test(x)), 'se calla'); pide(await p.evaluate(() => document.getElementById('tTxt').value) === 'Haz un informe inventado', 'pierde el texto'); pide(!o.tareas().length && !o.cuenta('trabajo'), 'trabaja sin haberlo guardado');
+  },
+  'borrar con la base cortada: se borra al volver, y si no puede lo dice y no lo quita': async o => {
+    for (const i of [1, 2]) o.col('tasks')['t' + i] = { ...hecha(i, 200), status: 'rech' }; const p = await abre(o, 'normal'), borra = async id => { await clic(p, '#bBoard'); await clic(p, `#full [data-t="${id}"]`); await clic(p, '#drawer #bDel'); await clic(p, '#drawer #bDel'); };
+    o.fallaGuardar = () => true; await borra('t1'); await o.pasa(.2); o.fallaGuardar = null; await o.pasa(1); pide(!o.col('tasks').t1, 'vuelve');
+    o.fallaGuardar = () => true; await borra('t2'); await o.pasa(2); await clic(p, '#bBoard'); pide(o.col('tasks').t2 && await p.evaluate(() => !!document.querySelector('#full [data-t="t2"]')), 'lo da por borrado');
+  },
   'con 1.500 encargos se puede trabajar': async o => {
     for (let i = 0; i < 1500; i++) o.col('tasks')['t' + i] = hecha(i, 6000);
     const p = await abre(o, 'normal'), mide = f => p.evaluate(async f => { const t = performance.now(); eval(f); document.body.offsetHeight; return performance.now() - t; }, f); const T = {};

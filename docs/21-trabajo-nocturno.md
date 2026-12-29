@@ -69,7 +69,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - [x] AG3 · **La #27, limpia para poder aceptarla:** que al fusionarla la oficina solo reciba fichas examinadas. Decir en docs/42 qué fichas cambian de verdad para Juan y comprobar que la oficina abre y trabaja con ellas. Se deja abierta.
 
 ### Cierre
-- [ ] I · Tanda de las 07:40. Prueba la oficina publicada entera, escribe `docs/informes/2026-12-29.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué decide Juan) y sube los datos del panel. Todo antes de las 09:15.
+- [~] (en curso, cierre, 29/12 07:42) I · Tanda de las 07:40. Prueba la oficina publicada entera, escribe `docs/informes/2026-12-29.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué decide Juan) y sube los datos del panel. Todo antes de las 09:15.
 
 ### Cuando la lista esté hecha
 - [ ] R · Repaso de lo hecho esta noche en la oficina, por alguien que no lo hizo, intentando romperlo.

@@ -51,6 +51,12 @@ const ENSAYOS = {
     for (const i of [1, 2]) o.col('routines')['u' + i] = { id: 'u' + i, custom: true, name: 'Resumen inventado ' + i, ag: 'ceo', days: [1], h: '09:00', task: 'x', active: true, last: '', created: INICIO.toISOString() };
     const p = await o.abre(); await agente(p, 'ceo', 'chat'); for (const [t, q] of [['borra resumen', 0], ['borra resumen inventado 2', 1]]) { await pon(p, '#cin', t); await clic(p, '#csend'); await pausa(200); const b = propias(o).filter(r => r.deleted); pide(b.length === q && b.every(r => r.id === 'u2'), t + ': ' + JSON.stringify(b.map(r => r.name))); }
   },
+  // R17: «borra resumen» no se podía cumplir si existía también «Resumen semanal»: no hay más palabras que decir.
+  'rutinas por chat: el nombre exacto basta aunque otra empiece igual': async o => {
+    for (const [i, name] of [[1, 'Resumen'], [2, 'Resumen semanal']]) o.col('routines')['u' + i] = { id: 'u' + i, custom: true, name, ag: 'ceo', days: [1], h: '09:00', task: 'x', active: true, last: '', created: INICIO.toISOString() };
+    const p = await o.abre(); await agente(p, 'ceo', 'chat'); await pon(p, '#cin', 'borra resumen'); await clic(p, '#csend'); await pausa(200);
+    pide(o.col('routines').u1.deleted && !o.col('routines').u2.deleted, 'no borra la que se ha dicho');
+  },
   'sin el cerebro cargado no se inventa el número de una decisión': async o => {
     o.cerebro = ''; o.responde = q => /Redacta una entrada para DECISIONS/.test(q) ? { titulo: 'Algo', decision: 'd', motivo: 'm', impacto: 'i' } : undefined; const p = await o.abre(); await clic(p, '#bDec'); await pon(p, '#dTxt', 'Una'); await clic(p, '#dAdd'); await pausa(400);
     pide(!o.col('decisions')['D-001'], 'la llama D-001, que ya existe'); pide(o.col('decisions')['D-PEND-1'], 'no la guarda');

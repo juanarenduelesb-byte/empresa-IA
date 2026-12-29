@@ -52,6 +52,17 @@ def test_una_rutina_se_entiende_como_se_dice():
 
 
 @con_node
+def test_entre_semana_es_una_rutina_y_cada_primer_lunes_avisa():
+    """R17: las dos se hacían una sola vez, y sin decirlo."""
+    assert _horario("parseSched(f)", ["entre semana a las 9, haz un informe"]) == [
+        {"days": [1, 2, 3, 4, 5], "h": "09:00", "task": "haz un informe"}]
+    frases = ["cada primer lunes a las 9 haz un informe", "entre semana haz un informe",
+              "cada primer borrador, a Calidad"]
+    assert _horario("sinHora(f)", frases) == [True, True, False]
+    assert _horario("parseSched(f)", frases) == [None] * 3
+
+
+@con_node
 def test_lo_que_no_es_una_rutina_no_lo_parece():
     normales = ["Cada día recibimos 50 correos: propón un proceso", "haz un informe a las 9",
                 "cada lunes a las 25 haz algo", "cada lunes haz un informe", ""]

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 43
+miembros: 45
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · knowledge/sectores · Coordinación sectorial y seguros y Legal y privacidad
 
-43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -18,6 +18,7 @@ tags:
 - [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
+- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
@@ -31,6 +32,10 @@ tags:
 - [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
 
 ## Especialistas
 

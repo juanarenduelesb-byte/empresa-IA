@@ -86,6 +86,16 @@ const ENSAYOS = {
     pide(/no está guardado/.test(await aviso(p)), 'no lo dice: ' + await aviso(p)); pide(/Aceptada/.test(await texto(p, '#full')), 'el aviso de la base deshace el cambio');
     o.fallaGuardar = null; await o.pasa(1); pide(o.col('decisions')['D-900'].estado === 'aceptada', 'no se guarda al volver'); pide(!await aviso(p), 'el aviso se queda: ' + await aviso(p));
   },
+  // R17: al volver la conexión se escribía el documento entero tal como estaba antes del corte, encima de lo que otro hubiera guardado.
+  'lo que se quedó sin guardar en un corte no pisa lo que otra persona guardó entretanto': async o => {
+    const d = o.col('decisions')['D-900'] = { id: 'D-900', t: 'Decisión inventada', fecha: '2027-01-12', decision: 'd', motivo: 'm', impacto: 'i', estado: 'propuesta', src: 'oficina', _ts: INICIO.toISOString() };
+    const p = await abre(o, 'normal'); await p.evaluate(() => { window.__dichos = []; new MutationObserver(() => window.__dichos.push(document.getElementById('toast').textContent)).observe(document.getElementById('toast'), { childList: true, characterData: true, subtree: true }); });
+    await clic(p, '#bDec'); await clic(p, '[data-d="D-900"]'); o.fallaGuardar = () => true; await clic(p, '#dOk'); await o.pasa(.2);
+    // Lo de la otra persona ya está en la base, pero el aviso aún no ha llegado aquí: es lo normal al despertar un equipo.
+    o.col('decisions')['D-900'] = { ...d, motivo: 'Motivo de la otra persona', _ts: new Date(+INICIO + 36e5).toISOString() }; o.fallaGuardar = null; await o.pasa(1.5);
+    pide(o.col('decisions')['D-900'].motivo === 'Motivo de la otra persona', 'pisa lo de la otra persona'); pide(/Motivo de la otra persona/.test(await texto(p, '#full')), 'no enseña lo que hay guardado');
+    pide((await p.evaluate(() => window.__dichos)).some(x => /Alguien ha cambiado lo mismo/.test(x)), 'no lo dice'); pide(!await aviso(p), 'el aviso se queda');
+  },
   'si el corte no acaba, se dice que no se ha guardado': async o => {
     const p = await abre(o, 'normal'); await p.evaluate(() => { window.__dichos = []; new MutationObserver(() => window.__dichos.push(document.getElementById('toast').textContent)).observe(document.getElementById('toast'), { childList: true, characterData: true, subtree: true }); });
     o.fallaGuardar = () => true; await o.encarga(p, 'Haz un informe inventado'); await o.pasa(2); pide((await p.evaluate(() => window.__dichos)).some(x => /No se ha podido guardar/.test(x)), 'se calla'); pide(await p.evaluate(() => document.getElementById('tTxt').value) === 'Haz un informe inventado', 'pierde el texto'); pide(!o.tareas().length && !o.cuenta('trabajo'), 'trabaja sin haberlo guardado');

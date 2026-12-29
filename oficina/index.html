@@ -672,14 +672,17 @@ function cabe(col,o){if(pesa(o)<=TOPE)return true;
 var CONECTA=null;
 // Un corte pasajero no se lleva lo hecho: se vuelve a guardar durante un minuto largo, y mientras tanto se dice (R3 y R14).
 // Con un solo reintento al segundo, un corte de medio minuto deshacía el cambio sin avisar cuando llegaba el siguiente dato.
-var SINRED={},ESPERAS=[1,4,10,20,30],NOVALE=/^(invalid_argument|permission_denied|quota_exceeded|revoked|not_granted|capability_disabled|capability_removed|transform_error)$/;
+var SINRED={},ESPERAS=[1,4,10,20,30],NOVALE=/^(invalid_argument|permission_denied|quota_exceeded|revoked|not_granted|capability_disabled|capability_removed|transform_error|pisa)$/;
 async function insiste(key,f,sobra){
   try{for(var i=0;;i++){
     if(i&&sobra())throw {code:'borrado'};
-    try{return await f()}catch(e){if(i>=ESPERAS.length||e&&NOVALE.test(e.code))throw e;if(i){SINRED[key]=1;avisa()}}
+    try{return await f(i)}catch(e){if(i>=ESPERAS.length||e&&NOVALE.test(e.code))throw e;if(i){SINRED[key]=1;avisa()}}
     await new Promise(function(si){setTimeout(si,ESPERAS[i]*1000*(.9+Math.random()*.2))})}
   }finally{if(SINRED[key]){delete SINRED[key];avisa()}}
 }
+// Lo que se vuelve a guardar es el documento entero, tal como estaba al cortarse. Si entretanto lo ha cambiado otra persona u
+// otra página (un equipo que se durmió y despierta horas después), se queda lo suyo y se dice; antes se pisaba (R17).
+var VISTO={}; // por documento, las versiones que esta página conoce mientras tiene algo sin guardar
 async function put(col,id,obj){
   if(S.mira){toast(miraTxt());return false}
   if(col==='tasks'&&!obj.id)return false; // lo han borrado mientras se trabajaba en él: escribirlo lo resucitaría vacío (R5)
@@ -687,7 +690,7 @@ async function put(col,id,obj){
   if(col==='tasks'&&!obj.piece){var prev=S.tasks[id];
     if(obj.status==='aprob'&&!(prev&&prev.status==='aprob'&&prev.aprobDesde)){obj.aprobDesde=now();obj.caduca=(obj.api&&obj.api.aprobacion&&obj.api.caduca)||new Date(Date.now()+APROB_CADUCA_H*36e5).toISOString();delete obj.pospuesto}
     else if(obj.status!=='aprob'){delete obj.caduca;if(!prev||prev.status!==obj.status)delete obj.pospuesto}}
-  obj._ts=now();S[col][id]=obj;if(col==='agents'){applyAgents();refreshLabels()}
+  var ya=(S[col][id]||{})._ts;obj._ts=now();S[col][id]=obj;if(col==='agents'){applyAgents();refreshLabels()}
   render();
   if(window.VariosAPI)VariosAPI.guardar(col,obj);
   var key=col+'/'+id,bien=true;
@@ -696,10 +699,14 @@ async function put(col,id,obj){
   if(!S.db){lsSave();return true}
   if(!cabe(col,obj)){toast('Es demasiado largo para guardarlo. Pártelo o súbelo como documento a un proyecto.');return false}
   PEND[key]=(PEND[key]||0)+1;
+  var V=VISTO[key]||(VISTO[key]={ts:{}});V.ts[ya]=V.ts[obj._ts]=1;
   while(writing[key])await writing[key];
   var D_=S.db.collection(col).doc(id),fijo=clone(obj);
-  var p=insiste(key,function(){return D_.set(fijo)},function(){return !S[col][id]}).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){if(S.escribe==null&&!Object.keys(LLEGO).some(function(c){return Object.keys(S[c]).some(function(k){return !PEND[c+'/'+k]})}))soloMira('ver');toast(S.mira?miraTxt():'No se ha podido guardar ese cambio.')}else if(e&&e.code!=='borrado')toast('No se ha podido guardar el último cambio: no hay conexión. Repítelo cuando vuelva.')});
-  writing[key]=p;await p;delete writing[key];if(!--PEND[key])delete PEND[key];return bien;
+  var p=insiste(key,async function(i){if(i)V.duda=1;
+    if(V.duda){var h=await conTope(D_.get(),1e4),dd=h.exists&&h.data();if(dd&&!V.ts[dd._ts])throw {code:'pisa'}}
+    return D_.set(fijo)},function(){return !S[col][id]}).catch(async function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){if(S.escribe==null&&!Object.keys(LLEGO).some(function(c){return Object.keys(S[c]).some(function(k){return !PEND[c+'/'+k]})}))soloMira('ver');toast(S.mira?miraTxt():'No se ha podido guardar ese cambio.')}else if(e&&e.code==='pisa'){var x=null;try{x=await fresco(id,col)}catch(_){}if(x&&S[col][id]&&S[col][id]._ts===fijo._ts){S[col][id]=x;render()}toast('Alguien ha cambiado lo mismo mientras no se podía guardar: se queda lo suyo. Repite tu cambio si hace falta.')}
+    else if(e&&e.code!=='borrado')toast('No se ha podido guardar el último cambio: no hay conexión. Repítelo cuando vuelva.')});
+  writing[key]=p;await p;delete writing[key];if(!--PEND[key]){delete PEND[key];delete VISTO[key]}return bien;
 }
 async function del(col,id){
   if(S.mira){toast(miraTxt());return}
@@ -1078,7 +1085,7 @@ async function pideTurno(id,renueva){
 function dejaTurno(id){delete TURNO[id];if(S.db)try{S.db.collection('turnos').doc(id).acquire({holder:YO_TAB,ttlMs:1000}).catch(function(){})}catch(e){}}
 setInterval(function(){Object.keys(TURNO).forEach(function(id){pideTurno(id,true)})},45000);
 window.addEventListener('pagehide',function(){Object.keys(TURNO).forEach(dejaTurno)});
-async function fresco(id){if(!S.db)return S.tasks[id]||null;var d=await conTope(S.db.collection('tasks').doc(id).get(),1e4);return d.exists?sanear('tasks',id,d.data()):null}
+async function fresco(id,col){col=col||'tasks';if(!S.db)return S[col][id]||null;var d=await conTope(S.db.collection(col).doc(id).get(),1e4);return d.exists?sanear(col,id,d.data()):null}
 // Antes de guardar: ¿sigue siendo de esta página? Si el equipo se durmió, otra ha podido cogerlo y terminarlo.
 async function sigue(id,n){
   if(!S.tasks[id])throw {code:'cedido'};
@@ -1403,12 +1410,12 @@ var DN={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6},DNS=
 var DIAS_RE='(?:lunes|martes|miercoles|jueves|viernes|sabados?|domingos?)';
 // R14: «cada mañana a las 9», «los fines de semana», «de lunes a jueves», «a mediodía»; antes se hacían una sola vez sin decirlo.
 var LISTA_RE=DIAS_RE+'(?:\\s*(?:,|y)\\s*'+DIAS_RE+')*';
-var SCHED_RE=new RegExp('^\\s*(?:de (?<de>'+DIAS_RE+') a (?<a>'+DIAS_RE+')|(?<diario>diariamente|a diario)|(?:cada|todos los|todas las|los|las)\\s+(?<que>dias? laborables?|dias?|fin(?:es)? de semana|mananas?|tardes?|noches?|'+LISTA_RE+'))(?:\\s+por la (?<antes>manana|tarde|noche))?\\s*,?\\s+(?:a las?\\s+(?<h>\\d{1,2})(?:[:.h](?<m>\\d{2})(?!\\d))?(?:\\s*(?:horas|hs?)\\b)?(?:\\s+(?<pico>y media|y cuarto|menos cuarto|en punto)\\b)?(?:\\s*(?:(?:de|por) la (?<parte>manana|tarde|noche)|(?<medio>del mediodia)|(?<ap>a\\.?m|p\\.?m))\\b)?|(?:a|al) (?<fijo>mediodia|medianoche)\\b)[\\s,:;.-]*');
+var SCHED_RE=new RegExp('^\\s*(?:de (?<de>'+DIAS_RE+') a (?<a>'+DIAS_RE+')|(?<diario>diariamente|a diario)|(?<lab>entre semana)|(?:cada|todos los|todas las|los|las)\\s+(?<que>dias? laborables?|dias?|fin(?:es)? de semana|mananas?|tardes?|noches?|'+LISTA_RE+'))(?:\\s+por la (?<antes>manana|tarde|noche))?\\s*,?\\s+(?:a las?\\s+(?<h>\\d{1,2})(?:[:.h](?<m>\\d{2})(?!\\d))?(?:\\s*(?:horas|hs?)\\b)?(?:\\s+(?<pico>y media|y cuarto|menos cuarto|en punto)\\b)?(?:\\s*(?:(?:de|por) la (?<parte>manana|tarde|noche)|(?<medio>del mediodia)|(?<ap>a\\.?m|p\\.?m))\\b)?|(?:a|al) (?<fijo>mediodia|medianoche)\\b)[\\s,:;.-]*');
 function parseSched(s){
   s=String(s||'').normalize('NFC');var x=norm(s).match(SCHED_RE);if(!x)return null;var g=x.groups,w=g.que||'',days,i;
   var task=s.slice(x[0].length).trim();if(new RegExp('^y\\s+(?:a las?\\s+\\d|(?:(?:los|cada)\\s+)?'+DIAS_RE+'\\b)').test(norm(task)))return null; // dos horas a la vez: no se adivina, se avisa
   if(g.de)for(days=[],i=DN[g.de.replace(/(sabado|domingo)s$/,'$1')];days.length<7;i=(i+1)%7){days.push(i);if(i===DN[g.a.replace(/(sabado|domingo)s$/,'$1')])break}
-  else days=/laborable/.test(w)?[1,2,3,4,5]:/^fin/.test(w)?[6,0]:g.diario||/^(dia|manana|tarde|noche)/.test(w)?[0,1,2,3,4,5,6]:w.match(/lunes|martes|miercoles|jueves|viernes|sabado|domingo/g).map(function(d){return DN[d]});
+  else days=g.lab||/laborable/.test(w)?[1,2,3,4,5]:/^fin/.test(w)?[6,0]:g.diario||/^(dia|manana|tarde|noche)/.test(w)?[0,1,2,3,4,5,6]:w.match(/lunes|martes|miercoles|jueves|viernes|sabado|domingo/g).map(function(d){return DN[d]});
   var hh=+(g.h||0),mm=+(g.m||0),parte=g.parte||g.antes||(w.match(/^(manana|tarde|noche)/)||[''])[0],ap=(g.ap||'').charAt(0);if(hh>23||mm>59)return null;
   if(g.fijo)hh=g.fijo==='mediodia'?12:0;
   else if((parte==='tarde'||ap==='p')&&hh<12||g.medio&&hh<5)hh+=12;else if(parte==='noche'&&hh>5&&hh<12)hh+=12;else if((parte==='noche'||ap==='a')&&hh===12)hh=0;
@@ -1419,7 +1426,7 @@ function parseSched(s){
 // Quiere que se repita y no se ha entendido cuándo: se haría una sola vez, y hay que avisarlo. Solo avisa, también si lo dice
 // al final: «avisa de que la reunión es cada lunes a las 9» no es una rutina.
 function sinHora(s){if(parseSched(s))return false;var n=norm(s).trim(),C='(?:cada|todos los|todas las)\\s+',Q='(?:(?:\\d+|dos|tres)\\s+)?(?:dias?(?: laborables?)?|semanas?|quincenas?|mes(?:es)?|horas?|fin(?:es)? de semana|mananas?|tardes?|noches?|'+LISTA_RE+')\\b';
-  return new RegExp('^(?:'+C+Q+'|los '+DIAS_RE+'\\b|los fines de semana|(?:de )?'+DIAS_RE+' a '+DIAS_RE+'\\b|a diario|diariamente|semanalmente|mensualmente|el (?:primer|ultimo|dia) .{1,20}de cada mes|a las? \\d.{0,25}'+C+Q+')').test(n)||
+  return new RegExp('^(?:'+C+Q+'|los '+DIAS_RE+'\\b|los fines de semana|(?:de )?'+DIAS_RE+' a '+DIAS_RE+'\\b|entre semana\\b|cada (?:primer|segundo|tercer|ultimo) '+DIAS_RE+'\\b|a diario|diariamente|semanalmente|mensualmente|el (?:primer|ultimo|dia) .{1,20}de cada mes|a las? \\d.{0,25}'+C+Q+')').test(n)||
     new RegExp('\\b(?:'+C+Q+'(?:\\s+por la \\w+)?(?:,?\\s+a las? \\d[^,;]{0,25})?|a diario|diariamente|semanalmente|mensualmente)\\s*[.!]?$').test(n)}
 // Dice otro día u otra hora, y se va a hacer ahora mismo.
 function otroDia(s){return !parseSched(s)&&new RegExp('^\\s*(?:hoy|manana|pasado manana|esta tarde|esta noche|el (?:proximo )?(?:'+DIAS_RE+'|(?:dia )?\\d{1,2}))\\b[^:.;]{0,30}\\ba las? \\d').test(norm(s))}
@@ -1942,7 +1949,7 @@ async function chatSend(a,v){
     chatPush(id,{role:'assistant',content:'Rehago «'+last.title+'» con tu corrección.',task:last.id});revise(last.id,m[1].trim());return reopen(id)}
   if(a.lead&&/^(prepara|preparar|configura|set ?up)\b/.test(n))return startInterview(a);
   if(a.lead&&/^rutinas?\b/.test(n)){var rr=routines().filter(function(r){return ag(r.ag).dep===a.dep});chatPush(id,{role:'assistant',content:rr.length?rr.map(function(r){var nx=nextDue(r);return '- **'+r.name+'** · '+ag(r.ag).n+' · '+diasTxt(r.days).toLowerCase()+' a las '+r.h+(r.active?(nx?' · próxima en '+inTxt(nx-new Date()):''):' · en pausa')}).join('\n')+'\n\nPuedes decir **pausa**, **reanuda**, **ejecuta** o **borra** y unas palabras del nombre.':'Este departamento no tiene rutinas. Escribe en la barra de encargos, por ejemplo, "cada lunes a las 9, …".'});return reopen(id)}
-  if(a.lead&&(m=n.match(/^(pausa|reanuda|ejecuta|borra)\s+(.+)/))){var rt=routines().filter(function(r){return ag(r.ag).dep===a.dep}).filter(function(r){return norm(r.name).indexOf(m[2].trim())>-1}),varias=rt.length>1&&rt;rt=rt[0];
+  if(a.lead&&(m=n.match(/^(pausa|reanuda|ejecuta|borra)\s+(.+)/))){var rt=routines().filter(function(r){return ag(r.ag).dep===a.dep}).filter(function(r){return norm(r.name).indexOf(m[2].trim())>-1}),justa=rt.filter(function(r){return norm(r.name)===m[2].trim()});if(justa.length===1)rt=justa;var varias=rt.length>1&&rt;rt=rt[0];
     if(varias)chatPush(id,{role:'assistant',content:'Hay '+varias.length+' que se llaman parecido: '+varias.map(function(r){return '«'+r.name+'»'}).join(', ')+'. Dime cuál con más palabras del nombre. No he tocado ninguna.'});
     else if(!rt)chatPush(id,{role:'assistant',content:'No encuentro esa rutina. Escribe **rutinas** para ver la lista.'});
     else{if(m[1]==='pausa')setRoutine(rt,{active:false});if(m[1]==='reanuda')setRoutine(rt,{active:true});if(m[1]==='ejecuta')runRoutine(rt,false);if(m[1]==='borra')setRoutine(rt,{deleted:true});chatPush(id,{role:'assistant',content:'Hecho: '+{pausa:'pausada',reanuda:'reanudada',ejecuta:'en marcha',borra:'borrada'}[m[1]]+' «'+rt.name+'».'})}

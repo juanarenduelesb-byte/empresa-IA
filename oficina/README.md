@@ -75,7 +75,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 - **Quien solo puede ver, y lo que no cabe (R11):**
   - A quien solo puede ver, la base le contesta vacía. La oficina lo dice («Solo mirar»), no usa su Claude y no borra lo que escriba. Igual si la base no se abre o no se ha iniciado sesión (`S.mira`, `soloMira`): dentro de Claude ya no se trabaja en modo de demostración ni se guarda solo en ese navegador.
   - Si la base deja de mandar cambios, sale un aviso que se queda (`#aviso`) y nada se lanza ni se retoma solo.
-  - Si se corta la conexión al guardar o borrar, se repite durante algo más de un minuto y se dice mientras tanto (`insiste`, R14). Si no vuelve, avisa de que no se ha guardado.
+  - Si se corta la conexión al guardar o borrar, se repite durante algo más de un minuto y se dice mientras tanto (`insiste`, R14). Si no vuelve, avisa de que no se ha guardado. Antes de repetir un guardado mira si alguien ha cambiado lo mismo entretanto: si es así, se queda lo suyo y se dice (`VISTO`, R17).
   - Una lista que dejó de llegar porque el equipo se durmió se pide otra vez al volver a la pestaña, al recuperar la red o cada diez minutos (`reoye`, R14). Con lo demás hay que recargar.
   - Un documento de la base admite 256 KB (`cabe`): el chat pierde lo más antiguo, una entrega enorme se corta y lo dice, y un encargo que no cabe vuelve a la caja.
   - Pruebas: `node tools/ensayo_limites.mjs` y `tests/test_oficina_limites.py`.
@@ -102,7 +102,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 
 - **Solo un conector, de lectura:** Google Drive (`search_files` y `read_file_content`) para traer documentos a un proyecto. Pide permiso la primera vez y no escribe nada en Drive. Ninguna acción externa ocurre sin un socio (`CLAUDE.md`).
 - **No escribe en GitHub por sí misma.** Lo hacía el volcado nocturno (D-017), que está **parado desde el 27/11/2026**: hoy nada de la oficina se copia solo a GitHub. Las decisiones aceptadas en la oficina se pasan a `DECISIONS.md` por propuesta de cambios.
-- **Cómo se escribe una rutina:** el día y la hora van delante («cada lunes a las 9, …», «cada mañana a las 8», «de lunes a jueves a mediodía», «los fines de semana a las 10»). Si se dice al final, sin hora o con dos horas, se hace una sola vez y la caja lo avisa antes de pedirlo; si se dice otro día («mañana a las 9»), avisa de que se hace ahora y de que eso va en Agenda (R14).
+- **Cómo se escribe una rutina:** el día y la hora van delante («cada lunes a las 9, …», «cada mañana a las 8», «de lunes a jueves a mediodía», «los fines de semana a las 10», «entre semana a las 9»). Si se dice al final, sin hora o con dos horas, se hace una sola vez y la caja lo avisa antes de pedirlo; si se dice otro día («mañana a las 9»), avisa de que se hace ahora y de que eso va en Agenda (R14).
 - **Las rutinas solo corren con la oficina abierta y Claude activo.** Si una tocaba en las últimas 24 horas, se ejecuta una vez al abrir, marcada con retraso. Si pasó más tiempo, no sale sola: Inicio dice qué día no salió y ofrece «Hacerla ahora» o «Saltar». Se da por lanzada cuando su encargo está guardado, no antes. Para que las cuatro fijas salgan sin la página: [docs/43](../docs/43-rutinas-desde-fuera.md).
 
 ## Mantenerla al día

@@ -1,77 +1,65 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 51
-cohesion: 0.1
+miembros: 47
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad
+# Comunidad 9 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
 
-51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
-- [[knowledge/agentes/back|Backend]]
-- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
-- [[knowledge/agentes/ops|Plataforma y operaciones]]
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/agentes/ingj|Arquitecto técnico]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/agentes/int|Integraciones]]
-- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
-- [[knowledge/agentes/sec|Seguridad]]
-- [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
-- [[integrations/README|Integraciones]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
-- [[claude/habilidades/pruebas|Pruebas antes que código]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
-- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/modelo-datos|Modelo de datos]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
-- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
-
-## Especialistas
-
-- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-
-## Habilidades
-
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[knowledge/estudios/README|Estudios]]
+- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
+- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
+- [[knowledge/identidad/voz|Guía de voz]]
+- [[knowledge/plantillas/README|Plantillas]]
+- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
+- [[knowledge/comercial/hojas/README|Hojas de una página]]
+- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
+- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
+- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
+- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
+- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
+- [[negocio/comercial/guiones-y-materiales/demo-taller|Demo de diez minutos: taller]]
+- [[docs/43-rutinas-desde-fuera|43 · Las cuatro rutinas, sin la página abierta]]
+- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[negocio/comercial/guiones-y-materiales/demo-bar|Demo de diez minutos: bar o restaurante]]
+- [[negocio/comercial/guiones-y-materiales/README|Guiones y materiales]]
+- [[negocio/comercial/guiones-y-materiales/demo-peluqueria|Demo de diez minutos: peluquería]]
+- [[knowledge/comercial/hojas/taller|Esclusa · Programa para talleres mecánicos]]
+- [[negocio/comercial/guiones-y-materiales/hojas/README|Hojas para dejar en mano]]
+- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[docs/informes/semanas/2026-S6-conversacion|Conversación de validación · para la semana del 4 al 8/01/2027]]
+- [[negocio/comercial/guiones-y-materiales/hoja-de-la-visita|Hoja de la visita]]
+- [[negocio/comercial/guiones-y-materiales/demo-antes-de-ir|Antes de ir a enseñar una demo]]
+- [[knowledge/comercial/hojas/clinicas-y-centros|Esclusa · Programa para clínicas y centros]]
+- [[docs/informes/semanas/2026-S6-plan|Plan de la semana S6 · 28/12/2026 al 3/01/2027]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[docs/informes/semanas/README|Revisiones y decisiones de cada semana]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
+- [[negocio/comercial/README|Comercial]]
+- [[docs/informes/semanas/2026-S5-revision|Revisión de la semana S5 · 21 al 27/12/2026]]
+- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[negocio/comercial/guiones-y-materiales/mensajes-para-pedir-la-visita|Mensajes para pedir veinte minutos]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
+- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
-- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
-- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
-- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
-- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
-- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
-- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
-- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
-- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
-- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
-- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
-- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
-- [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
-- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]
+- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
+- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
+- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
+- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]

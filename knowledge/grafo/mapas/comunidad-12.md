@@ -1,60 +1,49 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 42
+miembros: 32
 cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
+# Comunidad 12 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+32 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[negocio/comercial/guiones-y-materiales/demo-taller|Demo de diez minutos: taller]]
-- [[docs/43-rutinas-desde-fuera|43 · Las cuatro rutinas, sin la página abierta]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/comercial/guiones-y-materiales/demo-bar|Demo de diez minutos: bar o restaurante]]
-- [[negocio/comercial/guiones-y-materiales/README|Guiones y materiales]]
-- [[negocio/comercial/guiones-y-materiales/demo-peluqueria|Demo de diez minutos: peluquería]]
-- [[knowledge/comercial/hojas/taller|Esclusa · Programa para talleres mecánicos]]
-- [[negocio/comercial/guiones-y-materiales/hojas/README|Hojas para dejar en mano]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[docs/informes/semanas/2026-S6-conversacion|Conversación de validación · para la semana del 4 al 8/01/2027]]
-- [[negocio/comercial/guiones-y-materiales/hoja-de-la-visita|Hoja de la visita]]
-- [[negocio/comercial/guiones-y-materiales/demo-antes-de-ir|Antes de ir a enseñar una demo]]
-- [[knowledge/comercial/hojas/clinicas-y-centros|Esclusa · Programa para clínicas y centros]]
-- [[docs/informes/semanas/2026-S6-plan|Plan de la semana S6 · 28/12/2026 al 3/01/2027]]
-- [[docs/informes/semanas/README|Revisiones y decisiones de cada semana]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[negocio/comercial/README|Comercial]]
-- [[docs/informes/semanas/2026-S5-revision|Revisión de la semana S5 · 21 al 27/12/2026]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[negocio/comercial/guiones-y-materiales/mensajes-para-pedir-la-visita|Mensajes para pedir veinte minutos]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+
+## Habilidades
+
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

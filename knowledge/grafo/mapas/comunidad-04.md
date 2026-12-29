@@ -1,22 +1,20 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 85
-cohesion: 0.08
+miembros: 80
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-85 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+80 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Agentes
 
@@ -88,15 +86,12 @@ tags:
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]

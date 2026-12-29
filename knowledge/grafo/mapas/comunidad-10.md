@@ -56,5 +56,5 @@ tags:
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
 - [[knowledge/README|Conocimiento]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
-- [[tools/panel/README|Página del panel de control]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
+- [[tools/panel/README|Página del panel de control]]

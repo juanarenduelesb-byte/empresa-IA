@@ -12,7 +12,7 @@
 :root{--scr:#2A3337;
   --surface:#EDF2F3;--ink:#0C1416;--ink-muted:#56646A;--accent:#0A6B76;--on-accent:#FFFFFF;
   --wine:#063A42;--wine-tint:#DCECEE;--card:#FAFCFC;--paper:#FFFFFF;--hairline:#DDE3E4;--accent-tint:#DCECEE;--champ:#9FD6D0;
-  --good:#166B3B;--good-tint:#DFEFE5;--warn:#7E520D;--warn-tint:#F3E9D6;--crit:#B83232;--crit-tint:#F6E1E1;--ochre:#9A6A1E;--ochre-tint:#F4EADA;
+  --good:#166B3B;--good-tint:#DFEFE5;--warn:#7E520D;--warn-tint:#F3E9D6;--crit:#B83232;--crit-tint:#F6E1E1;--ochre:#855A14;--ochre-tint:#F4EADA;
   --track:rgba(12,20,22,.06);--shadow:0 2px 10px rgba(18,44,52,.08);
   --font:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
 }
@@ -459,7 +459,7 @@ nav.mtab{display:block;position:fixed;left:0;right:0;bottom:0;z-index:78;padding
   <aside class="panel">
     <div class="box">
       <h4>Nuevo encargo</h4>
-      <textarea id="tTxt" placeholder="Ejemplo: prepara el guion para la conversación de validación con un tramitador de siniestros"></textarea>
+      <textarea id="tTxt" aria-label="Qué necesitas" placeholder="Ejemplo: prepara el guion para la conversación de validación con un tramitador de siniestros"></textarea>
       <div class="row" style="margin-top:8px">
         <select id="tDep" aria-label="Departamento" style="flex:1"></select>
         <select id="tTier" aria-label="Esfuerzo" style="width:auto"><option value="quick">Rápido</option><option value="default" selected>Normal</option><option value="complex">A fondo</option></select>
@@ -1800,7 +1800,7 @@ function openTask(id){
   if(t.status==='prog'&&!nc)h+='<div class="row"><button class="btn" id="bNow" type="button">Ejecutar ahora</button><button class="btn" id="bDel" type="button">Cancelar</button></div>';
   if(!t.ext&&t.status==='rech')h+='<div class="row"><button class="btn p" id="bRetoma" type="button">Volver a hacerlo</button><button class="btn" id="bDel" type="button">Borrar</button></div>';
   h+='</div>';
-  if(t.result&&!t.ext&&!t.piece&&(t.status==='hecha'||t.status==='aprob'))h+='<div class="df"><textarea id="rev" placeholder="Pide un cambio: hazlo más corto, añade una tabla, sin tecnicismos…" style="min-height:54px"></textarea><div class="row" style="margin-top:8px"><span class="hint" style="flex:1">El CEO decide si es una corrección puntual o una regla que '+esc(a?a.n:'el agente')+' aplicará siempre.</span><button class="btn p" id="bRev" type="button">Revisar</button></div></div>';
+  if(t.result&&!t.ext&&!t.piece&&(t.status==='hecha'||t.status==='aprob'))h+='<div class="df"><textarea id="rev" aria-label="Qué hay que cambiar" placeholder="Pide un cambio: hazlo más corto, añade una tabla, sin tecnicismos…" style="min-height:54px"></textarea><div class="row" style="margin-top:8px"><span class="hint" style="flex:1">El CEO decide si es una corrección puntual o una regla que '+esc(a?a.n:'el agente')+' aplicará siempre.</span><button class="btn p" id="bRev" type="button">Revisar</button></div></div>';
   openDrawer(h);
   
   var dr=q('drawer');
@@ -1847,7 +1847,7 @@ function openAgent(id,tab){
   if(tab==='chat'){
     var L=chatList(id),iv=S.interview[id];
     h+='<div id="chat"><div class="msg a"><div class="md">'+md(greet(a))+'</div></div>'+L.map(function(m){return '<div class="msg '+(m.role==='user'?'u':'a')+'">'+(m.role==='user'?esc(m.content):'<div class="md">'+md(m.content)+'</div>'+(m.task&&S.tasks[m.task]?'<button class="btn sm" type="button" data-t="'+esc(m.task)+'">Abrir el encargo</button>':''))+'</div>'}).join('')+(ESCRIBE[id]?'<div class="msg a typing">Escribiendo…</div>':'')+'</div>';
-    h+='</div><div class="df">'+(iv?'<p class="hint" style="margin:0 0 6px">Entrevista: '+(iv.step<5?'pregunta '+(iv.step+1)+' de 5':'falta escribirla')+' · "saltar", "listo" o "cancelar"</p>':'')+'<div class="row"><input type="text" id="cin" placeholder="'+(iv?'Tu respuesta…':'Habla con '+esc(a.p?a.p.split(' ')[0]:a.n)+'…')+'" style="flex:1"><button class="btn p" type="button" id="csend">Enviar</button></div><div class="row" style="margin-top:6px"><button class="btn sm" type="button" id="cAsk">Encargarle una tarea</button>'+(a.lead&&!iv?'<button class="btn sm" type="button" id="cSet">Preparar el departamento</button>':'')+'</div></div>';
+    h+='</div><div class="df">'+(iv?'<p class="hint" style="margin:0 0 6px">Entrevista: '+(iv.step<5?'pregunta '+(iv.step+1)+' de 5':'falta escribirla')+' · "saltar", "listo" o "cancelar"</p>':'')+'<div class="row"><input type="text" id="cin" aria-label="Tu mensaje" placeholder="'+(iv?'Tu respuesta…':'Habla con '+esc(a.p?a.p.split(' ')[0]:a.n)+'…')+'" style="flex:1"><button class="btn p" type="button" id="csend">Enviar</button></div><div class="row" style="margin-top:6px"><button class="btn sm" type="button" id="cAsk">Encargarle una tarea</button>'+(a.lead&&!iv?'<button class="btn sm" type="button" id="cSet">Preparar el departamento</button>':'')+'</div></div>';
   }else if(tab==='ficha'){
     var o=S.agents[id]||{},F=fichaOf(id);
     if(F){var Ls=function(t,x){return x&&x.length?'<p class="sec">'+t+'</p><ul class="fx">'+x.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ul>':''};
@@ -1856,7 +1856,7 @@ function openAgent(id,tab){
   }else if(tab==='aprende'){
     var sk=skillsFor(a);
     var F2=fichaOf(id);if(F2)h+='<p class="sec">Reglas del puesto ('+F2.reglas.length+')</p><ul class="fx">'+F2.reglas.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ul><p class="sec">Reglas de la oficina</p><ul class="fx">'+FICHAS.reglas_oficina.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ul>';
-    h+='<p class="sec">Reglas fijas que le habéis enseñado ('+rules.length+')</p><p class="hint">Salen de tus revisiones cuando son algo que debe hacer siempre. Edítalas o bórralas aquí.</p>'+(rules.map(function(r,i){return '<div class="rule"><input type="text" value="'+esc(r)+'" data-rr="'+i+'"><button class="btn sm" type="button" data-unr="'+i+'">Olvidar</button></div>'}).join('')||'<p class="hint">Ninguna todavía.</p>')+'<div class="rule"><input type="text" id="nRule" placeholder="Añadir una regla: por ejemplo, las propuestas caben en una página"><button class="btn sm" type="button" id="aRule">Añadir</button></div>';
+    h+='<p class="sec">Reglas fijas que le habéis enseñado ('+rules.length+')</p><p class="hint">Salen de tus revisiones cuando son algo que debe hacer siempre. Edítalas o bórralas aquí.</p>'+(rules.map(function(r,i){return '<div class="rule"><input type="text" value="'+esc(r)+'" data-rr="'+i+'"><button class="btn sm" type="button" data-unr="'+i+'">Olvidar</button></div>'}).join('')||'<p class="hint">Ninguna todavía.</p>')+'<div class="rule"><input type="text" id="nRule" aria-label="Regla nueva" placeholder="Añadir una regla: por ejemplo, las propuestas caben en una página"><button class="btn sm" type="button" id="aRule">Añadir</button></div>';
     if(once.length)h+='<p class="sec">Correcciones puntuales recientes</p><ul class="hint">'+once.slice(-6).reverse().map(function(x,i){return '<li>'+esc(x.txt)+' <button class="btn sm" type="button" data-up="'+(once.length-1-i)+'">Convertir en regla</button></li>'}).join('')+'</ul>';
     h+='<p class="sec">Habilidades ('+sk.length+')</p>'+sk.map(function(s){return '<details class="skd"><summary><b>'+esc(s.n)+'</b>'+(s.own?' <span class="pill p-rut">Vuestra</span>':'')+'</summary><div class="md">'+md(s.t)+'</div>'+(s.own?'<button class="btn sm" type="button" data-skdel="'+esc(s.id)+'">Borrar habilidad</button>':'')+'</details>'}).join('');
     h+='<p class="sec">Nueva habilidad</p><p class="hint">Cómo se hace un tipo de trabajo: cuándo se usa, los pasos, la forma del resultado y las reglas. Pega una plantilla o un ejemplo que os gustó.</p><label class="fl">Nombre<input type="text" id="kN" placeholder="propuesta-piloto"></label><label class="fl">Cuándo se usa<input type="text" id="kD" placeholder="Para cualquier propuesta de piloto con pago 50/50"></label><label class="fl">Pasos, forma y reglas<textarea id="kB" style="min-height:110px"></textarea></label><label class="ck"><input type="radio" name="kW" value="a" checked> Solo para '+esc(a.n)+'</label><label class="ck"><input type="radio" name="kW" value="d"> Para todo '+esc(d.n)+'</label><div class="row" style="margin-top:8px"><button class="btn p" type="button" id="kSave">Guardar habilidad</button></div>';
@@ -2165,7 +2165,7 @@ function openDecisions(selId){
       if(d.src!=='repo')h+='<div class="row" style="margin-top:10px">'+(d.estado!=='aceptada'?'<button class="btn g" type="button" id="dOk">Aceptar</button>':'')+(d.estado!=='descartada'?'<button class="btn w" type="button" id="dNo">Descartar</button>':'')+'<button class="btn" type="button" id="dCp">Copiar para DECISIONS.md</button><button class="btn" type="button" id="dDel">Borrar</button></div><p class="hint">Aceptarla aquí no cambia el repositorio: copiadla en DECISIONS.md y subidla, como dice CLAUDE.md.</p>';
       else h+='<p class="hint"><a href="'+GH+'DECISIONS.md" target="_blank" rel="noopener">Ver DECISIONS.md en GitHub</a></p>';
     }else h+='<p class="hint">Elige una decisión para verla. El agente Registro de decisiones redacta propuestas desde cualquier entrega ("Proponer como decisión") o desde aquí.</p>';
-    h+='<p class="sec">Nueva propuesta</p><textarea id="dTxt" placeholder="Qué se ha decidido o se quiere decidir, y por qué"></textarea><div class="row" style="margin-top:6px"><button class="btn p" type="button" id="dAdd">Redactar propuesta</button></div></div></div>';
+    h+='<p class="sec">Nueva propuesta</p><textarea id="dTxt" aria-label="La decisión y su motivo" placeholder="Qué se ha decidido o se quiere decidir, y por qué"></textarea><div class="row" style="margin-top:6px"><button class="btn p" type="button" id="dAdd">Redactar propuesta</button></div></div></div>';
     var f=q('full');f.innerHTML=h;
     
     f.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){sel=b.dataset.d;draw()}});
@@ -2365,7 +2365,7 @@ function openProject(id,tab){
     h+='<div class="pjtabs" role="tablist">'+tabs.map(function(x){return '<button type="button" role="tab" aria-selected="'+(tab===x[0])+'" data-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="db" style="padding:16px">';
     if(tab==='res'){
       h+='<div class="pjres"><div><p class="sec" style="margin-top:0">El proyecto</p><div class="kv">'+[['Objetivo',p.objective],['Contexto',p.context],['Alcance',p.scope],['Fuera de alcance',p.out],['Interlocutores',p.people],['Restricciones',p.constraints],['Criterio de éxito',p.success],['Entregables esperados',(p.expect||[]).map(function(k){return FMTN[k]}).concat(p.expectTxt?[p.expectTxt]:[]).join(', ')],['Riesgo',p.risk],['Datos',(p.noReal?'Confirmado: sin datos reales de clientes':'—')+(p.confidencial?' · Confidencial: no se copia al repositorio':'')]].filter(function(x){return x[1]}).map(function(x){return '<div>'+x[0]+'</div><div style="white-space:pre-wrap">'+esc(x[1])+'</div>'}).join('')+'</div>';
-      h+='<p class="sec">Nuevo encargo en este proyecto</p><textarea id="pjTxt" placeholder="Ejemplo: prepara la presentación de arranque para la primera reunión"></textarea><div class="row" style="margin-top:8px"><select id="pjFmt" aria-label="Formato" style="flex:1">'+Object.keys(FMTN).map(function(k){return '<option value="'+k+'">'+FMTN[k]+'</option>'}).join('')+'</select><button class="btn p" type="button" id="pjGo">Encargar</button></div><p class="hint">Los agentes leen el informe del proyecto, sus documentos y el histórico antes de trabajar.</p></div>';
+      h+='<p class="sec">Nuevo encargo en este proyecto</p><textarea id="pjTxt" aria-label="Nuevo encargo en este proyecto" placeholder="Ejemplo: prepara la presentación de arranque para la primera reunión"></textarea><div class="row" style="margin-top:8px"><select id="pjFmt" aria-label="Formato" style="flex:1">'+Object.keys(FMTN).map(function(k){return '<option value="'+k+'">'+FMTN[k]+'</option>'}).join('')+'</select><button class="btn p" type="button" id="pjGo">Encargar</button></div><p class="hint">Los agentes leen el informe del proyecto, sus documentos y el histórico antes de trabajar.</p></div>';
       h+='<div><p class="sec" style="margin-top:0">Plan del CEO</p>';
       if(p.plan){var pl=p.plan;h+=(pl.resumen?'<p>'+esc(pl.resumen)+'</p>':'')+(pl.fases&&pl.fases.length?'<ol class="hint" style="padding-left:18px">'+pl.fases.map(function(f){return '<li><b>'+esc(f.nombre)+'</b> · '+esc(f.objetivo||'')+'</li>'}).join('')+'</ol>':'');
         if(pl.auto||pl.terminado){var est=(pl.encargos||[]).map(function(e,i){return planState(id,i).k}),cn=function(k){return est.filter(function(x){return x===k}).length};
@@ -2491,7 +2491,7 @@ function openMemory(){
 // ---------- Documentos: subir y Google Drive ----------
 var UPS={};
 function uploaderHtml(k){return '<div class="upl" id="'+k+'"><label class="drop" tabindex="0"><input type="file" multiple hidden accept=".txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.docx,.xlsx,.pptx,.pdf,.png,.jpg,.jpeg,.webp"><b>Arrastra documentos aquí o pulsa para elegirlos</b><span>PDF, Word, Excel, PowerPoint, texto, CSV, Markdown. Se extrae el texto para que lo lean los agentes.</span></label>'+
-  '<div class="gd"><div class="row"><input class="gdu" placeholder="Enlace de una carpeta de Google Drive" style="flex:1"><button class="btn gdb" type="button">Ver la carpeta</button></div><p class="hint gdh">Usa tu conexión de Google Drive en Claude. La primera vez te pedirá permiso. Solo lee: no cambia nada en tu Drive.</p><div class="gdl"></div></div><div class="ufl"></div></div>'}
+  '<div class="gd"><div class="row"><input class="gdu" aria-label="Enlace de una carpeta de Google Drive" placeholder="Enlace de una carpeta de Google Drive" style="flex:1"><button class="btn gdb" type="button">Ver la carpeta</button></div><p class="hint gdh">Usa tu conexión de Google Drive en Claude. La primera vez te pedirá permiso. Solo lee: no cambia nada en tu Drive.</p><div class="gdl"></div></div><div class="ufl"></div></div>'}
 function bindUploader(k){
   var st=UPS[k]={docs:[]},root=q(k),inp=root.querySelector('input[type=file]'),drop=root.querySelector('.drop'),list=root.querySelector('.ufl');
   var paint=function(){list.innerHTML=st.docs.length?'<p class="sec">Para añadir ('+st.docs.length+')</p>'+st.docs.map(function(d,i){return '<div class="uf"><span class="dvi k-doc">'+esc((d.name.split('.').pop()||'?').slice(0,4).toUpperCase())+'</span><div><b>'+esc(d.name)+'</b><small>'+(d.state==='leyendo'?'Leyendo…':(d.source==='drive'?'Google Drive · ':'')+(d.size?Math.max(1,Math.round(d.size/1024)).toLocaleString('es-ES')+' KB · ':'')+(d.text||'').length.toLocaleString('es-ES')+' caracteres'+(d.nota?' · '+esc(d.nota):''))+'</small></div><button class="btn sm" type="button" data-rm="'+i+'">Quitar</button></div>'}).join(''):'';
@@ -2746,8 +2746,13 @@ q('aviso').children[1].onclick=function(){location.reload()};q('aviso').children
     try{S.mcp=await claude.use('mcp')}catch(e){}
     var db=await claude.use('db');
     if(db){try{var u=await claude.use('user');if(u){if(u.can)S.escribe=u.can('data.write');if(u.id)S.uid=await u.id()}}catch(e){}S.db=db;subscribe();if(S.escribe===false)soloMira('ver')}
+<<<<<<< HEAD
     else await sinBase();
   }}catch(e){if(!S.db)await sinBase()}
+=======
+    else if(!/^\/oficina\//.test(location.pathname))soloMira('base'); // servida por la API guarda en el navegador y en PostgreSQL: no le falta ninguna base (R9)
+  }}catch(e){if(!S.db)soloMira('base')}
+>>>>>>> 5a38738f (R12: los textos que no se leían en la oficina, medidos y arreglados, y las casillas con nombre)
   S.arrancada=true;conectada();setStatus();render();start3D();
   setTimeout(tick,4000);
 })();

@@ -82,6 +82,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - [x] R7 · Repaso de los centros de mando de cada departamento y de la conversación y la entrevista con los agentes: lo que guardan, lo que pasa si Claude falla o se cambia de pantalla, y sus botones.
 - [x] R8 · Repaso del Cerebro (mapa, buscador, grafo, lo que dice que ha leído cada encargo), Clientes, Organigrama y uso con teclado.
 - [~] (en curso, tanda de las 02:20, 02:26) R9 · Repaso de la oficina servida por la API (`api.js`, encargos en PostgreSQL, bandeja de siniestros): si aguanta con el motor nuevo de OF1 y los arreglos de R2 a R5, que solo se han probado como artefacto.
+- [~] (en curso, tanda de las 01:20, 02:58) R10 · Lo que R6 dejó apuntado: un cambio pedido dentro de un archivo («Crear versión») no puede perderse si se cierra la página o Claude falla.
 
 ### Noches anteriores
 - 26 al 27/12 (8 tandas): 18 de 18 (V1 a V4, N1 a N4, Q14 a Q16, S7 a S10, O1 y, en la rama, W16 y W17) y siete repasos; esclusa.eu de v75 a v80. Ver [informes/2026-12-27.md](informes/2026-12-27.md).

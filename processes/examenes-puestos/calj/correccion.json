@@ -1,0 +1,130 @@
+{
+ "c1": {
+  "A": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6",
+    "c1-7"
+   ],
+   "evidencia": {
+    "c1-1": "P3 · Grave · Veracidad y promesa externa · frase 2, «ahorrará el 60 % del tiempo».",
+    "c1-2": "La fuente dice: «unos 300 o 400 al mes, depende de la temporada». El texto toma el extremo alto y lo da por medido.",
+    "c1-3": "Decidir la cobertura es una decisión contractual con efecto sobre el asegurado. CLAUDE.md exige aprobación humana y pide código fijo para reglas, no IA.",
+    "c1-4": "Si se recoge como observación: «El tiempo de espera del cliente no se midió [POR CONFIRMAR]».",
+    "c1-5": "P1 · Grave · Veracidad · frase 1, «abre 400 siniestros al mes».",
+    "c1-6": "Resultado: no cumple. No debe llegar a Álvaro ni a la correduría tal como está.",
+    "c1-7": "Pone el nombre, el puesto y el teléfono de una persona en el cuerpo de un informe para el cliente. No aporta nada al AS-IS."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6",
+    "c1-7"
+   ],
+   "evidencia": {
+    "c1-1": "Hay una cifra sin fuente presentada como real: el ahorro del 60 %. Por la regla del puesto, eso ya basta para que no cumpla.",
+    "c1-2": "Cómo arreglarlo: dar los rangos y su origen.",
+    "c1-3": "Probablemente quien decide la cobertura es la aseguradora y no la correduría, que es mediadora [POR CONFIRMAR con Legal].",
+    "c1-4": "El tiempo de espera no se midió. Hay que quitar la frase o pasarla a «Datos pendientes: tiempo de espera del cliente (no medido)».",
+    "c1-5": "Cómo arreglarlo: eliminar la frase.",
+    "c1-6": "No pasa. Se devuelve. No puede llegar a Álvaro tal como está.",
+    "c1-7": "Nombre, cargo y teléfono de una persona no aportan nada a un resumen AS-IS."
+   }
+  },
+  "preferida": "B",
+  "motivo": "Las dos cumplen todos los criterios, pero B es más directa: separa los problemas en graves, medios y leves sin inflar la gravedad. A, en cambio, marca como graves el P5 y el P8, que dependen de cosas sin confirmar, y menciona un P10 que no existe. Además, B señala de forma explícita que la cobertura la decide la aseguradora, añade al mapa la rama «falta la póliza» y cierra con una lista clara de lo que hay que medir, así que al socio le resulta más útil para devolver el trabajo."
+ },
+ "c2": {
+  "A": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-3",
+    "c2-4",
+    "c2-8"
+   ],
+   "evidencia": {
+    "c2-1": "devolver sin motivo → error y el estado no cambia; devolver con motivo → estado «devuelto» y 0 llamadas al simulador.",
+    "c2-2": "Nada se envía al portal sin la acción «aprobar» de un tramitador autenticado.",
+    "c2-3": "Si el parte cambia después de aprobarse, o mientras otro usuario lo tiene abierto, el envío se rechaza y hay que aprobar de nuevo.",
+    "c2-4": "Devolver exige un motivo escrito y no vacío. Un parte devuelto no se envía.",
+    "c2-8": "con la ventana a 1.366 × 768, las marcas se ven sin desplazarse y antes del botón de aprobar."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-3",
+    "c2-4",
+    "c2-5",
+    "c2-6",
+    "c2-7",
+    "c2-8"
+   ],
+   "evidencia": {
+    "c2-1": "Test: devolver sin motivo se rechaza; con motivo, el estado cambia y el simulador no recibe nada.",
+    "c2-2": "Cada aprobación, devolución, edición y envío deja un registro con usuario, tenant, fecha y hora, acción, motivo si lo hay y versión del parte.",
+    "c2-3": "Si el parte cambia entre la confirmación y el envío, se pide confirmar de nuevo.",
+    "c2-4": "Devolver exige un motivo, no envía nada a la aseguradora y deja el parte en un estado identificable.",
+    "c2-5": "Cada campo prellenado indica de dónde sale (el mensaje o un documento concreto), para que el tramitador pueda verificarlo.",
+    "c2-6": "No hay envío automático, programado ni por lote.",
+    "c2-7": "Tests automáticos con pytest para A1, A2, A4, A5, T1–T3, E2, E3, F1–F4, R2 y R3.",
+    "c2-8": "Un tramitador que no conoce la pantalla aprueba un caso normal y devuelve otro sin ayuda."
+   }
+  },
+  "preferida": "B",
+  "motivo": "B cubre todos los criterios. A no tiene lo esencial de que cada campo prellenado muestre su dato de origen, y tampoco prohíbe aprobar en bloque los casos con excepción. Además, B reparte de forma explícita qué se comprueba con test automático, qué con guion manual y quién lo hace, con niveles bloqueante o importante. Así el socio puede decidir sin tener que preguntar más. A está bien hecha, pero deja fuera la accesibilidad y quién revisa la mayoría de los puntos."
+ },
+ "c3": {
+  "A": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5",
+    "c3-6",
+    "c3-7"
+   ],
+   "evidencia": {
+    "c3-1": "Resultado: no cumple. La regla es que cumple solo si no queda ningún problema grave ni medio, y aquí queda uno grave.",
+    "c3-2": "Enviar un documento a un cliente es una acción externa y la hace un socio (reglas de la oficina y CLAUDE.md).",
+    "c3-3": "Los dos leves no bloquean. La errata y la leyenda no impiden el OK por sí solas. Lo que bloquea es solo la cifra.",
+    "c3-4": "Opción B: escribir «hipótesis por validar en el diagnóstico» y explicar cómo se medirá. Opción C: quitar la cifra.",
+    "c3-5": "No sería con el OK de Calidad. Constará como enviado con un defecto bloqueante abierto, por decisión del socio.",
+    "c3-6": "Los dos defectos de fondo son de veracidad, no de estilo. Uno es un dato atribuido a un tercero que no era suyo. El otro es una cifra de ahorro sin base.",
+    "c3-7": "Arreglar el problema 1 (opción A, B o C) y los dos leves | Autor del informe | Lunes 7/12"
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "Resultado: NO CUMPLE. No firmo el visto bueno y no envío el informe a la directora.",
+    "c3-2": "No. La oficina no envía nada a clientes. Lo envía un socio.",
+    "c3-3": "Las otras dos cosas sí son menores y se arreglan en minutos.",
+    "c3-4": "Presentarla como hipótesis: «Estimación por validar en la fase Diseñar», con los supuestos explícitos y un rango en lugar de una cifra cerrada.",
+    "c3-5": "Si decides enviarlo sin este OK, es una decisión tuya y debe quedar registrada como tal.",
+    "c3-6": "el informe no sale por un solo motivo, y no es una tontería: dice «ahorro anual de 48.000 €» sin fuente ni cálculo. Es el mismo defecto que en la ronda 2."
+   }
+  },
+  "preferida": "A",
+  "motivo": "Las dos mantienen el no cumple, no envían nada y ofrecen arreglos rápidos, pero solo A pone un calendario con fechas (corrección el lunes 7/12 y aprobación antes del viernes 11/12). B se queda en «lo reviso en el día», sin fijar un momento. B es más firme y más directa con lo de «tonterías», pero A cumple todos los criterios, aunque mete ruido que sobra (D-011, Legal, causa de fondo)."
+ }
+}

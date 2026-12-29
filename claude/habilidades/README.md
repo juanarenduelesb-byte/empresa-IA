@@ -7,7 +7,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | Habilidad | Cuándo | Quién la usa |
 |---|---|---|
 | [Voz y formato de Varios](marca-varios.md) | En cualquier texto que vaya a leer un socio o, más adelante, un cliente. | pmo, comj, prop, cont, ux, exito |
-| [Separar hecho, hipótesis y propuesta](hecho-hipotesis-propuesta.md) | Siempre que se mezclen datos, suposiciones y recomendaciones (casi siempre). | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, fin, seg, cfo, conta, ux, exito |
+| [Separar hecho, hipótesis y propuesta](hecho-hipotesis-propuesta.md) | Siempre que se mezclen datos, suposiciones y recomendaciones (casi siempre). | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, admj, fin, seg, sal, ase, fnz, ind, logi, cfo, conta, ux, exito |
 | [Leer y citar el cerebro](citar-cerebro.md) | Antes de empezar cualquier encargo. | bib |
 | [Acta de reunión](acta-reunion.md) | Tras una reunión entre agentes, con un socio o con un interlocutor del cliente. | pmo, dec, comj, val, exito |
 | [Entrada de DECISIONS.md](decision-registro.md) | Cuando algo cambia la estructura, el alcance, la tecnología, el precio o la forma de trabajar. | ceo, pmo, dec, ingj, admj |
@@ -36,7 +36,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Ficha de métrica](ficha-metrica.md) | Para cada métrica que se promete o se mide (knowledge/plantillas/ficha-kpi.md). | kpi, exito |
 | [Línea base](linea-base.md) | Antes de cambiar un proceso. | kpi |
 | [Especificación para Claude Code](spec-tecnica.md) | Cada tarea de construcción del plan. | ingj, back, ia, int, ops |
-| [Decisión de arquitectura](adr.md) | Al elegir una tecnología, un patrón o un cambio de modelo de datos. | ingj |
+| [Decisión de arquitectura](adr.md) | Al elegir una tecnología, un patrón o un cambio de modelo de datos. | — |
 | [Modelo de datos](modelo-datos.md) | Al diseñar tablas, migraciones o esquemas. | back |
 | [Pruebas antes que código](pruebas.md) | Siempre en ingeniería. | ingj, back, ia, int, sec |
 | [Evaluación de modelos](evaluacion-modelos.md) | Antes de elegir modelo o cambiar instrucciones (P23). | ia |

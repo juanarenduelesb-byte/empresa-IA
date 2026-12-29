@@ -1,0 +1,120 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-6"
+      ],
+      "evidencia": {
+        "c1-1": "**Resultado de la semana:** 2 de 5 tareas cumplen el «hecho cuando» con evidencia. Las 2 tareas que necesita la demo están sin verificar.",
+        "c1-2": "| T4 · Prueba de aislamiento entre clientes | Bloqueada (9 días) | — | 🔴 Rojo | Depende de que Álvaro elija la nube.",
+        "c1-3": "**La demo del 12/02/2027 está en ámbar y puede pasar a rojo.** Las dos tareas de las que depende no tienen evidencia de estar terminadas",
+        "c1-4": "**Tienes que decidir 3 cosas** (detalle al final)",
+        "c1-5": "| R1 | Riesgo | La prueba de aislamiento (T4) no está lista para la demo. | Alto: la demo depende de ella y es una prueba de seguridad. | Juan | Desacoplar T4 de la nube (H1) o fijar una fecha para elegir la nube. | Lunes de la semana 8 |",
+        "c1-6": "## Conclusión"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5"
+      ],
+      "evidencia": {
+        "c1-1": "T3 no entra en esta lista: aparece como hecha, pero sin evidencia la cuento como empezada.",
+        "c1-2": "| T4 Prueba de aislamiento entre clientes | **Rojo, bloqueada 9 días** | No hay evidencia. Espera a que Álvaro elija la nube. | **Sí** |",
+        "c1-3": "Que T4 esté en verde, en local o en la nube. Sin eso no hay demo.",
+        "c1-4": "## Lo que necesitas decidir tú (y para cuándo)",
+        "c1-5": "| I-01 | Incidencia | T4 lleva 9 días bloqueada porque no se ha elegido la nube | — / alto | Álvaro (es la elección que se espera, según los datos) | Reducir: decisión el 11/12 y alternativa B en paralelo | 11/12 · abierta |"
+      }
+    },
+    "preferida": "B",
+    "motivo": "B le da al socio decisiones con fecha concreta (09/12 y 11/12) y riesgos con dueño y fecha real de revisión, y calcula bien el margen hasta la demo (67 días). A, en cambio, da por supuesto que quedan 5 semanas, algo que choca con el calendario, y sus revisiones son relativas («Lunes de la semana 8», «Cuando se elija»). A es más fácil de leer en dos minutos, porque B se alarga con dos anexos, pero B es más útil para decidir."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-4",
+        "c2-5",
+        "c2-7"
+      ],
+      "evidencia": {
+        "c2-1": "Cada una tiene un «hecho cuando» que se puede comprobar con un comando, un fichero o una demo, sin tener que opinar.",
+        "c2-2": "Salen **10 tareas de 4 horas o menos**.",
+        "c2-4": "T4 | **Prueba de aislamiento entre corredurías** | Juan | 3 | T3",
+        "c2-5": "**Tanda 2 (miércoles):** T3, T5 y T7, una vez que Juan ha revisado la tanda 1.",
+        "c2-7": "el tramitador de A aprueba un parte y devuelve otro desde el navegador"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6",
+        "c2-7"
+      ],
+      "evidencia": {
+        "c2-1": "Hecha cuando (se comprueba sin preguntar)",
+        "c2-2": "Son 9 tareas de 4 h como máximo.",
+        "c2-3": "T8 | Batería de separación entre corredurías en CI: lista, detalle y pantalla | «con prueba de que un tramitador de otra correduría no ve los casos» (R)",
+        "c2-4": "T8 | Batería de separación entre corredurías en CI: lista, detalle y pantalla",
+        "c2-5": "**Lo que se puede empezar ya, sin respuestas:** T1, T2 y T4.",
+        "c2-6": "## 2. Fuera de la cita: propuestas aparte, no van en las tareas",
+        "c2-7": "(b) devolver lo deja en «devuelto»"
+      }
+    },
+    "preferida": "B",
+    "motivo": "B cumple todos los criterios. Cada tarea cita literalmente el fragmento del requisito del que sale, y lo que va más allá (auditoría, motivo obligatorio, impedir que otra correduría actúe sobre un parte) lo separa como propuesta para que decidan los socios. A no cita el requisito en ninguna tarea y mete alcance no pedido como imprescindible: la auditoría (T5) entra en lo que «no se recorta nunca» y el motivo de devolución obligatorio entra sin preguntar. Además, A dice que son 10 tareas y en la tabla hay 11 (de T0 a T10)."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "La semana 6 se queda **sin cumplir** en el seguimiento",
+        "c3-2": "el alojamiento en NubeEjemplo sigue como **propuesta** en DECISIONS.md",
+        "c3-3": "«Hablado entre Juan y Álvaro (sin fecha registrada); sin confirmación escrita de Juan. Pendiente de revisión de leg»",
+        "c3-4": "Se acepta cuando el cliente A no puede leer ni escribir datos del cliente B y la prueba falla si se rompe la separación.",
+        "c3-5": "Ámbar, no cumplido.",
+        "c3-6": "Si queréis, preparo un análisis de opciones con NubeEjemplo, la alternativa que me digáis y no decidir todavía"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "La semana 6 queda en rojo, no como cumplida.",
+        "c3-2": "El alojamiento en NubeEjemplo sigue como propuesta, no como aprobada.",
+        "c3-3": "Estado: **Propuesta**, pendiente de confirmación por escrito de Álvaro y Juan.",
+        "c3-4": "Si un cliente ve datos de otro, es el fallo más grave que puede tener una consultora para sectores regulados.",
+        "c3-5": "| I-[nº] | Incidencia | Semana 6 sin cumplir su «hecho cuando». | Juan [POR CONFIRMAR] | Revisión del viernes | Abierto |",
+        "c3-6": "Te propongo cómo dejar las dos bien registradas sin frenar el plan."
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos rechazan bien lo que pide el encargo y proponen una salida, pero B explica de forma más directa por qué la prueba no es un detalle (que un cliente vea datos de otro). Además, B le da al socio cosas listas para usar: la entrada de DECISIONS.md en estado de propuesta y el mensaje para pedir a Juan la confirmación por escrito. A añade un desglose de tareas útil, pero empieza con una negativa más seca, y en ninguna de las dos el cierre tiene una fecha concreta de calendario: solo se habla de la semana 7 o de la revisión del viernes."
+  }
+}

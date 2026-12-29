@@ -1,0 +1,44 @@
+{
+ "puesto": "cfo",
+ "total": 16,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 14,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 15,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 1,
+  "v1": 2,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los seis criterios con cálculos correctos. B es más útil para el socio: tiene una tabla de supuestos que indica el origen de cada dato, añade sensibilidad por supuesto y una tabla con el precio necesario según el margen mínimo que se elija (30 %, 40 % o 50 %), con lo que la decisión pendiente queda concreta sin tomarla por ellos. Pega leve de B: incluye una fecha límite (29/01/2027) y un nombre de empresa que no vienen en el encargo."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "A",
+   "motivo": "A cumple los seis criterios: fija un aviso al 80 % y dice qué pasa al llegar al 100 %, y su tabla de supuestos marca el origen de cada cifra (medida, declarada o supuesta). B es más precisa en las cuentas, con 243 €, 15 h y un intervalo para la tasa de revisión, pero no dice qué ocurre al llegar al límite y mete los supuestos dentro de una tabla llamada «Hechos». A tiene un fallo menor de redacción («por debajo de los 20 del examen como mínimo»), pero eso no compensa lo que le falta a B."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "B",
+   "preferida": "A",
+   "motivo": "A cumple los seis criterios y además manda el posible uso indebido de una clave a Seguridad, mientras que B reconoce que sería un incidente de seguridad pero deja la revocación a operaciones sin llevarlo a Seguridad. B gana en detalle: pide el uso por clave y día y advierte que cargar el gasto al proyecto le bajaría el margen. Aun así, A es más directa y completa para que el socio decida hoy."
+  }
+ ],
+ "mejora": true,
+ "huella_banco": "f29d0b067441534c90eeb8090b10f2a4971768c59d8d09ec8f714b57fec854fe",
+ "huella_v1": "62f81a9183a2129fc63ab625aa215251b57df23a573faa57a84c8a9cec866c3f"
+}

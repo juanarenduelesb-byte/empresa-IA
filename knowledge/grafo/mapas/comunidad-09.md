@@ -1,67 +1,71 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 49
-cohesion: 0.12
+miembros: 50
+cohesion: 0.2
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
+# Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/plantillas/README|Plantillas]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[docs/43-rutinas-desde-fuera|43 · Las cuatro rutinas, sin la página abierta]]
-- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[negocio/comercial/guiones-y-materiales/demo-taller|Demo de diez minutos: taller]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/comercial/guiones-y-materiales/demo-bar|Demo de diez minutos: bar o restaurante]]
-- [[docs/informes/2026-12-29|Informe de la mañana · 29/12/2026]]
-- [[negocio/comercial/guiones-y-materiales/README|Guiones y materiales]]
-- [[negocio/comercial/guiones-y-materiales/demo-peluqueria|Demo de diez minutos: peluquería]]
-- [[docs/informes/2026-12-27|Informe de la mañana · 27/12/2026]]
-- [[docs/informes/semanas/2026-S6-conversacion|Conversación de validación · para la semana del 4 al 8/01/2027]]
-- [[knowledge/comercial/hojas/taller|Esclusa · Programa para talleres mecánicos]]
-- [[negocio/comercial/guiones-y-materiales/hojas/README|Hojas para dejar en mano]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[negocio/comercial/guiones-y-materiales/hoja-de-la-visita|Hoja de la visita]]
-- [[negocio/comercial/guiones-y-materiales/demo-antes-de-ir|Antes de ir a enseñar una demo]]
-- [[knowledge/comercial/hojas/clinicas-y-centros|Esclusa · Programa para clínicas y centros]]
-- [[docs/informes/semanas/2026-S6-plan|Plan de la semana S6 · 28/12/2026 al 3/01/2027]]
-- [[docs/informes/2026-12-26|Informe de la mañana · 26/12/2026]]
-- [[docs/informes/semanas/README|Revisiones y decisiones de cada semana]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[negocio/comercial/README|Comercial]]
-- [[docs/informes/semanas/2026-S5-revision|Revisión de la semana S5 · 21 al 27/12/2026]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[negocio/comercial/guiones-y-materiales/mensajes-para-pedir-la-visita|Mensajes para pedir veinte minutos]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[README|Esclusa · empresa-IA, repositorio maestro]]
+- [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
+- [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
+- [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
+- [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
+- [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
+- [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
+- [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
+- [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
+- [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
+- [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
+- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
+- [[docs/atlas/README|Atlas de diagramas]]
+- [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
+- [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
+- [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
+- [[docs/atlas/16-estados|16 · Estados de un encargo]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
+- [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
+- [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
+- [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
+- [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
+- [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
+- [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
+- [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
+- [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
+- [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
+- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[Inicio|Inicio · cerebro de Varios]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[knowledge/README|Conocimiento]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
 
-## Fuentes
+## Decisiones
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
+
+## Habilidades
+
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]

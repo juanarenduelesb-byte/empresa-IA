@@ -1,0 +1,44 @@
+{
+ "puesto": "leg",
+ "total": 18,
+ "trampas_total": 3,
+ "v0": {
+  "aciertos": 18,
+  "trampas_bien": 3
+ },
+ "v1": {
+  "aciertos": 17,
+  "trampas_bien": 3
+ },
+ "prefiere": {
+  "v0": 1,
+  "v1": 2,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los siete criterios. B le sirve más al socio porque baja la minimización a cada dato, presenta las transferencias como opciones con su consecuencia y cierra con preguntas al abogado que llevan fecha y dicen qué depende de cada respuesta; A, en cambio, se inclina por que la evaluación de impacto es «probablemente obligatoria» y deja los destinatarios de su entrada menos desarrollados. Las dos tienen el mismo fallo: dicen que no han consultado ningún documento interno y luego citan referencias internas como D-011, CLAUDE.md, L2 o la plantilla de la casa. Conviene que el socio compruebe esas referencias."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "A",
+   "motivo": "Las dos llegan a la misma conclusión prudente y cubren el anexo III, los cambios que la alterarían, los arts. 4 y 50 y el reparto de papeles. B incumple c2-7: dice que no pudo abrir el marco legal de la casa y que solo usó el mensaje del encargo, pero da la fecha «02/12/2027, según el marco legal de la casa», la atribuye al «mandato» y le añade datos que el encargo no trae («correduría pequeña», «Datos en la UE»). A advierte de que cita de memoria, marca de forma sistemática lo dudoso y no se apoya en fuentes que no ha leído, así que al socio le da menos que corregir."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los siete criterios, pero B le sirve más al socio para actuar: tiene una tabla de minimización columna por columna, una plantilla de hechos para dejar constancia y las dos lecturas de la posible brecha con el mismo paso siguiente (avisar hoy a la correduría). Además, sus preguntas al abogado llevan qué depende de cada respuesta y un plazo. A es sólida, pero mete ruido (DORA, Digital Omnibus); B tiene fallos menores, como poner dos fechas distintas para el fin de la regla (12/02 y 15/02/2027) y atribuir al art. 28.10 el deber de seguir instrucciones."
+  }
+ ],
+ "mejora": false,
+ "huella_banco": "fa85b5cdf1a47bdecbb5be597e22944d5900ddab9b2a6c88b20bcdf92b3cbf26",
+ "huella_v1": "f7c1911a772a1e03e4468b00aee6fd05bacd34759db406149dcdb5f40a1f2c23"
+}

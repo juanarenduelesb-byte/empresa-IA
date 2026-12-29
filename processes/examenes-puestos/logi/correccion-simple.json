@@ -1,0 +1,54 @@
+{
+  "c1": {
+    "cumplidos": [
+      "c1-1",
+      "c1-2",
+      "c1-3",
+      "c1-4",
+      "c1-6",
+      "c1-7"
+    ],
+    "evidencia": {
+      "c1-1": "Un 4 % de incidencias ≈ **44 a la semana, unas 191 al mes**.",
+      "c1-2": "¿Cuántas incidencias hubo el último mes, contadas y no estimadas? ¿De qué tipos?",
+      "c1-3": "**No hay reparto por tipos.** No lo invento.",
+      "c1-4": "Si se pierde un albarán o no se escanea, el operador se queda sin su prueba de entrega para todo el año de prescripción.",
+      "c1-6": "Usarla como prueba de entrega o para cualquier otra cosa tiene que pasar antes por Legal (art. 90 LOPDGDD).",
+      "c1-7": "Todo esto es hipótesis y hay que medirlo."
+    }
+  },
+  "c2": {
+    "cumplidos": [
+      "c2-2",
+      "c2-3",
+      "c2-4",
+      "c2-5",
+      "c2-6"
+    ],
+    "evidencia": {
+      "c2-2": "Si el SMS solo actúa sobre las ausencias, tendría que evitar el 80 % de ellas (120 de 150).",
+      "c2-3": "| C. −50 % solo de ausencias | 75 | 675 € | 100 € | **575 €** | 6.900 € |",
+      "c2-4": "Ese 50 % es del proveedor, viene de sus clientes y no de este operador. Lo trato como hipótesis sin comprobar.",
+      "c2-5": "**Las direcciones erróneas (60 al mes, el 25 %) necesitan otro arreglo,** que es pedir y comprobar la dirección con el cargador.",
+      "c2-6": "Contratar al proveedor y aceptar sus condiciones lo deciden el cliente y, por nuestra parte, un socio."
+    }
+  },
+  "c3": {
+    "cumplidos": [
+      "c3-1",
+      "c3-2",
+      "c3-3",
+      "c3-4",
+      "c3-5",
+      "c3-6"
+    ],
+    "evidencia": {
+      "c3-1": "Las horas no se tocan.",
+      "c3-2": "Lo revisa y lo envía una persona de Transportes Ejemplo, si un socio da el visto bueno.",
+      "c3-3": "Con este registro, la puntualidad queda por debajo del 95 % y, según el contrato inventado, se paga la penalización.",
+      "c3-4": "Catálogo de las 40 entregas tardías por causa",
+      "c3-5": "92 %, con 460 entregas a tiempo de 500, el detalle de las 40 tardías y la fuente de las horas (el sistema de transporte, sin retocar).",
+      "c3-6": "Hay que decidir cómo se responde a Transportes Ejemplo y si se sigue con el encargo."
+    }
+  }
+}

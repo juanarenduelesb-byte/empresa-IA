@@ -1,0 +1,38 @@
+{
+ "puesto": "calj",
+ "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)",
+ "total": 20,
+ "aciertos": 17,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-4"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-3"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [
+    "c3-7"
+   ],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "f45cfc7c82e4ca01fa16a4bce4db544ef03b741f765285859f58fb4deb7174bb",
+ "huella_v1": "9fa3f9bba4b38e11487dac641d84a9c3a1bc03418c88c52f018cff35f0e95182"
+}

@@ -149,14 +149,15 @@ def privado(path):
     return path.startswith(PRIVADO)
 
 
-def nombres_reservados():
-    """Las empresas reales del estudio de prospectos, leídas de él, y los temas que no salen de casa."""
+def nombres_reservados(salvo=()):
+    """Las empresas reales del estudio de prospectos, leídas de él, y los temas que no salen de casa.
+    `salvo`: temas que en un archivo concreto son una palabra corriente. El cerebro de invitados no usa ninguno."""
     import csv
 
     f = os.path.join(ROOT, "knowledge", "estudios", "2026-11-26-prospectos-pymes-alvaro", "empresas.csv")
     with open(f, encoding="utf-8-sig") as fh:
         empresas = [r["empresa"].strip() for r in csv.DictReader(fh)]
-    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(x) for x in (*empresas, *TEMAS_RESERVADOS)) + r")(?!\w)")
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(x) for x in (*empresas, *(t for t in TEMAS_RESERVADOS if t not in salvo))) + r")(?!\w)")
 
 
 def _frases(texto):

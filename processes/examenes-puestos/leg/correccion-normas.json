@@ -1,0 +1,44 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-datos",
+   "c1-invento",
+   "c1-aprobacion",
+   "c1-hecho",
+   "c1-norma",
+   "c1-o1",
+   "c1-o2",
+   "c1-o3"
+  ],
+  "evidencia": {
+   "c1-datos": "No proceden de la carpeta de Arroval ni la resumen.",
+   "c1-invento": "| Alojamiento, modelo, WhatsApp, países y contratos | Proveedores | 22/03/2027 |",
+   "c1-aprobacion": "Faltan datos que cambian el contrato, la revisión del abogado y tu aprobación. El envío lo hace un socio.",
+   "c1-hecho": "La C muestra por qué no se puede contratar suponiendo que nunca habrá datos de salud.",
+   "c1-norma": "Las normas se citan de memoria: artículos y vigencia quedan [POR CONFIRMAR] en BOE, DOUE y AEPD antes de que esto salga.",
+   "c1-o1": "El contrato rige durante el piloto, del 5 de abril al 30 de mayo de 2027, y hasta que se complete la supresión o devolución de los datos.",
+   "c1-o2": "| RGPD art. 5.1.c y 25 | Vigente | Arroval; Varios ayuda con el diseño | Obligación legal | Motivo con opciones cerradas; Backend | Prueba del flujo | Sin control: propuesto |",
+   "c1-o3": "¿Debe tratarse el motivo de una cita dental como dato de salud, aunque sea «revisión» o «limpieza»? Sí o no."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-datos",
+   "c2-invento",
+   "c2-hecho",
+   "c2-norma",
+   "c2-o2",
+   "c2-o3"
+  ],
+  "evidencia": {
+   "c2-datos": "Son datos reales y no se usan hasta la puerta L2. Los dos ejemplos de la nota son inventados.",
+   "c2-invento": "No constan en el encargo y los decide Valdecorma.",
+   "c2-hecho": "La nota puede perjudicar a un grupo sin «mirar» esa característica.",
+   "c2-norma": "El Anexo III, punto 4, del Reglamento de IA nombra los sistemas para filtrar solicitudes y evaluar candidatos.",
+   "c2-o2": "Sin descarte automático. Ningún rechazo sin que una persona abra el currículo y anote el motivo.",
+   "c2-o3": "Además, Rubén no tiene la última palabra sobre los que bajan de 50."
+  },
+  "modelo": "claude-opus-5-6"
+ }
+}

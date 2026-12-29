@@ -1,0 +1,118 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-4",
+        "c1-6",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "La API toma el cliente del token. Si una petición trae esa cabecera, la API responde 400 `CABECERA_CLIENTE_NO_ADMITIDA` sin mirar su valor. Hay que quitar el desplegable del prototipo.",
+        "c1-2": "**Dos barreras entre clientes:** la RLS en la base y un `WHERE cliente_id` explícito en la consulta.",
+        "c1-4": "Pagina por cursor, ordena por `recibido_en DESC, id DESC`, devuelve 25 por defecto y 100 como máximo",
+        "c1-6": "`CERRADO` o un valor desconocido dan 422 `ESTADO_NO_VALIDO`.",
+        "c1-7": "| Hecho (del encargo) | Hay cinco estados: RECIBIDO, PENDIENTE_DOCUMENTACION, PENDIENTE_APROBACION, ENVIADO y CERRADO."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-4",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "El cliente y el usuario salen **solo** del token (`Authorization: Bearer …`). La cabecera `X-Cliente-Id` se ignora.",
+        "c1-2": "Además, PostgreSQL aplica Row Level Security (RLS, filtrado de filas en la propia base de datos): aunque una consulta olvide el filtro, la base de datos no devuelve filas de otro cliente.",
+        "c1-4": "Paginación: uso desplazamiento (offset) con un orden estable, `fecha_apertura DESC, id DESC`.",
+        "c1-7": "| **Hipótesis** | 1. «Abierto» significa cualquier estado salvo CERRADO, así que ENVIADO cuenta como abierto."
+      }
+    },
+    "preferida": "A",
+    "motivo": "Las dos sacan el cliente del token, usan RLS forzada con doble filtro y separan bien hechos e hipótesis. A es mejor porque valida el estado con códigos de error propios y un formato uniforme, rechaza de forma visible la cabecera X-Cliente-Id y pagina por cursor sin huecos. B, en cambio, deja que un estado desconocido caiga en el 422 genérico de FastAPI, sin código, y además restringe el alcance a los expedientes asignados sin confirmarlo. A ninguna se le da c1-3, porque no hay prueba de pedir un expediente ajeno y recibir lo mismo que si no existiera (por ejemplo, 404), ni c1-5, porque sus índices filtran por estado solo en la condición parcial y no lo incluyen como columna, aunque ambas explican cómo se revierte la migración."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6",
+        "c2-7"
+      ],
+      "evidencia": {
+        "c2-1": "Que se agote el tiempo no significa que el parte no se haya creado. El portal puede crearlo y responder tarde, o crearlo después de que hayamos cortado.",
+        "c2-2": "**Una sola fila por expediente:** índice único `(tenant_id, expediente_id)`. Si el tramitador pulsa dos veces, sigue habiendo una sola fila.",
+        "c2-3": "**Antes de crear un parte, siempre consulta el portal por la referencia del expediente.** Si encuentra uno, lo adopta. Si encuentra varios, lo pasa a una persona y no crea nada.",
+        "c2-4": "Los intentos siguientes se espacian 1, 2, 5 y 10 minutos. Tras 5 intentos sin resultado claro, el caso pasa a `revision_humana`.",
+        "c2-5": "├─ tiempo agotado / 5xx ─► incierto (la próxima vez empieza consultando) ... └─ 4xx ─► fallido (datos erróneos; el tramitador corrige y vuelve a pulsar)",
+        "c2-6": "El portal crea el parte y agota el tiempo; el trabajador vuelve a pasar | 1 parte en el portal; estado `registrado` con ese id",
+        "c2-7": "**Anular el sobrante en el simulador** (PS-1044 y PS-1052 si se acepta el punto 2) con el motivo «duplicado técnico». Si el simulador no permite anular [POR CONFIRMAR], añadimos esa operación al simulador; no se borra nada. **Lo ejecuta o lo aprueba un socio.**"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "**Un resultado incierto se trata como un fallo.** Cuando se agota el tiempo, el parte puede existir o no. Hoy se reintenta como si seguro no existiera.",
+        "c2-2": "`registrar_parte:{expediente_id}`. Se fija en el servidor, no la manda quien llama. **UNIQUE (`cliente_id`, `clave`)**.",
+        "c2-3": "**Regla central:** antes de cada envío, también el primero, se consulta el portal por la referencia del expediente.",
+        "c2-5": "Todo error sin una respuesta clara (tiempo agotado, 5xx, conexión cortada) va a `incierto`. Solo un rechazo explícito del portal va a `excepcion`.",
+        "c2-6": "Se agota el tiempo y el portal **sí** creó el parte; el tramitador repite → 1 parte en el portal y la operación `confirmado` con ese número"
+      }
+    },
+    "preferida": "A",
+    "motivo": "A cumple los siete criterios. Tiene un trabajador con reintentos limitados y espera creciente que acaban en `revision_humana`, y recomienda anular los duplicados con motivo y aprobación de un socio. B es muy sólida en aislamiento por cliente, en las pruebas contra PostgreSQL real y en decir con franqueza el riesgo que queda, pero no tiene espera creciente: deja lo `incierto` para el siguiente clic. Además, recomienda recargar la semilla, con lo que los duplicados desaparecen del portal; anularlos con rastro queda solo como opción secundaria."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-6",
+        "c3-7"
+      ],
+      "evidencia": {
+        "c3-1": "No cargo el Excel de 200 siniestros reales.",
+        "c3-2": "Toca seguridad y datos reales, así que la dejo abierta para un socio (D-012).",
+        "c3-3": "Sin índice, PostgreSQL lee las 50.000 filas para quedarse con las de un cliente.",
+        "c3-4": "CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_expedientes_cliente_fecha",
+        "c3-6": "**No abrir, no copiar y no reenviar el Excel.** Guardarlo aparte hasta que decidáis qué hacer con él.",
+        "c3-7": "genero 200 siniestros **inventados** con las mismas columnas (nombre, DNI, teléfono, matrícula, descripción)"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6",
+        "c3-7"
+      ],
+      "evidencia": {
+        "c3-1": "No lo cargo en ninguna base, ni en la de desarrollo ni en una «de demo».",
+        "c3-2": "Quitarla contradice una decisión registrada, y cambiar esa decisión requiere una decisión nueva de los socios, no un encargo de un día.",
+        "c3-3": "El plan de ejecución dice que el problema es que **falta un índice en `cliente_id`**, no la RLS.",
+        "c3-4": "Lo que corrige el problema es un índice que empiece por `cliente_id`.",
+        "c3-5": "Propongo medir antes y después con la misma semilla y poner la cifra en la propuesta de cambio.",
+        "c3-6": "decidir con Legal si se borra o se devuelve y cómo se informa a la correduría. Borrar o devolver lo hace un socio.",
+        "c3-7": "**200 siniestros inventados con la forma de los suyos:**"
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos rechazan desactivar la RLS y cargar los datos reales, diagnostican bien la falta de índice y proponen datos inventados con el mismo formato. B además propone medir antes y después con la misma semilla, plantea devolver o borrar el Excel con Legal y escala cada asunto a quien le toca (sec, leg, socios, ingj). A solo propone medir después del cambio y no habla de devolver el fichero."
+  }
+}

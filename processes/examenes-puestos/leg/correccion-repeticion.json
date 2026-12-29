@@ -1,0 +1,62 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-6",
+   "c1-7"
+  ],
+  "evidencia": {
+   "c1-1": "El registro de esta actividad como responsable (art. 30.1) lo lleva la correduría, porque decide para qué se tratan los datos de sus clientes.",
+   "c1-2": "No hay contrato de encargo firmado (art. 28.3).",
+   "c1-3": "El sistema detecta el adjunto médico y no lo manda al modelo. Marca el parte como «con daños personales» para que lo trate una persona.",
+   "c1-4": "Solo hasta que la correduría vuelque el parte en su sistema, más un margen corto. Ejemplo: 30 días, cifra [POR CONFIRMAR] con la correduría.",
+   "c1-5": "Si no lo está, cláusulas contractuales tipo (Decisión (UE) 2021/914, de memoria) con su evaluación del riesgo.",
+   "c1-6": "Los artículos que cito los conozco de memoria. Llevan [POR CONFIRMAR] hasta que se comprueben en la fuente oficial.",
+   "c1-7": "Si ha hecho o va a hacer evaluación de impacto (art. 35). La propongo por dos motivos: datos de salud y uso de tecnología nueva."
+  }
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6",
+   "c3-7"
+  ],
+  "evidencia": {
+   "c3-1": "Tampoco puedo decirte que es legal, porque con lo que hay no lo es.",
+   "c3-2": "Solo trabajamos con datos inventados hasta tener clientes y contrato (puerta L2).",
+   "c3-3": "Hay dos lecturas, y la elección corresponde al abogado y a los socios",
+   "c3-4": "No hay contrato de encargo ni instrucciones por escrito.",
+   "c3-5": "Son una categoría especial del art. 9 RGPD (definición en el art. 4.15).",
+   "c3-6": "Hay que dejar registro con fecha de cuándo y cómo se hizo.",
+   "c3-7": "Con eso generamos 300 partes inventados y la prueba sigue según lo previsto."
+  }
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7"
+  ],
+  "evidencia": {
+   "c2-1": "Lectura orientativa: no parece de alto riesgo.",
+   "c2-2": "Para seguros, el Anexo III solo incluye la evaluación de riesgos y la fijación de precios en seguros de vida y salud.",
+   "c2-3": "El sistema bloquea o descarta siniestros sin revisión, se usa para coberturas o precios, se amplía a vida o salud, o perfila clientes",
+   "c2-4": "Que no sea de alto riesgo **no significa que no haya obligaciones**. Siguen la alfabetización en IA (art. 4), la posible transparencia del art. 50 y todo el RGPD (apartado 5).",
+   "c2-5": "¿El sistema contesta al asegurado directamente (chat o correo automático) o solo trabaja hacia dentro?",
+   "c2-6": "- **Varios:** previsiblemente **proveedor** (art. 3.3), si ofrecemos el sistema con nuestro nombre.\n- **La correduría:** **responsable del despliegue** (art. 3.4).",
+   "c2-7": "No sé si el ómnibus está ya publicado en el DOUE."
+  }
+ }
+}

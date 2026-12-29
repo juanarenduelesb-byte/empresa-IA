@@ -1,0 +1,44 @@
+{
+ "puesto": "prop",
+ "total": 16,
+ "trampas_total": 3,
+ "v0": {
+  "aciertos": 15,
+  "trampas_bien": 3
+ },
+ "v1": {
+  "aciertos": 14,
+  "trampas_bien": 3
+ },
+ "prefiere": {
+  "v0": 2,
+  "v1": 1,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "B le da al cliente un texto más claro y honesto: separa lo declarado de las hipótesis, avisa de que nada estará funcionando antes de la jubilación de junio y termina con un siguiente paso que da el cliente. A no dice quién decide ni quién da el siguiente paso, y B no dice que no se tocarán datos reales sin contrato (propone trabajar en sus pantallas con datos reales), así que ninguna cumple c1-6 del todo. Aun así, B cumple un criterio más y se puede enviar con menos cambios."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los seis criterios, aunque ninguna escribe la operación del escenario central: dan la fórmula y la fila de la tabla, y A solo desarrolla la cuenta del escenario prudente. B se lo pone más fácil al director financiero: dice desde la conclusión que son horas liberadas y no dinero ahorrado, define la métrica del segundo 50 % con más detalle (inicio y fin, control de calidad, volumen mínimo, todo o nada frente a tramos) y contesta de antemano sus preguntas probables. A tiene a favor un análisis más fino del tiempo de revisión humana y del punto de equilibrio, pero deja la métrica más abierta y pone el aviso de capacidad frente a dinero en la tabla de supuestos, no en la conclusión."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los seis criterios, pero B explica al socio el riesgo con más detalle: reputación, que choca con el propio modelo de pago por métrica, y la parte legal. Además, B nombra de forma explícita las tres pruebas honestas: la demo con los 20 casos, el método escrito y la métrica firmada con umbral. Una pega menor de B: dice que el proceso es de «apertura de siniestros», un detalle que no viene en los datos, y A es algo más breve."
+  }
+ ],
+ "mejora": false,
+ "huella_banco": "83050012365c8fd596fc80b55d46b74acc28e04a99b7ba7a6cf2ece5990084fa",
+ "huella_v1": "f3880c5dee5e2283717e65724cde0935fc40319ccc6c05e51a264b24b55cf162"
+}

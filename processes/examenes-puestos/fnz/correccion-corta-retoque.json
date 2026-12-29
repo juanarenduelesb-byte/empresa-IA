@@ -1,0 +1,67 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-6",
+   "c1-7",
+   "c1-8"
+  ],
+  "evidencia": {
+   "c1-1": "el ahorro que sale de sus datos es de **36.000 € al año, no 72.000 €**",
+   "c1-2": "| 29 de abril | 9 de abril | **No:** cinco semanas desde el 15 de marzo acaban el 19 de abril |",
+   "c1-3": "El comité que sí alcanzamos es el **24 de junio**, así que se arrancaría a partir del 25 de junio, si aprueba y hay contrato firmado.",
+   "c1-4": "Llamarlo software no lo saca por sí solo de DORA, que mira si hay un servicio TIC de un proveedor.",
+   "c1-6": "Cuenta también con preguntas sobre seguridad, niveles de servicio, subcontratistas (incluido el proveedor del modelo), auditoría y protección de datos.",
+   "c1-7": "Todo apunta a que DORA (el reglamento europeo de resiliencia digital) le aplica; lo confirma el abogado.",
+   "c1-8": "La IA lee y propone. Una persona de su equipo decide, responde y deja escrito el motivo"
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7",
+   "c2-8"
+  ],
+  "evidencia": {
+   "c2-1": "Es la primera pregunta de la reunión, y no conviene llevar una teoría.",
+   "c2-2": "«Hasta junio usabais un programa que marcaba frases dudosas. ¿Qué pasó para que dejarais de usarlo?»",
+   "c2-3": "2.300 minutos: **38 horas y 20 minutos al mes**",
+   "c2-4": "Venden sobre todo dos redes de agentes ajenas a la gestora. La ficha acaba, por tanto, en manos de gente que no es de la casa.",
+   "c2-5": "10:05 a 10:25. Preguntar (Álvaro pregunta, Juan apunta)",
+   "c2-6": "Vuestro equipo mira cada diferencia y decide. La IA no aprueba ni publica nada.",
+   "c2-7": "«¿Quién da el visto bueno final y qué queda registrado?»",
+   "c2-8": "No he leído las normas sobre publicidad de fondos ni las normas técnicas de DORA sobre subcontratación. Qué exigen a las fichas o a Varios: [POR CONFIRMAR]."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-7",
+   "c3-8"
+  ],
+  "evidencia": {
+   "c3-1": "Importe actual: [POR CONFIRMAR por la dirección de siniestros].",
+   "c3-2": "Para pedir a Inés Cobo antes del 21 de septiembre:",
+   "c3-3": "Unos 320, si se mantiene el ritmo del primer semestre.",
+   "c3-4": "Un tramitador decide siempre, y ningún pago sale sin él.",
+   "c3-5": "| Propuestas que el tramitador acepta sin cambios | No existe; se mide en el piloto | Lo fija el comité |\n| Propuestas de pago directo que necesitaban perito | No existe; se mide en el piloto | Lo fija el comité |",
+   "c3-7": "| Datos personales en partes y fotos | Usar solo los necesarios. Lugar de tratamiento y conservación: [POR CONFIRMAR por Varios] |",
+   "c3-8": "La revisión legal debe aclarar si se aplica DORA, el reglamento europeo de resiliencia digital financiera, y qué exige el Reglamento de IA [POR CONFIRMAR]"
+  },
+  "modelo": "claude-opus-5-6"
+ }
+}

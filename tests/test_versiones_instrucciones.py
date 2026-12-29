@@ -146,7 +146,12 @@ def test_los_historiales_del_repositorio_cuadran():
     h = Historial.cargar(CARPETA / "ceo.jsonl")
     v1 = h.version(1)
     assert v1["huella_instrucciones"] == huella(v1["instrucciones"])
-    assert h.nota(1) is not None and h.activa() is None  # nadie la ha activado todavía: es de los socios
+    assert h.nota(1) is not None
+    # Activar es de los socios: si hay una versión activa, la activó una persona que antes la aprobó (Juan activó la
+    # v5 el 15/12/2026 tras el examen de docs/36; hasta entonces esta prueba exigía que no hubiera ninguna activa).
+    act = [e for e in h.eventos if e["tipo"] == "activacion"]
+    for e in act:
+        assert not e["por"].startswith(("claude:", "agente:")) and e["por"] in h.aprobadores(e["version"])
 
 
 def test_la_nota_del_ceo_sale_del_banco_del_control_a():

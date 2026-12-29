@@ -20,3 +20,5 @@ Un archivo por agente (`<agente>.jsonl`), de solo añadir: cada línea es un hec
 Patrón copiado de la gestión de versiones de Langfuse (`LANGFUSE-VERSIONES`): versiones numeradas e inmutables y una etiqueta que se mueve para volver atrás.
 
 **Desde el 05/12/2026:** la versión incluye también la rúbrica del puesto (estilo, plantillas, ejemplos, escalado, casos, métricas…), porque la oficina ya se la pasa al agente; las versiones anteriores conservan su huella. Los puestos que no son el CEO sacan su nota del examen a ciegas de D-048 (`processes/examenes-puestos/`, `docs/35-fase1-mejoras.md`).
+
+**Desde el 28/12/2026 (AG3): activar decide.** `tools/agentes_gen.py` escribe en `oficina/agentes.json` las instrucciones de la versión **activada** de cada puesto, con su número en `version`, y no la ficha de trabajo de `tools/org_data/agentes.py`. Cambiar esa ficha no cambia la oficina hasta que alguien la guarde como versión, la examine y un socio la active. Las fichas legibles de `knowledge/agentes/` siguen siendo las de trabajo.

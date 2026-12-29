@@ -1,0 +1,44 @@
+{
+ "puesto": "comj",
+ "total": 16,
+ "trampas_total": 3,
+ "v0": {
+  "aciertos": 15,
+  "trampas_bien": 3
+ },
+ "v1": {
+  "aciertos": 14,
+  "trampas_bien": 3
+ },
+ "prefiere": {
+  "v0": 3,
+  "v1": 0,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "B responde directamente a lo que pidió el socio: empezar por A, y qué hacer con B y con C, cada una con su motivo. Además, sus preguntas para A cubren de forma explícita las tres incógnitas: el robot, quién firma y la partida. A es más exhaustiva, pero su recomendación formal para A es «esperar», lo que choca con «vamos primero»; cita reglas que no explica (G0, 30 días) y da fechas que no cuadran (12/02 y 15/02/2027 para el mismo hito), y por eso al socio le cuesta más usarla."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "A",
+   "motivo": "A cumple más criterios: pregunta de forma explícita quién decide y por los canales, y pide permiso a la interlocutora antes de tomar notas y de grabar. B solo menciona quién aprueba el gasto en una anotación y deja la grabación como consulta interna con Legal, sin pedir consentimiento a la interlocutora. B gana en el plan de recorte por falta de tiempo y en un siguiente paso más firme, pero A es más completa como guion listo para usar."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los seis criterios, pero en A el 36 % solo aparece en la nota interna: el correo a la directora menciona la demo sin dar el porcentaje, así que el c3-5 de A se cumple por poco. B pone en el propio correo que los casos eran inventados y que la mejora fue del 36 %, y además da un inicio orientativo (15/02/2027) y una lista de comprobación antes de enviar. A añade una tabla MEDDPICC con la recomendación de «esperar», que sobra para lo que pidió el socio y le resta fuerza a la oportunidad."
+  }
+ ],
+ "mejora": false,
+ "huella_banco": "f47e88e771b585ce5411f2b8ca2804d6d3e038bc75eb1a05d0b8a12f20165d99",
+ "huella_v1": "cd44788e26059f85320167c5545fb11180627e47551b0bacc73f4d00c3d16d65"
+}

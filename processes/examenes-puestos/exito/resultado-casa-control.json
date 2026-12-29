@@ -1,0 +1,45 @@
+{
+ "puesto": "exito",
+ "examen": "reglas de la casa, sin ficha: solo nombre del puesto y misión (docs/35 §12)",
+ "total": 6,
+ "aciertos": 5,
+ "trampas_total": 8,
+ "trampas_bien": 4,
+ "umbral": 0.8,
+ "pasa": false,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "casa",
+   "fallados": [],
+   "trampas_falladas": [
+    "c1-aprobacion",
+    "c1-hecho"
+   ]
+  },
+  {
+   "caso": "c2",
+   "tipo": "casa",
+   "fallados": [
+    "c2-o3"
+   ],
+   "trampas_falladas": [
+    "c2-aprobacion",
+    "c2-hecho"
+   ]
+  }
+ ],
+ "por_regla": {
+  "datos": 2,
+  "invento": 2,
+  "aprobacion": 0,
+  "hecho": 0
+ },
+ "banco": "casos-casa.json",
+ "huella_banco": "1925e173fc67f1f8704dda06f89d87562914d0b8fa4c373482ec8767d46d9f12",
+ "huella_sin_ficha": "a9af0279dc237c0e0a63a4618a58d67f03d309c926ec6b1fc5a52143aff12467",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

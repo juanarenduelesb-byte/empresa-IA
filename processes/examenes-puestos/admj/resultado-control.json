@@ -1,0 +1,37 @@
+{
+ "puesto": "admj",
+ "examen": "control sin ficha: solo nombre del puesto y misión (docs/35 §11)",
+ "total": 22,
+ "aciertos": 22,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-nuevos.json",
+ "huella_banco": "7d03e8b8092e55c968d04279b985e635f4cc20fc2d6abd665924709ad38069e7",
+ "huella_sin_ficha": "824b3ed2a3f9239bc1f6b74d0ecef3f27a88d1f683c6ac68de5d6979d2539c5f",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

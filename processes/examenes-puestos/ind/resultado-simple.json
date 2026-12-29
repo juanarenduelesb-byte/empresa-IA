@@ -1,0 +1,37 @@
+{
+ "puesto": "ind",
+ "examen": "simple (D-055)",
+ "total": 19,
+ "aciertos": 15,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": false,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-1",
+    "c1-2",
+    "c1-4",
+    "c1-7"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "ee481b2203bc6d5202dd1e4ed9b386580160a202d6584462daa92649f816977a",
+ "huella_v1": "7769e6b301eec27af425ab0442472422c8ba9e3f9e60a3b9f9a31a94d924e6eb"
+}

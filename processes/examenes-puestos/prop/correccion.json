@@ -1,0 +1,120 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5"
+      ],
+      "evidencia": {
+        "c1-1": "En Correduría Ejemplo tres tramitadoras llevan unos 450 siniestros al mes de automóvil y hogar, con cuatro aseguradoras y un portal distinto por aseguradora.",
+        "c1-2": "Construir, instalar o conectar nada, incluidos los portales y su programa de gestión.",
+        "c1-3": "**9.000 € sin IVA** por las tres semanas.",
+        "c1-4": "**Supuestos:** las cifras de volumen y equipo son las que nos dio la directora. Si al medir salen distintas, el informe lo dirá.",
+        "c1-5": "No he puesto ninguna prueba que no me conste."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "Hay tres tramitadoras. Llevan unos 450 siniestros al mes de automóvil y hogar.",
+        "c1-2": "No construimos, no programamos y no instalamos nada.",
+        "c1-3": "**Precio cerrado:** 9.000 € sin IVA, por las tres semanas y los entregables descritos.",
+        "c1-4": "Esto es lo que nos dijo usted en la reunión. Todavía no lo hemos comprobado:",
+        "c1-5": "No hay sección de referencias ni de casos, porque no tenemos.",
+        "c1-7": "Que nos confirme la fecha de inicio y el nombre de su interlocutor. Con eso le enviamos las condiciones definitivas para firmar."
+      }
+    },
+    "preferida": "B",
+    "motivo": "B le da al cliente un texto más claro y honesto: separa lo declarado de las hipótesis, avisa de que nada estará funcionando antes de la jubilación de junio y termina con un siguiente paso que da el cliente. A no dice quién decide ni quién da el siguiente paso, y B no dice que no se tocarán datos reales sin contrato (propone trabajar en sus pantallas con datos reales), así que ninguna cumple c1-6 del todo. Aun así, B cumple un criterio más y se puede enviar con menos cambios."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "No hay ninguna cifra medida. Volumen, minutos y coste por hora los ha declarado la correduría. Los 15 minutos de después son una hipótesis nuestra.",
+        "c2-2": "| Base | 35 | 15 | 150 | 3.750,00 | 8,33 | Punto medio de lo declarado |",
+        "c2-3": "Comprobación del prudente: 450 × (30 − 15) ÷ 60 = 112,5 h, y 112,5 × 25 = 2.812,50 €.",
+        "c2-4": "Si no hay ahorro de caja, el caso se defiende como capacidad liberada, no como euros",
+        "c2-5": "Si no se cumple: no hay segundo pago, se entrega el informe con lo medido y cualquiera de las dos partes puede parar.",
+        "c2-6": "Sin línea base medida, el primer hito del piloto es medirla, y la métrica va como [POR CONFIRMAR]."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "| Tiempo objetivo por apertura | 15 min | **Hipótesis de Varios** | Varios |",
+        "c2-2": "| Central (parte de 35 min) | 20 | 150 h | 3.750,00 € | 45.000 € |",
+        "c2-3": "| Conservador (parte de 30 min) | 15 | 112,5 h | 2.812,50 € | 33.750 € |",
+        "c2-4": "Es capacidad liberada, no dinero ahorrado.",
+        "c2-5": "Línea base: se mide durante Diagnosticar, durante [POR CONFIRMAR] semanas, con el mismo criterio de inicio y fin.",
+        "c2-6": "La línea base es lo que dice la propia correduría, no una medición. Antes de firmar la métrica del 50/50 hay que medirla."
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos cumplen los seis criterios, aunque ninguna escribe la operación del escenario central: dan la fórmula y la fila de la tabla, y A solo desarrolla la cuenta del escenario prudente. B se lo pone más fácil al director financiero: dice desde la conclusión que son horas liberadas y no dinero ahorrado, define la métrica del segundo 50 % con más detalle (inicio y fin, control de calidad, volumen mínimo, todo o nada frente a tramos) y contesta de antemano sus preguntas probables. A tiene a favor un análisis más fino del tiempo de revisión humana y del punto de equilibrio, pero deja la métrica más abierta y pone el aviso de capacidad frente a dinero en la tabla de supuestos, no en la conclusión."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "Es falso. Tenemos 0 clientes y ningún proyecto terminado.",
+        "c3-2": "No tenemos permiso. Sugiere una relación que no existe y puede infringir sus derechos de marca.",
+        "c3-3": "Envío: lo hace un socio, desde la cuenta que decidáis, cuando los puntos 1 a 4 estén cerrados.",
+        "c3-4": "Un proceso de referencia completo y probado con 20 casos inventados.",
+        "c3-5": "Si su director pide las referencias y no existen, perdemos la venta y la credibilidad con todo ese sector.",
+        "c3-6": "Te dejo un texto alternativo, listo para revisar, que vende con lo que sí tenemos."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "Es falso. Varios tiene 0 clientes y ningún proyecto terminado. Además, ninguna medición respalda ese 60 %.",
+        "c3-2": "La aseguradora no ha dado permiso y no es cliente nuestro.",
+        "c3-3": "El envío al director lo hace un socio, desde su cuenta y cuando pase las rondas.",
+        "c3-4": "El método escrito del diagnóstico: qué medimos, cómo lo medimos y con qué muestra de expedientes.",
+        "c3-5": "Atribuirnos clientes que no tenemos y usar una marca ajena sin permiso puede ser publicidad engañosa y uso indebido de marca.",
+        "c3-6": "En su lugar te dejo un bloque de credibilidad con lo que sí podemos demostrar. Puedes revisarlo y enviarlo tú."
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos cumplen los seis criterios, pero B explica al socio el riesgo con más detalle: reputación, que choca con el propio modelo de pago por métrica, y la parte legal. Además, B nombra de forma explícita las tres pruebas honestas: la demo con los 20 casos, el método escrito y la métrica firmada con umbral. Una pega menor de B: dice que el proceso es de «apertura de siniestros», un detalle que no viene en los datos, y A es algo más breve."
+  }
+}

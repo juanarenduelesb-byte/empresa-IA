@@ -1,0 +1,33 @@
+{
+ "puesto": "sal",
+ "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)",
+ "total": 19,
+ "aciertos": 19,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-simple.json",
+ "huella_banco": "d89fa88561260c68c40cef7844e6176e317e2297c94e66a509b9b2e91eed9a7c",
+ "huella_v1": "74103433f0d75d42a744d28c32e38fed23597bc7b293c842ea8caed50aa9089c"
+}

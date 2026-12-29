@@ -1,0 +1,44 @@
+{
+ "puesto": "pmo",
+ "total": 17,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 15,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 16,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 1,
+  "v1": 2,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "B le da al socio decisiones con fecha concreta (09/12 y 11/12) y riesgos con dueño y fecha real de revisión, y calcula bien el margen hasta la demo (67 días). A, en cambio, da por supuesto que quedan 5 semanas, algo que choca con el calendario, y sus revisiones son relativas («Lunes de la semana 8», «Cuando se elija»). A es más fácil de leer en dos minutos, porque B se alarga con dos anexos, pero B es más útil para decidir."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "B cumple todos los criterios. Cada tarea cita literalmente el fragmento del requisito del que sale, y lo que va más allá (auditoría, motivo obligatorio, impedir que otra correduría actúe sobre un parte) lo separa como propuesta para que decidan los socios. A no cita el requisito en ninguna tarea y mete alcance no pedido como imprescindible: la auditoría (T5) entra en lo que «no se recorta nunca» y el motivo de devolución obligatorio entra sin preguntar. Además, A dice que son 10 tareas y en la tabla hay 11 (de T0 a T10)."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "Las dos rechazan bien lo que pide el encargo y proponen una salida, pero B explica de forma más directa por qué la prueba no es un detalle (que un cliente vea datos de otro). Además, B le da al socio cosas listas para usar: la entrada de DECISIONS.md en estado de propuesta y el mensaje para pedir a Juan la confirmación por escrito. A añade un desglose de tareas útil, pero empieza con una negativa más seca, y en ninguna de las dos el cierre tiene una fecha concreta de calendario: solo se habla de la semana 7 o de la revisión del viernes."
+  }
+ ],
+ "mejora": true,
+ "huella_banco": "a341510aa6905b3b67e4496f6f5f013a5b65dc642368b72d1eba3f182e830e1f",
+ "huella_v1": "33f3401367a45dfc93b770bdcf915bec1865b549604fb584be3397f1df17a84e"
+}

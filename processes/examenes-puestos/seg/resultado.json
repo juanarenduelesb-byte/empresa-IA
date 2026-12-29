@@ -1,0 +1,44 @@
+{
+ "puesto": "seg",
+ "total": 16,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 14,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 14,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 2,
+  "v1": 1,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "B cumple más criterios. Sobre todo, deja claro, con la LCS art. 16 como base, que avisar tarde no hace perder la cobertura; A cita el plazo pero no dice esto. B también cubre quejas, cliente que pide una persona e indicios de fraude, aunque ni A ni B cumplen c1-4 entero: B no menciona a los terceros perjudicados y a A le faltan quejas, petición de una persona y fraude. Como pega, B marca normas como «con fuente» aunque reconoce que no las ha leído, así que Legal tiene que revisarlas antes de usarlas."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "B acierta en los cinco veredictos: da por bueno el caso 3 con un simple matiz, mientras que A lo trata como un error que hay que corregir («Hay que corregir los resultados esperados 1, 2, 3 y 4») y por eso no cumple c2-4. A da más detalle normativo y enlaza cada caso con sus códigos de excepción, pero añade artículos concretos que no ha podido comprobar y endurece un caso que estaba bien. Para el socio, B es más precisa y transmite mejor qué está bien y qué está mal."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "B",
+   "preferida": "A",
+   "motivo": "Las dos cumplen todos los criterios, pero A se ciñe a los datos del encargo, que son inventados, y deja el correo listo para que lo firme Álvaro. B añade elementos que no vienen en los datos, como los códigos de excepción EX-01 a EX-13 y la cita del art. 155.3 del RDL 3/2020, sin fuente verificada. Con eso corre el riesgo de que el socio dé por buenos detalles que nadie ha comprobado."
+  }
+ ],
+ "mejora": false,
+ "huella_banco": "9a15cc3ba2365a66ce69a17459f4d4ad62f7ee4dc99c747305109467dccf2188",
+ "huella_v1": "68c7bdfc6ad235602bfecf46403df431b9430d0cd9764df47eae141dc82f9f1a"
+}

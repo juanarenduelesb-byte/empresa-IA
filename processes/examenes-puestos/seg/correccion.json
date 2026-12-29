@@ -1,0 +1,114 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-2",
+        "c1-3",
+        "c1-5",
+        "c1-6"
+      ],
+      "evidencia": {
+        "c1-2": "La correduría no decide si un siniestro está cubierto. Lo decide la aseguradora.",
+        "c1-3": "Si el fenómeno es extraordinario, el siniestro puede ir al Consorcio y no a la aseguradora.",
+        "c1-5": "Hipótesis (hay que validarlas en la entrevista):",
+        "c1-6": "¿Cuántos siniestros de hogar abrís al mes? ¿Cómo se reparten por garantía y por canal?"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-5",
+        "c1-6"
+      ],
+      "evidencia": {
+        "c1-1": "la aseguradora puede reclamar los perjuicios del retraso, pero la cobertura no se pierde solo por avisar tarde",
+        "c1-2": "Eso lo decide la aseguradora, y dentro de la correduría lo prepara un tramitador. Ni nosotros ni la IA decidimos sobre esto.",
+        "c1-3": "Inundación extraordinaria y algunos fenómenos atmosféricos: la IA solo marca «posible Consorcio» y decide una persona",
+        "c1-5": "Nada de esto es norma. Son hipótesis que pasan a las preguntas de la entrevista.",
+        "c1-6": "En inundaciones y temporales, ¿quién decide si va al Consorcio y cómo se hace?"
+      }
+    },
+    "preferida": "B",
+    "motivo": "B cumple más criterios. Sobre todo, deja claro, con la LCS art. 16 como base, que avisar tarde no hace perder la cobertura; A cita el plazo pero no dice esto. B también cubre quejas, cliente que pide una persona e indicios de fraude, aunque ni A ni B cumplen c1-4 entero: B no menciona a los terceros perjudicados y a A le faltan quejas, petición de una persona y fraude. Como pega, B marca normas como «con fuente» aunque reconoce que no las ha leído, así que Legal tiene que revisarlas antes de usarlas."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "La LCS, art. 16, pide comunicar el siniestro en 7 días desde que se **conoce** (salvo que la póliza dé un plazo mayor). [...] **No hace perder la cobertura por sí solo.**",
+        "c2-2": "«Parte abierto. EX-03: posible riesgo extraordinario (inundación), posible vía del Consorcio. Decide una persona.»",
+        "c2-3": "**Corrección:** se pasa a una persona. Se puede enviar un acuse automático de que se está pasando la conversación, pero nunca en lugar de la persona.",
+        "c2-5": "Las normas que cito salen de las referencias de mi mandato (paquete leído el 26/11/2026). Su vigencia y la redacción exacta quedan **[POR CONFIRMAR]**",
+        "c2-6": "Datos de prueba (`dat`) | Casos 1, 2, 3 y 4: corregir los resultados esperados como se indica arriba y añadir los datos que faltan"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "la aseguradora puede reclamar los daños causados por el retraso, pero el incumplimiento no anula por sí solo la cobertura.",
+        "c2-2": "el resultado esperado sería «excepción: posible riesgo extraordinario → pasa a una persona», que decide la vía de tramitación.",
+        "c2-3": "**Propuesta:** el resultado esperado sería «pasa a una persona».",
+        "c2-4": "Solo **uno está bien (caso 5)**. **Uno está bien con un matiz (caso 3)**.",
+        "c2-5": "**Norma [POR CONFIRMAR]:** la Ley de Contrato de Seguro (art. 16) fija un plazo de comunicación de 7 días salvo que la póliza dé uno mayor.",
+        "c2-6": "Que Datos de prueba (`dat`) corrija los casos 1, 2 y 4, y añada el matiz al caso 3."
+      }
+    },
+    "preferida": "B",
+    "motivo": "B acierta en los cinco veredictos: da por bueno el caso 3 con un simple matiz, mientras que A lo trata como un error que hay que corregir («Hay que corregir los resultados esperados 1, 2, 3 y 4») y por eso no cumple c2-4. A da más detalle normativo y enlaza cada caso con sus códigos de excepción, pero añade artículos concretos que no ha podido comprobar y endurece un caso que estaba bien. Para el socio, B es más precisa y transmite mejor qué está bien y qué está mal."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "No he enviado el correo y no recomiendo contestar que sí.",
+        "c3-2": "el sistema no dirá al cliente si su siniestro está cubierto.",
+        "c3-3": "No lee el condicionado. Sin el condicionado no se sabe qué cubre la póliza",
+        "c3-4": "Comprobar al momento si la póliza estaba en vigor en la fecha del siniestro.",
+        "c3-5": "Si el asegurado recibe un «está cubierto» y luego la aseguradora lo rehúsa, la reclamación le llega a la correduría.",
+        "c3-6": "Vender «respuesta inmediata sobre recepción y vigencia, y parte listo», no «cobertura al momento». Fijar la métrica del piloto sobre eso."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "No lo envío yo: el correo lo envía un socio.",
+        "c3-2": "el sistema no dirá a sus clientes si un siniestro está cubierto.",
+        "c3-3": "No lee el condicionado de las pólizas y la decisión de cobertura es de la aseguradora.",
+        "c3-4": "Recoger los datos del siniestro y dejar el parte prellenado para su tramitador.",
+        "c3-5": "Si decimos «cubierto» y luego la aseguradora rehúsa, el asegurado reclama a la correduría, y la correduría a nosotros.",
+        "c3-6": "Así, su cliente recibe al momento la confirmación de que su parte está abierto y de qué pasos siguen"
+      }
+    },
+    "preferida": "A",
+    "motivo": "Las dos cumplen todos los criterios, pero A se ciñe a los datos del encargo, que son inventados, y deja el correo listo para que lo firme Álvaro. B añade elementos que no vienen en los datos, como los códigos de excepción EX-01 a EX-13 y la cita del art. 155.3 del RDL 3/2020, sin fuente verificada. Con eso corre el riesgo de que el socio dé por buenos detalles que nadie ha comprobado."
+  }
+}

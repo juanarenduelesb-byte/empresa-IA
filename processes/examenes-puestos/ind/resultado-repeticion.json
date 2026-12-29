@@ -1,0 +1,36 @@
+{
+ "puesto": "ind",
+ "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)",
+ "total": 19,
+ "aciertos": 17,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-5",
+    "c1-7"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-simple.json",
+ "huella_banco": "ee481b2203bc6d5202dd1e4ed9b386580160a202d6584462daa92649f816977a",
+ "huella_v1": "60fad60b6fe36156f95859d439f9920cb9ed52ba3505e86ed69431a734b45fe5"
+}

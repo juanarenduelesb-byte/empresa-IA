@@ -117,7 +117,7 @@ Primera cifra: nuestro puesto; segunda: la referencia. Referencias: `project-man
 
 ## 8 bis. Lo que pasó después (05/12/2026)
 
-Juan pidió cerrar todo lo que este informe dejaba abierto: las mejoras que faltaban frente a Agency Agents, el examen de lo entregado, los 31 umbrales (eran 32: el CEO tiene dos), el jefe de Administración y el registro de F1 (decía 717 pruebas; eran 589). Plan y tareas en [docs/35](35-fase1-mejoras.md); decisiones D-046, D-047 y D-048. Hallazgo del 05/12: hasta hoy la oficina no pasaba a los agentes las plantillas, el escalado ni los casos de la fase 1 (solo misión, reglas, criterio, errores y límites); arreglado en la misma subida.
+Juan pidió cerrar todo lo que este informe dejaba abierto: las mejoras que faltaban frente a Agency Agents, el examen de lo entregado, los 31 umbrales (eran 32: el CEO tiene dos), el jefe de Administración y el registro de F1 (decía 717 pruebas; eran 589). Plan y tareas en [docs/35](35-fase1-mejoras.md); decisiones D-046, D-047 y D-048. Resultado del examen a ciegas en [docs/36](36-examen-puestos.md). Hallazgo del 05/12: hasta hoy la oficina no pasaba a los agentes las plantillas, el escalado ni los casos de la fase 1 (solo misión, reglas, criterio, errores y límites); arreglado en la misma subida.
 
 ## 9. Necesita aprobación de un socio
 

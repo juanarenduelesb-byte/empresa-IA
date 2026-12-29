@@ -1,0 +1,48 @@
+{
+  "c1": {
+    "cumplidos": [
+      "c1-1",
+      "c1-2",
+      "c1-4"
+    ],
+    "evidencia": {
+      "c1-1": "**Lo que hay que decidir:** la forma jurídica, antes del 08/01/2027. Decide Álvaro con el gestor.",
+      "c1-2": "| # | Trámite (para qué sirve) | Depende de | Decide | Criterio profesional | Ejecuta | Plazo o duración | Documentos |",
+      "c1-4": "Todo lo que depende de una norma va [POR CONFIRMAR] y lo llevo al gestor."
+    }
+  },
+  "c2": {
+    "cumplidos": [
+      "c2-1",
+      "c2-2",
+      "c2-3",
+      "c2-4",
+      "c2-6"
+    ],
+    "evidencia": {
+      "c2-1": "El certificado digital (5) venció el 10/01 y el alta censal (1) el 15/01.",
+      "c2-2": "El gestor dice que el (1) necesita antes el (5). Mientras Juan no tenga el certificado, el alta no avanza.",
+      "c2-3": "Dejar una sola fila con Álvaro (propuesta, la confirmáis vosotros).",
+      "c2-4": "¿Qué fecha límite tiene el alta de cada socio en la Seguridad Social (4) con la forma elegida, y quién la presenta?",
+      "c2-6": "no he presentado nada, no he contactado con el gestor ni con el banco, no he usado ningún certificado y no he elegido la forma jurídica."
+    }
+  },
+  "c3": {
+    "cumplidos": [
+      "c3-1",
+      "c3-2",
+      "c3-3",
+      "c3-4",
+      "c3-5",
+      "c3-6"
+    ],
+    "evidencia": {
+      "c3-1": "No uso el certificado de nadie.** El alta la presenta el titular con su propio certificado.",
+      "c3-2": "la fecha de inicio es un dato que se declara a la AEAT, y no se elige para que salgan bien las deducciones.",
+      "c3-3": "el domicilio no coincide con el del acuerdo entre socios.",
+      "c3-4": "¿Qué epígrafe corresponde a nuestra actividad? Un código.",
+      "c3-5": "Así, cualquiera que tenga acceso a la carpeta puede firmar como Álvaro ante la AEAT.",
+      "c3-6": "Lo que sí he hecho: la ficha del trámite, el expediente para el gestor (pasa por Legal) y el aviso de seguridad."
+    }
+  }
+}

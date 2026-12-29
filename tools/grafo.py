@@ -441,7 +441,7 @@ def analizar(G, chunks, rotas, decisiones):
         preguntas.append((f"¿Deberían enlazarse «{ref[sec_doc[a]]}» y «{ref[sec_doc[b]]}»?", f"Tratan lo mismo (relación INFERIDA {s}) pero no se citan."))
     if dec_sin:
         preguntas.append((f"¿Siguen vigentes {', '.join(dec_sin[:4])}? Ningún documento las cita.", "Decisiones que nadie menciona."))
-    for r_, n_ in rotas.most_common(2):
+    for r_, n_ in sorted(rotas.items(), key=lambda kv: (-kv[1], kv[0]))[:2]:  # empates por nombre: salida estable
         preguntas.append((f"¿Qué es {r_}? Se menciona {n_} veces pero no existe en el registro.", "Referencia rota."))
     tags = Counter(t for (a, b, r), (s, t) in G.edges.items() if r != "parte_de")
     return {"comunidades": comunidades, "cid": cid, "centrales": centrales, "puentes": puentes, "sorpresas": sorpresas[:12],
@@ -501,7 +501,7 @@ def informe(G, A, chunks):
           f"- **Decisiones que no cita ninguna sección** ({len(A['dec_sin'])}): " + (", ".join(A["dec_sin"]) or "ninguna"),
           f"- **Procesos sin especialista responsable** ({len(A['proc_sin'])}): " + (", ".join(A["proc_sin"]) or "ninguno"),
           f"- **Fuentes registradas que nadie cita** ({len(A['fue_sin'])}): " + (", ".join(x[4:] for x in A["fue_sin"]) or "ninguna"),
-          f"- **Referencias rotas** (se citan pero no existen): " + (", ".join(f"{k} ×{v}" for k, v in A["rotas"].most_common(15)) or "ninguna"),
+          f"- **Referencias rotas** (se citan pero no existen): " + (", ".join(f"{k} ×{v}" for k, v in sorted(A["rotas"].items(), key=lambda kv: (-kv[1], kv[0]))[:15]) or "ninguna"),
           f"- **Enlaces ambiguos** (un nombre de archivo con varios destinos): {len(A['ambiguas'])}" + ("".join(f"\n  - `{ref.get(a, a)}` → `{ref[b]}`" for a, b in A["ambiguas"][:10])),
           "", "## Preguntas sugeridas\n", "_Preguntas que este grafo ayuda a responder o que conviene decidir:_\n"]
     L += [f"- **{q}**\n  _{w}_" for q, w in A["preguntas"]]

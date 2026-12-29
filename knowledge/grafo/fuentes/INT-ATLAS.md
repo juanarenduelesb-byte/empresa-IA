@@ -8,7 +8,7 @@ version: "v1.1"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 18
+citada: 20
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -40,3 +40,5 @@ tags:
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]

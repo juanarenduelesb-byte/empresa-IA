@@ -8,7 +8,7 @@ version: "abril a julio de 2026"
 autoridad: "baja"
 vigencia: "vigente"
 estado: "draft"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,5 +22,6 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]

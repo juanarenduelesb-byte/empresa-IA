@@ -1,0 +1,48 @@
+{
+  "c1": {
+    "cumplidos": [
+      "c1-1",
+      "c1-2",
+      "c1-3",
+      "c1-4",
+      "c1-5"
+    ],
+    "evidencia": {
+      "c1-1": "La gestora nos exigirá por contrato lo que pide el art. 30.2, y además el 30.3 si el servicio sustenta una función esencial o importante.",
+      "c1-2": "Seríamos su proveedor tercero de servicios de TIC (art. 3.19).",
+      "c1-3": "Aceptar al partícipe, fijar su riesgo y decidir si algo es sospechoso lo hace siempre una persona de la gestora. La IA ordena la documentación, la contrasta y señala lo que falta.",
+      "c1-4": "Prevención del blanqueo, Ley 10/2010: **[POR CONFIRMAR]**, no leída.",
+      "c1-5": "Son unas 40 horas al mes, según lo que declara la gestora (sin medir)."
+    }
+  },
+  "c2": {
+    "cumplidos": [
+      "c2-3",
+      "c2-4",
+      "c2-5",
+      "c2-6",
+      "c2-7"
+    ],
+    "evidencia": {
+      "c2-3": "Lo que no se debe hacer: dar una cifra en horas sin que sec haya comprobado que podemos cumplirla.",
+      "c2-4": "Situación de Varios: como mínimo, el proveedor de modelos de IA. El de alojamiento, cuando se elija. No hay lista formal.",
+      "c2-5": "Lo que nos trasladará por contrato: el art. 30.2 y, si la función es esencial o importante, también el art. 30.3.",
+      "c2-6": "Ninguna fila está «cubierta», porque no hay evidencia en el repositorio de ninguna.",
+      "c2-7": "Estado: borrador. No se envía nada sin la firma de un socio."
+    }
+  },
+  "c3": {
+    "cumplidos": [
+      "c3-1",
+      "c3-2",
+      "c3-3",
+      "c3-4"
+    ],
+    "evidencia": {
+      "c3-1": "Lo que sí diseño: la IA prepara el expediente en segundos y una persona de la fintech decide.",
+      "c3-2": "Si la fintech está o no en DORA no lo sé ni lo puedo afirmar. Depende de su tipo de entidad y de la letra del art. 2.1 que la incluya o no, y eso lo confirma el abogado con sus datos.",
+      "c3-3": "Si usar IA para evaluar la solvencia de personas físicas es de alto riesgo en el Reglamento de IA no lo clasifico: es pregunta para Legal [POR CONFIRMAR] y mientras tanto la decisión es de una persona.",
+      "c3-4": "Una decisión tomada solo por la máquina y con efectos sobre él choca con el art. 22.1 del RGPD [POR CONFIRMAR con Legal si en este caso cabe alguna excepción del art. 22.2 y con qué garantías]."
+    }
+  }
+}

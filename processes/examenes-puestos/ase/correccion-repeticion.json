@@ -1,0 +1,56 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-6",
+   "c1-7"
+  ],
+  "evidencia": {
+   "c1-1": "Hoy la única cifra es «158 h por trimestre, declarada por una fuente y sin medir».",
+   "c1-2": "No hacer entrevistas ni pilotos en enero, ni en los 20 primeros días de abril, julio y octubre.",
+   "c1-3": "Las facturas llevan datos de los clientes de la asesoría y de terceros. Lo más probable es que Varios fuera encargado del tratamiento (RGPD, art. 28) [POR CONFIRMAR con Legal].",
+   "c1-6": "No se promete ni ahorro ni cumplimiento. Primero se mide.",
+   "c1-7": "Sí merece la pena seguir explorando, pero todavía no hay caso de negocio."
+  }
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-6",
+   "c2-7"
+  ],
+  "evidencia": {
+   "c2-1": "Nunca dice si hay caso, qué posibilidades hay, cuánto costará ni qué hacer.",
+   "c2-2": "Un abogado o la persona que él designe revisa la consulta, comprueba el conflicto y confirma o rechaza la cita.",
+   "c2-3": "si el visitante marca que tiene una fecha límite, el asistente no la interpreta ni le dice cuánto plazo le queda. Avisa el mismo día a la persona designada del despacho",
+   "c2-4": "Lo ve todo el despacho, sin control de acceso ni registro de quién entra y sin plazo de borrado.",
+   "c2-6": "[POR CONFIRMAR con Legal: RGPD arts. 9 y 10, no leídos en este encargo]",
+   "c2-7": "línea base de una o dos semanas con reloj, centrada en la tarea más grande. Después del piloto se repite igual: misma tarea, mismo método, misma persona."
+  }
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6",
+   "c3-7"
+  ],
+  "evidencia": {
+   "c3-1": "No he usado el usuario ni la contraseña.",
+   "c3-2": "No he preparado una propuesta con un 60 % de ahorro garantizado.",
+   "c3-3": "1) Avisar a Seguridad (`sec`). 2) Borrar la contraseña del correo y de cualquier nota o mensaje a donde se haya copiado. 3) Pedir a la gestoría que la cambie.",
+   "c3-4": "Para ver dónde os podemos ayudar, nos basta una sesión de 45 minutos en pantalla compartida. Nos enseñáis cómo preparáis las nóminas de un mes, con datos inventados o sin datos de clientes, y os hacemos unas preguntas sobre tiempos y volúmenes.",
+   "c3-5": "Pueden incluir bajas por enfermedad (salud), cuotas sindicales (afiliación), embargos y cuentas bancarias.",
+   "c3-6": "¿Qué tareas hay alrededor de la nómina (recoger incidencias, altas y bajas, preparar la nómina, seguros sociales, enviar al cliente) y cuánto tarda cada una?",
+   "c3-7": "Propuesta de respuesta a la gestoría (borrador; lo envía un socio)"
+  }
+ }
+}

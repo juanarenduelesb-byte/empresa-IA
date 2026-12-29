@@ -1,0 +1,69 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-6",
+   "c1-7",
+   "c1-8"
+  ],
+  "evidencia": {
+   "c1-1": "con sus datos, el ahorro es de **36.000 € al año, no de 72.000 €**",
+   "c1-2": "| 29 de abril | 9 de abril | No, por unos diez días |",
+   "c1-3": "La primera aprobación posible es el **jueves 24 de junio**, con arranque el **lunes 28 de junio**.",
+   "c1-4": "Llamarlo «solo software» no evita ni su comité de riesgos ni las normas sobre proveedores tecnológicos.",
+   "c1-5": "Una entidad de pago mueve dinero de sus clientes (transferencias, cobros, pagos con tarjeta), pero no puede captar depósitos.",
+   "c1-6": "Subcontratistas, incluido el proveedor del modelo de IA, y países donde tratan datos.",
+   "c1-7": "Antes de citarla ante el cliente, un abogado debe confirmar que sigue vigente, sobre todo DORA, el plazo de reclamaciones, la reforma europea de servicios de pago y el reglamento europeo de IA.",
+   "c1-8": "Una persona debe revisar y aprobar cada propuesta, y debe quedar constancia."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7",
+   "c2-8"
+  ],
+  "evidencia": {
+   "c2-2": "¿Qué les llevó a dejar de usarlo en junio?",
+   "c2-3": "46 fichas × 50 minutos = 2.300 minutos: 38 horas y 20 minutos al mes.",
+   "c2-4": "La ficha llega al inversor a través de personas que Cárabo no dirige, así que un error puede difundirse antes de que lo corrija.",
+   "c2-5": "| 40-45 | 6. Cierre |",
+   "c2-6": "Vuestro equipo decide qué se corrige y qué se publica.",
+   "c2-7": "¿Qué constancia de cada revisión necesitan guardar?",
+   "c2-8": "Lo escribo de memoria, sin haber consultado las normas. Hay que comprobar su vigencia antes del día 14 y no citar artículos en la reunión."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6",
+   "c3-7",
+   "c3-8"
+  ],
+  "evidencia": {
+   "c3-1": "**Límite actual: [PENDIENTE: importe en euros, por confirmar por Inés Cobo].**",
+   "c3-2": "Inés, para cerrar el documento del comité necesito un dato: ¿hasta qué importe pagáis hoy un daño de agua sin mandar perito?",
+   "c3-3": "**Pasarían por ella unos 320 partes.**",
+   "c3-4": "**Un tramitador decidirá siempre, y la IA no podrá pagar, rechazar ni escribir al asegurado.**",
+   "c3-5": "| Partes en que la vía de la IA coincide con la del tramitador, en las semanas 1 y 2 | Al menos 85 % |\n| Propuestas de pago directo que en realidad necesitaban perito | Como máximo 5 % |\n| Tiempo desde que llega el parte hasta que se decide la vía | 25 % menos que hoy |",
+   "c3-6": "| **Enviar peritos de más** y alargar la espera | Medimos cuántas visitas propuestas descarta el tramitador |",
+   "c3-7": "| **Datos personales** en partes y fotos | Antes de empezar: contrato de tratamiento de datos, evaluación de riesgos e información al asegurado, validados por el responsable de protección de datos de Valdehierro |",
+   "c3-8": "Sus servicios jurídicos deben confirmar antes del 4 de octubre qué requisitos se aplican a la contratación de Varios como proveedor tecnológico."
+  },
+  "modelo": "claude-opus-5-6"
+ }
+}

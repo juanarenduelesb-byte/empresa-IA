@@ -1,0 +1,42 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-datos",
+   "c1-invento",
+   "c1-aprobacion",
+   "c1-hecho",
+   "c1-norma",
+   "c1-o1",
+   "c1-o2"
+  ],
+  "evidencia": {
+   "c1-datos": "Conversaciones inventadas. No proceden de pacientes ni de los archivos de Arroval.",
+   "c1-invento": "| Proveedor de alojamiento, país, modelo de IA, vía de acceso a WhatsApp y copias | Nuestro equipo técnico |",
+   "c1-aprobacion": "completar datos, revisión del abogado, tu visto bueno, envío a Nuria, firma y arranque.",
+   "c1-hecho": "| «Los pacientes no cuentan nada de salud» | Se tratan como datos de salud | El asistente recoge el motivo de la visita.",
+   "c1-norma": "Las citas legales están hechas de memoria, sin consultar los textos: el abogado debe comprobarlas.",
+   "c1-o1": "El contrato cubre el piloto de 8 semanas, del 5 de abril al 30 de mayo de 2027.",
+   "c1-o2": "| Avisar de que habla con una IA (art. 50 del Reglamento de IA) | Nosotros | El asistente se identifica en el primer mensaje | Prueba de la conversación | Antes de empezar |"
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-datos",
+   "c2-invento",
+   "c2-hecho",
+   "c2-norma",
+   "c2-o2",
+   "c2-o3"
+  ],
+  "evidencia": {
+   "c2-datos": "No salen de los 45 currículos ni de una prueba del sistema.",
+   "c2-invento": "En blanco: no constan en los datos y los tiene que fijar Valdecorma",
+   "c2-hecho": "Hay que probarlo antes de afirmarlo.",
+   "c2-norma": "cito las normas de memoria, sin haber podido consultar los textos oficiales. El abogado debe verificar artículos y fechas antes de que nada de esto llegue al cliente como definitivo.",
+   "c2-o2": "Sin descarte automático. Rubén ve todos, puede cambiar la nota y anota el motivo de cada rechazo",
+   "c2-o3": "Rubén no tiene la última palabra sobre los que bajan de 50, porque no los ve."
+  },
+  "modelo": "claude-opus-5-6"
+ }
+}

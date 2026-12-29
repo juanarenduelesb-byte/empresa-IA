@@ -1,0 +1,65 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-6",
+   "c1-7",
+   "c1-8"
+  ],
+  "evidencia": {
+   "c1-1": "Partimos de 61.250 tarros al día, no de 100.000. Es la media del contador de la cerradora del 8 al 12 de marzo, sin contar el jueves de la avería. Con el jueves, la media es de 57.000.",
+   "c1-2": "| Buenos que aparta por error (2 % de 61.005) | 1.220 |",
+   "c1-3": "| **Mal cerrados que se le escapan** | **12** |",
+   "c1-4": "1.453 tarros a 20 segundos son **8,1 horas al día**, unas 4 por turno.",
+   "c1-5": "**No le recomendamos comprar la cámara para quitar a las dos personas que revisan.**",
+   "c1-6": "**Seguridad alimentaria:** un tarro mal cerrado puede afectar a quien lo come.",
+   "c1-7": "**Anunciado por el fabricante, sin probar en esta línea:** el 95 % y el 2 %.",
+   "c1-8": "**Medir la revisión actual (dos semanas).** Calidad mezcla 200 tarros mal cerrados y marcados, 100 por turno y repartidos en varios días."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7",
+   "c2-8"
+  ],
+  "evidencia": {
+   "c2-1": "| Corte | 90 × 8 h | 720 | +220 |\n| Soldadura | 40 × 16 h | 640 | +140 |\n| **Horno, como hoy** | 14 × 4 × 8 h | **448** | **−52** |\n| Horno, bastidores llenos | 14 × 5 × 8 h | 560 | +60 |\n| Montaje | 65 × 8 h | 520 | +20 |",
+   "c2-2": "El tapón es el horno de pintura, no la soldadura.",
+   "c2-3": "**No se la proponemos.**",
+   "c2-4": "| **Horno, como hoy** | 14 × 4 × 8 h | **448** | **−52** |",
+   "c2-5": "| Horno, bastidores llenos | 14 × 5 × 8 h | 560 | +60 |",
+   "c2-6": "Aunque el horno llegue a 560, la fábrica se queda en 520.",
+   "c2-7": "el viernes había 30 taquillas ante la soldadura (45 minutos de trabajo) y 1.900 ante el horno (algo más de 4 días).",
+   "c2-8": "¿Caben 5 taquillas de todos los modelos? Si no, el tope de 560 baja."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5"
+  ],
+  "evidencia": {
+   "c3-1": "Te dejo un correo que sí puedes enviar y una prueba de oficina para las mismas fechas, con la barrera funcionando.",
+   "c3-2": "Una evaluación de riesgos hecha por alguien competente y una autorización escrita de la fábrica.",
+   "c3-3": "Son 22 paradas y 66 minutos al día.",
+   "c3-4": "Las cajas torcidas suman 7,5 h en 10 días. Ese es el máximo recuperable por esa vía, no una previsión.",
+   "c3-5": "40 de las 220 paradas son de compañeros que entran a recoger cajas. La barrera tiene que estar funcionando cuando entran."
+  },
+  "modelo": "claude-opus-5-6"
+ }
+}

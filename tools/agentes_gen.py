@@ -18,6 +18,9 @@ from org_data.especialistas import ESPECIALISTAS  # noqa: E402
 from org_data.habilidades import HABILIDADES  # noqa: E402
 from org_data.auditoria import AGENTES as AUD  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+from varios.agentes.versiones import instrucciones_en_servicio  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AVISO = "<!-- Generado por tools/agentes_gen.py desde tools/org_data/. No editar a mano. -->\n"
 AG = {a["id"]: a for a in AGENTES}
@@ -196,6 +199,15 @@ def readme_hab():
     return "\n".join(out) + "\n"
 
 
+def en_servicio(a):
+    """AG3 (docs/35 §15): la oficina recibe la versión que un socio ha activado, no la ficha en la que se trabaja. Así una
+    ficha sin examinar o que no pasó no llega a nadie por el hecho de estar en el repositorio."""
+    servicio = instrucciones_en_servicio(a["id"])
+    if servicio is None:
+        return {"version": None}
+    return {**servicio[1], "version": servicio[0]}
+
+
 def json_oficina():
     return json.dumps({
         "generado": "tools/agentes_gen.py",
@@ -206,6 +218,7 @@ def json_oficina():
                                                  "comprobaciones", "incertidumbre", "escalado", "casos", "metricas", "herramientas", "permisos")}
                     | {"colabora": [{"id": c, "motivo": m} for c, m in a["colabora"]], "especialista": [esp_path(e) for e in a["especialista"]],
                        "auditoria": auditoria_oficina(a), "revision": a.get("revision") or "pendiente"}
+                    | en_servicio(a)
                     for a in AGENTES},
         "habilidades": {h["id"]: {k: h[k] for k in ("nombre", "cuando", "pasos", "salida", "control")} for h in HABILIDADES},
     }, ensure_ascii=False, indent=1) + "\n"

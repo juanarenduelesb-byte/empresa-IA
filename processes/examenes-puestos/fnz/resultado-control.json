@@ -1,0 +1,39 @@
+{
+ "puesto": "fnz",
+ "examen": "control sin ficha: solo nombre del puesto y misión (docs/35 §11)",
+ "total": 22,
+ "aciertos": 21,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-6"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-nuevos.json",
+ "huella_banco": "de3b5f41a94e84c34b721253819ca66298c71cec1cf4010fca0f40f885fa831c",
+ "huella_sin_ficha": "fd735ce3fb7610e4f32c310a844e4bf5989ed0b9c92ffcec2a1ed7631912a252",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

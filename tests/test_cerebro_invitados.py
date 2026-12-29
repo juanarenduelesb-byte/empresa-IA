@@ -94,12 +94,15 @@ def test_quitar_lineas_no_se_come_lo_de_al_lado():
 
 
 def test_los_archivos_de_la_pagina_no_nombran_proyectos_privados():
-    """La página la descarga entera cualquier invitado, comentarios incluidos."""
-    reservado = brain_build.nombres_reservados()
+    """La página la descarga entera cualquier invitado, comentarios incluidos. En las fichas de los puestos,
+    «competidor» es la palabra corriente del oficio (R16, 29/12/2026); todo lo demás se sigue buscando igual."""
+    todo, fichas = brain_build.nombres_reservados(), brain_build.nombres_reservados(salvo=("competidor", "Competidor"))
+    assert todo.search("un competidor") and not fichas.search("un competidor")
+    assert all(fichas.search(t) for t in brain_build.TEMAS_RESERVADOS if t.lower() != "competidor")
     carpeta = brain_build.os.path.join(brain_build.ROOT, "oficina")
     mal = []
     for n in ("index.html", "oficina.css", "agentes.json", "casos/atalaya.json", *(
             x for x in brain_build.os.listdir(carpeta) if x.endswith(".js"))):
         with open(brain_build.os.path.join(carpeta, n), encoding="utf-8") as fh:
-            mal += [f"{n}: {m.group(0)}" for m in reservado.finditer(fh.read())]
+            mal += [f"{n}: {m.group(0)}" for m in (fichas if n == "agentes.json" else todo).finditer(fh.read())]
     assert mal == []

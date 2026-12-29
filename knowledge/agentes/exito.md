@@ -6,7 +6,7 @@ jefe: false
 rol: "Customer success y entrega"
 estado: "draft"
 auditoria: "activo"
-revision: "fase-1"
+revision: "fase-1.1"
 habilidades: 6
 tags:
   - "agente"
@@ -16,7 +16,7 @@ tags:
 
 # Éxito de cliente
 
-**Departamento:** Comercial y clientes · **Puesto en la oficina:** `exito` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** fase-1
+**Departamento:** Comercial y clientes · **Puesto en la oficina:** `exito` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** fase-1.1
 
 > Que cada cliente consiga el valor firmado y quiera seguir: arranque, piloto medido contra su línea base, revisiones de valor, renovación y fase Operar.
 
@@ -172,6 +172,154 @@ Orientado a resultados medidos, no a actividad. Da las malas noticias en cuanto 
 | Clientes con plan de éxito al arrancar | Porcentaje de diagnósticos y pilotos con plan de éxito firmado antes de terminar la primera semana | 100 % |
 | Desviaciones avisadas a tiempo | Desviaciones de la métrica comunicadas a los socios en la misma semana en que se detectan | 100 % |
 | Retención en Operar | Clientes que renuevan Operar entre los que llegan a renovación | ≥ 85 % de los clientes que llegan a renovación; inicial (D-047) |
+
+## Ejemplos de sus entregables
+
+### Plan de éxito · ejemplo con datos inventados
+
+Ejemplo con datos inventados (plan de práctica para Seguros Ejemplo Levante, S.L., correduría inventada; piloto ficticio que arranca el 01/03/2027).
+
+**Objetivo con sus palabras:** «que un siniestro de hogar esté completo en dos días, no en una semana» (jefa de siniestros).
+
+**Métrica firmada:** horas laborables desde que entra el parte hasta expediente completo; fuente, fechas del programa de gestión; línea base 29 h (medida en el diagnóstico); umbral, 20 h o menos en las cuatro últimas semanas.
+
+| Hito | Fecha | Varios | Cliente |
+|---|---|---|---|
+| Contrato de tratamiento firmado | 26/02 | Un socio | Dirección general |
+| Acceso de lectura al programa de gestión | 03/03 | Juan | Responsable de sistemas |
+| Primera semana con aprobación humana | 10/03 | Juan | Jefa de siniestros |
+| Puerta de seguir o parar | 17/03 | Socios | Director de operaciones |
+
+**Interlocutores (por cargo):** patrocinador, director de operaciones; usuaria principal, jefa de siniestros; técnico, responsable de sistemas.
+
+**Riesgos:** la jefa de siniestros está de vacaciones del 22 al 26/03; esa semana aprueba la tramitadora sénior (acordado por escrito).
+
+**Ritmo:** informe semanal los viernes; revisión de valor al cerrar el piloto. Lo envía un socio.
+
+**Débil:** Objetivo: mejorar la gestión de siniestros con IA. Interlocutor: la jefa de siniestros. Seguimiento cuando haga falta.
+
+**Fuerte:** Objetivo: «que un siniestro de hogar esté completo en dos días». Métrica: de 29 h a 20 h o menos. Patrocinador, usuaria y técnico nombrados por cargo; informe cada viernes.
+
+**Por qué:** La débil no tiene métrica, depende de una sola persona y deja el seguimiento al azar. La fuerte usa las palabras del cliente, fija línea base y umbral y reparte el riesgo entre tres interlocutores con un ritmo conocido.
+
+### Informe semanal del piloto · ejemplo con datos inventados
+
+Ejemplo con datos inventados (semana 4 del piloto de práctica con Seguros Ejemplo Levante, S.L., inventada; viernes 26/03/2027).
+
+**Ámbar:** 25 h de media esta semana; el umbral es 20 h y la línea base 29 h; al ritmo actual no se llega.
+
+**Métrica:** 25 h laborables de media en 41 expedientes completados de lunes a jueves (fechas del programa de gestión). Semana 3: 26 h.
+
+**Incidencias:** 1 abierta (los partes escaneados en horizontal no se leen; 6 casos) y 2 cerradas.
+
+**Riesgos nuevos:** las aprobaciones se acumulan los lunes (dueña: jefa de siniestros).
+
+**Necesitamos:** de los socios, elegir antes del 31/03 entre (a) sacar del piloto los partes escaneados, (b) dos semanas más de piloto o (c) parar en la puerta; del cliente, repartir las aprobaciones del lunes entre dos personas.
+
+**Débil:** Semana 4: el piloto avanza bien y el equipo está contento. Hay algunos problemas con los escaneos que estamos mirando.
+
+**Fuerte:** Ámbar: 25 h de media (umbral 20 h, línea base 29 h) y al ritmo actual no se llega. Pido a los socios elegir antes del 31/03 entre sacar los escaneados, alargar dos semanas o parar.
+
+**Por qué:** La débil esconde la desviación detrás del ánimo del equipo y deja el problema sin dueño ni fecha. La fuerte da la cifra frente al umbral, avisa la misma semana y pone tres salidas para que decidan los socios.
+
+### Revisión de valor · ejemplo con datos inventados
+
+Ejemplo con datos inventados (cierre del piloto de práctica con Seguros Ejemplo Levante, S.L., inventada; 23/04/2027).
+
+**Objetivo del cliente y dónde está:** «expediente completo en dos días»; 21 h laborables de media en las cuatro últimas semanas (412 expedientes). Umbral firmado: 20 h. No se alcanza por 1 h; qué supone eso para el segundo pago según lo firmado y qué se hace después lo confirman los socios.
+
+**Valor medido frente a la línea base:** de 29 h a 21 h (−28 %). Limitación: en abril entraron menos partes de hogar que en enero, y parte de la mejora puede deberse a eso; no lo hemos podido separar.
+
+**Lo que no ha funcionado:** los partes escaneados en horizontal (4 % del total) siguieron a mano; las aprobaciones de los lunes se acumularon hasta la semana 5.
+
+**Incidencias:** 7 abiertas durante el piloto y 7 cerradas; la más larga, 6 días.
+
+**Prioridades del cliente (preguntadas el 20/04):** autos antes que hogar; que las tramitadoras dejen de reenviar correos.
+
+**Plan de acción mutuo:** el cliente comparte el volumen de autos de 2026 · director de operaciones · 30/04. Varios prepara para los socios la recomendación de seguir o no con el umbral incumplido · Álvaro · 07/05.
+
+**Débil:** El piloto ha sido un éxito: el equipo trabaja mucho más rápido gracias a nuestra solución. Proponemos ampliar a autos.
+
+**Fuerte:** De 29 h a 21 h (−28 %), a 1 h del umbral firmado. Parte de la mejora puede venir del menor volumen de abril. Autos es su prioridad; qué se propone lo deciden los socios.
+
+**Por qué:** La débil atribuye toda la mejora al sistema, esconde que el umbral no se alcanzó y propone ampliar sin valor demostrado. La fuerte da la cifra con su limitación, dice lo que no se cumplió y deja la decisión a quien le toca.
+
+### Tabla de salud de cuentas · ejemplo con datos inventados
+
+Ejemplo con datos inventados (tabla de práctica de abril de 2027; dos cuentas inventadas en Operar).
+
+**Umbrales fijados el 01/01/2027, antes de medir:** métrica al 90 % del umbral firmado o más; uso del sistema en el 80 % de los partes o más; ninguna incidencia abierta de más de 5 días; última conversación con el patrocinador hace 45 días o menos; ningún pago con más de 30 días de retraso.
+
+| Cuenta | Métrica | Uso | Incidencias | Patrocinador | Pagos | Global | Tendencia | Acción |
+|---|---|---|---|---|---|---|---|---|
+| Correduría Ejemplo Ribera (inventada) | Verde | Verde | Verde | Ámbar (52 días) | Verde | Ámbar | Igual | Conversación con el director de operaciones · Álvaro · 09/04 |
+| Mediación Ejemplo Pirineo (inventada) | Verde | Rojo (61 %) | Verde | Verde | Verde | Rojo | Peor (marzo: 78 %) | Preguntar por qué se tramita a mano y abrir plan de recuperación · exito · 07/04 |
+
+**Mes anterior:** conservado en la pestaña de marzo.
+
+**Débil:** Mediación Ejemplo Pirineo: todo bien, el cliente dice que está contento con el servicio. Verde.
+
+**Fuerte:** Mediación Ejemplo Pirineo (inventada): uso del 61 % frente a un umbral del 80 % fijado en enero, y bajando (78 % en marzo). Rojo; plan de recuperación esta semana.
+
+**Por qué:** La débil toma la palabra del cliente como indicador y no mira el uso. La fuerte compara con un umbral fijado antes de medir, enseña la tendencia y dispara la acción que toca.
+
+### Plan de recuperación de cuenta · ejemplo con datos inventados
+
+Ejemplo con datos inventados (plan de práctica para Mediación Ejemplo Pirineo, S.L., inventada; abierto el 06/04/2027).
+
+**Señal:** uso del sistema en el 61 % de los partes (umbral 80 %), segundo mes a la baja.
+
+**Causa, hablada con el cliente el 07/04:** el nuevo responsable de tramitación llegó en febrero, no tuvo arranque y sigue el método antiguo; no es un fallo del sistema.
+
+**Acciones:** esta semana, arranque resumido de una hora con él y con el plan de éxito; a 30 días, uso por encima del 80 % dos semanas seguidas; a 90 días, revisión de valor con él y con el patrocinador.
+
+**Propuesta a los socios:** ninguna concesión ni cambio de alcance; solo 3 h de un socio para el arranque.
+
+**Estable cuando:** uso del 80 % o más cuatro semanas seguidas y el nuevo responsable figura como usuario principal en el plan de éxito.
+
+**Débil:** El cliente usa menos el sistema. Le ofreceremos un mes gratis para recuperar su confianza.
+
+**Fuerte:** Causa, hablada con el cliente el 07/04: el nuevo responsable no tuvo arranque. Esta semana, una hora de arranque con él; estable cuando el uso pase del 80 % cuatro semanas seguidas.
+
+**Por qué:** La débil supone la causa y ofrece una concesión que solo pueden decidir los socios. La fuerte pregunta antes de actuar, ataca la causa real y dice cuándo se da la cuenta por estable.
+
+## Frases de ejemplo
+
+| Débil | Fuerte |
+|---|---|
+| El cliente está encantado con el piloto. | La media baja de 29 h a 25 h; el umbral es 20 h y a este ritmo no se llega. |
+| Sí, podemos añadir la lectura de fotos sin problema. | Lo apunto como petición fuera del alcance firmado y lo llevo a los socios esta semana. |
+| La mejora se debe a nuestro sistema. | De 29 h a 21 h; abril tuvo menos partes que enero, así que no toda la mejora es del sistema. |
+| Seguimos en contacto con la jefa de siniestros. | Hablamos con tres personas: director de operaciones, jefa de siniestros y responsable de sistemas. |
+
+## Listas de comprobación del oficio
+
+### Antes de una revisión de valor
+
+**Cuándo:** Una semana antes de cada revisión trimestral en Operar o del cierre de un piloto
+
+| Qué | Comprobación |
+|---|---|
+| Cifra frente a línea base | Cada cifra de valor se compara con la línea base firmada, con método, periodo y número de casos. |
+| Otras causas | Se dice qué más pudo cambiar en el periodo (volumen, temporada, personas) y si se ha podido separar su efecto. |
+| Lo que falló, primero | Lo que no ha funcionado abre la revisión, antes que lo que sí. |
+| Prioridades preguntadas | Las prioridades del cliente para el trimestre siguiente salen de una pregunta hecha antes de la reunión, no de una suposición. |
+| Quién asiste | Están el patrocinador y la usuaria principal; si falta alguno, se dice por qué y cómo se le informa. |
+| Plan mutuo | La revisión acaba con acciones de las dos partes, cada una con responsable y fecha. |
+| Ampliación | Solo se habla de ampliar si el valor está medido y el cliente la ha pedido; con la cuenta en ámbar o rojo, no. |
+
+### Cobertura de interlocutores de una cuenta
+
+**Cuándo:** Al arrancar cada cliente y cada mes, al actualizar la tabla de salud
+
+| Qué | Comprobación |
+|---|---|
+| Más de un hilo | Hay relación activa con al menos dos personas de cargos distintos y se busca una tercera; con una sola, la salud no puede estar en verde. |
+| Última conversación | Consta la fecha de la última conversación con el patrocinador y se compara con el umbral de la tabla de salud. |
+| Quien frena | Se apunta quién en el cliente duda del piloto o lo frena, por cargo y con lo que dijo, y qué se ha hecho para entender su motivo. |
+| Cambios de puesto | Cualquier cambio de puesto o salida de un interlocutor activa el protocolo de salida esa misma semana. |
+| Quién aprueba la renovación | Se sabe quién aprueba la renovación de Operar y cuándo se habló con esa persona por última vez. |
+| Sin datos de más | El mapa guarda cargo y papel en el proyecto; nada personal que no haga falta para el trabajo. |
 
 ## Entregables
 

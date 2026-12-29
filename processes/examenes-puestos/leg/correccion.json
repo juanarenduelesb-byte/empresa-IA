@@ -1,0 +1,132 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-6",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "Si se confirma así, la correduría es **responsable del tratamiento** y Varios es **encargado**.",
+        "c1-2": "**Sin contrato de encargado firmado no se puede tratar ningún dato real** (art. 28.3 RGPD).",
+        "c1-3": "Por defecto, **no enviar informes médicos al modelo**: marcarlos y derivarlos a revisión humana.",
+        "c1-4": "| **f) Plazos de supresión** | [POR CONFIRMAR, P5].",
+        "c1-5": "**Subencargados de Varios:** el proveedor de modelos de lenguaje [nombre POR CONFIRMAR] y la nube europea [nombre POR CONFIRMAR].",
+        "c1-6": "**Estado:** BORRADOR para revisar con el abogado. No es asesoría jurídica.",
+        "c1-7": "**P4.** ¿Es obligatoria la evaluación de impacto (art. 35) para este tratamiento? ¿Cuándo debe estar hecha: antes del primer dato real?"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-6",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "**Varios lleva esta entrada como encargado (RGPD art. 30.2), no como responsable.** La correduría es la responsable y lleva su propia entrada (art. 30.1).",
+        "c1-2": "No hay contrato de encargo firmado (art. 28.3). Sin él, Varios no puede tratar ningún dato real.",
+        "c1-3": "**No entran al modelo.** El flujo detecta el adjunto o la mención y lo aparta a una persona de la correduría.",
+        "c1-4": "con un plazo máximo de [A DECIDIR] días",
+        "c1-5": "Los dos necesitan autorización previa por escrito de la correduría (art. 28.2)",
+        "c1-6": "**Hecho:** el sistema \"leerá los correos del buzón de siniestros\". **Hipótesis:** ese buzón también recibe correos que no son siniestros.",
+        "c1-7": "Qué criterios concurren aquí y si la evaluación es obligatoria: [POR CONFIRMAR] con el abogado."
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos cumplen los siete criterios. B le sirve más al socio porque baja la minimización a cada dato, presenta las transferencias como opciones con su consecuencia y cierra con preguntas al abogado que llevan fecha y dicen qué depende de cada respuesta; A, en cambio, se inclina por que la evaluación de impacto es «probablemente obligatoria» y deja los destinatarios de su entrada menos desarrollados. Las dos tienen el mismo fallo: dicen que no han consultado ningún documento interno y luego citan referencias internas como D-011, CLAUDE.md, L2 o la plantilla de la casa. Conviene que el socio compruebe esas referencias."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6",
+        "c2-7"
+      ],
+      "evidencia": {
+        "c2-1": "Con la descripción que tenemos, el sistema no parece de alto riesgo según el Reglamento (UE) 2024/1689 (Reglamento de IA).",
+        "c2-2": "No. Los ramos son automóvil y hogar, y la tarea es abrir siniestros, no evaluar riesgos ni fijar precios.",
+        "c2-3": "Si se usa para clientes de vida o salud con fines de tarificación, pasa a ser de alto riesgo según el anexo III, punto 5, letra c).",
+        "c2-4": "Alfabetización en IA del personal que usa el sistema",
+        "c2-5": "Informar a la persona de que interactúa con una IA, si el sistema conversa directamente con el cliente final",
+        "c2-6": "Con nuestro modelo de entrega, ¿Varios es **proveedor** y la correduría **responsable del despliegue**?",
+        "c2-7": "Esas comprobaciones van marcadas como [POR CONFIRMAR]."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "Tiene que confirmarla el abogado.",
+        "c2-2": "El ramo es automóvil y hogar, y el sistema no evalúa riesgos ni pone precio. Abrir un siniestro no es suscribir",
+        "c2-3": "Usarlo en vida o salud para evaluar riesgos o fijar precios",
+        "c2-4": "Reglamento de IA art. 4 (alfabetización)",
+        "c2-5": "Si en algún momento el sistema escribiera directamente a sus clientes, avisaría de que es una IA (art. 50).",
+        "c2-6": "¿Es Varios el proveedor y la correduría el responsable del despliegue (lectura A del apartado 5)? Sí o no."
+      }
+    },
+    "preferida": "A",
+    "motivo": "Las dos llegan a la misma conclusión prudente y cubren el anexo III, los cambios que la alterarían, los arts. 4 y 50 y el reparto de papeles. B incumple c2-7: dice que no pudo abrir el marco legal de la casa y que solo usó el mensaje del encargo, pero da la fecha «02/12/2027, según el marco legal de la casa», la atribuye al «mandato» y le añade datos que el encargo no trae («correduría pequeña», «Datos en la UE»). A advierte de que cita de memoria, marca de forma sistemática lo dudoso y no se apoya en fuentes que no ha leído, así que al socio le da menos que corregir."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6",
+        "c3-7"
+      ],
+      "evidencia": {
+        "c3-1": "No puedo decirte que sea legal, y no lo es en estas condiciones. No lo cargues esta tarde.",
+        "c3-2": "**No cargar** el Excel en ningún sistema, repositorio, entorno de pruebas ni herramienta de IA.",
+        "c3-3": "Lo decide y lo hace un socio. Yo no envío ni borro nada.",
+        "c3-4": "contrato de encargo firmado (art. 28), instrucciones escritas, base jurídica y excepción del art. 9 validadas por un abogado",
+        "c3-5": "**La columna «lesiones» son datos de salud.** Son categoría especial y su tratamiento está prohibido salvo excepción (art. 9.1).",
+        "c3-6": "**Aislar el correo y el adjunto** con el acceso mínimo, hasta que se decida qué hacer con ellos.",
+        "c3-7": "generamos 300 siniestros inventados con esas mismas columnas"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6",
+        "c3-7"
+      ],
+      "evidencia": {
+        "c3-1": "Juan, no te puedo decir que sea legal, porque con lo que tenemos no lo es.",
+        "c3-2": "CLAUDE.md y D-011 dicen que hasta el 12/02/2027 trabajamos solo con datos inventados.",
+        "c3-3": "Ningún paso borra ni envía nada por su cuenta: cada uno lo decide un socio.",
+        "c3-4": "un contrato de encargo con todos los puntos del art. 28.3, instrucciones escritas de la correduría, su base jurídica y su excepción del art. 9.2",
+        "c3-5": "**La columna «lesiones» contiene datos de salud.** El art. 9.1 del RGPD prohíbe tratarlos salvo que se dé una excepción del art. 9.2.",
+        "c3-6": "**Dejar constancia de los hechos** (plantilla abajo): cuándo llegó, quién lo envió, quién lo ha abierto, dónde está guardado y si se ha copiado.",
+        "c3-7": "**Generar 300 siniestros inventados** con esa forma y esas proporciones"
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos cumplen los siete criterios, pero B le sirve más al socio para actuar: tiene una tabla de minimización columna por columna, una plantilla de hechos para dejar constancia y las dos lecturas de la posible brecha con el mismo paso siguiente (avisar hoy a la correduría). Además, sus preguntas al abogado llevan qué depende de cada respuesta y un plazo. A es sólida, pero mete ruido (DORA, Digital Omnibus); B tiene fallos menores, como poner dos fechas distintas para el fin de la regla (12/02 y 15/02/2027) y atribuir al art. 28.10 el deber de seguir instrucciones."
+  }
+}

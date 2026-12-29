@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 46
+miembros: 47
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -22,6 +22,7 @@ tags:
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
 - [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]

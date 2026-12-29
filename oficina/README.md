@@ -77,6 +77,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - Si la base deja de mandar cambios, sale un aviso que se queda (`#aviso`) y nada se lanza ni se retoma solo.
   - Un documento de la base admite 256 KB (`cabe`): el chat pierde lo más antiguo, una entrega enorme se corta y lo dice, y un encargo que no cabe vuelve a la caja.
   - Pruebas: `node tools/ensayo_limites.mjs` y `tests/test_oficina_limites.py`.
+- **Una entrega larga, entera (R13):** Calidad, el archivo y las correcciones leen la entrega completa (`entera`, hasta 90.000 caracteres). Un documento largo se maqueta por partes y se une (`maquetaEntera`, `trozos`), y al pedir un cambio en él Claude devuelve solo lo que cambia (`aplicaCambios`); el resto se queda como estaba.
 - **Recorrido de pantallas (OF2):** `node tools/recorrido_oficina.mjs [carpeta]` abre cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, y avisa de errores, textos rotos y lo que se sale. Con `DATOS` y `CEREBRO` se hace con una copia de los datos de verdad, que no se guarda en el repositorio.
 - **Botón a botón (R5):** `node tools/botones_oficina.mjs [ancho]` pulsa cada botón de cada pantalla y avisa de los que no hacen nada o dan error. Lo que genera la página no puede llevar un `id` que ya exista en ella: lo comprueba `tests/test_oficina_retomar.py`.
 - **Flujo visible** de cada encargo, en los once pasos de `docs/03`.

@@ -40,9 +40,9 @@ tags:
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 
 ## Decisiones
 

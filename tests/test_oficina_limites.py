@@ -33,3 +33,30 @@ def test_lo_que_crece_se_recorta_y_lo_demas_se_dice():
         assert len(json.dumps(x, ensure_ascii=False).encode()) < TOPE_BASE
     # Lo que escribió una persona y un archivo no se recortan a escondidas: no se guardan y se avisa.
     assert not texto[0] and len(texto[1]["text"]) == 300_000 and not archivo[0]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="hace falta node para el código de la página")
+def test_un_texto_largo_se_parte_sin_perder_nada_y_un_cambio_deja_lo_demas_igual():
+    codigo = re.search(r"// <largo>\n(.*?)// </largo>", HTML, re.S).group(1)
+    guion = codigo + """
+    var D = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+    console.log(JSON.stringify({ t: D.textos.map(function (x) { return trozos(x, 1000) }),
+      c: D.cambios.map(function (c) { return aplicaCambios(D.doc, c) }) }));"""
+    def sec(t):
+        return {"titulo": t, "bloques": [{"tipo": "parrafo", "texto": t}]}
+    doc = {"titulo": "Doc", "resumen": "r", "secciones": [sec("a"), sec("b"), sec("c")], "fuentes": []}
+    textos = ["## Uno\n\n" + "palabra " * 90 + "\n## Dos\n\n" + "\n\n".join(f"párrafo {i} " * 20 for i in range(12)),
+              "x" * 3500, "corto", "| a | b |\n" * 400]
+    cambios = [{"cambian": [{"n": 1, "seccion": sec("B")}]}, {"cambian": [{"n": 0, "seccion": None}]},
+               {"nuevas": [{"despues_de": -1, "seccion": sec("0")}, {"despues_de": 2, "seccion": sec("d")}]},
+               {"titulo": "Otro"}, {}, "no", {"cambian": [{"n": 9, "seccion": sec("z")}]}, {"cambian": [{"n": 0}]}]
+    r = subprocess.run(["node", "-e", guion], input=json.dumps({"textos": textos, "doc": doc, "cambios": cambios}),
+                       capture_output=True, text=True, check=True, timeout=60)
+    sale = json.loads(r.stdout)
+    for texto, partes in zip(textos, sale["t"], strict=True):
+        assert max(map(len, partes)) <= 1000
+        assert re.sub(r"\s", "", "".join(partes)) == re.sub(r"\s", "", texto)
+    titulos = [c and [x["titulo"] for x in c["secciones"]] for c in sale["c"]]
+    # Una respuesta que no se entiende no cambia nada: el documento bueno se queda.
+    assert titulos == [["a", "B", "c"], ["b", "c"], ["0", "a", "b", "c", "d"], ["a", "b", "c"], None, None, None, None]
+    assert sale["c"][3]["titulo"] == "Otro"

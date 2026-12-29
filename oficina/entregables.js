@@ -96,7 +96,7 @@
   var GUIA = {
     pptx: "Una idea por diapositiva. Antetítulo en pocas palabras y título como frase completa con punto. Máximo 6 puntos de 12 palabras. Cifras solo si están en el contenido; si no, no uses diapositivas de cifras. No hagas todas de puntos: si varias repiten los mismos apartados (quién hace qué, antes y después), júntalas en una tabla o en dos_columnas. No repitas en una lo que ya dice otra. Si el encargo pide un número de diapositivas, cuenta también la portada y el cierre.",
     xlsx: "Un Excel terminado que funciona al abrirlo: cabeceras claras, una fila por registro, tipos correctos. La cabecera va en la fila 4 y los datos empiezan en la 5: cuenta bien las filas de las fórmulas. Todo lo que se calcula va con fórmula, nunca escrito a mano; los supuestos (precios, porcentajes, plazos) van en su propia hoja o columna de entrada y las fórmulas los citan. Si hay importes, columna de tipo euros y totales. Si el encargo lo pide, añade una hoja de resumen que tire de las demás. Funciones en inglés que abran en cualquier Excel (SUM, SUMIFS, INDEX, MATCH, IF, IFERROR). Si es para rellenar, deja una fila de muestra señalada como ejemplo. No inventes cifras: si faltan, deja la celda como entrada y dilo en notas como [POR CONFIRMAR].",
-    docx: "Documento terminado, listo para usar o enviar, sin frases sobre lo que habría que hacer para acabarlo: resumen al principio, secciones con títulos cortos, párrafos breves, listas y tablas cuando ayuden. El resumen no se repite después en otra sección. Si el encargo pide un número de páginas, cabe en ellas: unas 350 palabras por página, contando las tablas. En fuentes, solo normas y publicaciones con su nombre; nunca rutas de archivos internos. Lo que falte, [POR CONFIRMAR].",
+    docx: "Documento terminado, listo para usar o enviar, sin frases sobre lo que habría que hacer para acabarlo: resumen al principio, secciones con títulos cortos, párrafos breves, listas y tablas cuando ayuden. El resumen no se repite después en otra sección. Las tablas, de seis columnas como mucho: si hacen falta más, dos tablas. Si el encargo pide un número de páginas, cabe en ellas: unas 350 palabras por página, contando las tablas. En fuentes, solo normas y publicaciones con su nombre; nunca rutas de archivos internos. Lo que falte, [POR CONFIRMAR].",
     proceso: "Diagrama de carriles. Cada paso dice quién lo hace y si lo hace una persona, una regla de código, la IA (solo propone) o un sistema. Decisiones con dos o tres salidas etiquetadas. Si la IA prepara y una persona confirma, son dos pasos. Dibuja las salidas que importan (no contesta, no acepta), no las dejes en notas. La IA nunca decide lo que corresponde a una persona."
   };
 
@@ -174,15 +174,15 @@
       s.notas = arr(s.notas).map(plain).slice(0, 12);
     } else if (kind === "docx") {
       s.resumen = clip(plain(s.resumen), 900);
-      s.secciones = arr(s.secciones).slice(0, 20).map(function (x) {
+      s.secciones = arr(s.secciones).slice(0, 80).map(function (x) {
         x = x || {};
-        return { titulo: clip(plain(x.titulo || "Apartado"), 100), bloques: arr(x.bloques).slice(0, 30).map(function (b) {
+        return { titulo: clip(plain(x.titulo || "Apartado"), 100), bloques: arr(x.bloques).slice(0, 80).map(function (b) {
           if (typeof b === "string") return { tipo: "parrafo", texto: b };
           b = b || {}; var t = ["parrafo", "lista", "tabla", "nota"].indexOf(b.tipo) >= 0 ? b.tipo : "parrafo";
-          return { tipo: t, texto: str(b.texto).slice(0, 4000), titulo: clip(plain(b.titulo), 80), items: arr(b.items).map(function (i) { return str(i).slice(0, 600); }).slice(0, 25), cabecera: arr(b.cabecera).map(function (c) { return clip(plain(c), 60); }).slice(0, 7), filas: arr(b.filas).slice(0, 40).map(function (r) { return arr(r).map(function (c) { return clip(plain(c), 300); }).slice(0, 7); }) };
+          return { tipo: t, texto: str(b.texto).slice(0, 12000), titulo: clip(plain(b.titulo), 80), items: arr(b.items).map(function (i) { return str(i).slice(0, 1500); }).slice(0, 80), cabecera: arr(b.cabecera).map(function (c) { return clip(plain(c), 60); }).slice(0, 10), filas: arr(b.filas).slice(0, 300).map(function (r) { return arr(r).map(function (c) { return clip(plain(c), 800); }).slice(0, 10); }) };
         }) };
       });
-      s.fuentes = fuentes(s.fuentes).slice(0, 20);
+      s.fuentes = fuentes(s.fuentes).slice(0, 60);
     } else if (kind === "proceso") {
       s.descripcion = clip(plain(s.descripcion), 400);
       var lanes = arr(s.carriles).map(function (c) { return clip(plain(c), 28); }).filter(Boolean).slice(0, 6);

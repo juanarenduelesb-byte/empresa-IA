@@ -62,6 +62,18 @@ const ENSAYOS = {
     o.modo = c => c === 'trabajo' ? { v: largo(3e5) + '\n\nUsado del cerebro: nada\nNecesita aprobación: nada' } : null; const p = await abre(o, 'tope'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(3);
     const [t] = o.tareas(); pide(t.status === 'hecha', t.status + ' ' + (t.fallo || '')); pide(/no cabía entera/.test(t.result) && t.result.length > 15e4, 'no lo dice'); pide(o.cuenta('trabajo') === 1, 'la repite ' + o.cuenta('trabajo'));
   },
+  'una entrega larga llega entera al archivo, a Calidad y a la corrección': async o => {
+    const N = 30, apartado = i => `## Apartado ${i}\n\n${`Texto inventado del apartado ${i}. `.repeat(60)}\n\nMARCA-${i}.\n`, marcas = x => new Set([...String(x).matchAll(/MARCA-(\d+)\./g)].map(m => +m[1])).size, ult = c => o.llamadas.filter(x => x.clase === c).pop().p;
+    o.modo = (c, n, q) => c === 'trabajo' ? { v: Array.from({ length: N }, (_, i) => apartado(i + 1)).join('\n') + '\nUsado del cerebro: nada\nNecesita aprobación: nada' }
+      : c !== 'archivo' ? null : /Un socio pide este cambio/.test(q) ? { v: { resumen: 'Resumen cambiado por el socio.', cambian: [{ n: 2, seccion: { titulo: 'Tercero, cambiado', bloques: [{ tipo: 'parrafo', texto: 'Nuevo texto inventado.' }] } }] } }
+        : { v: { titulo: 'Informe inventado', resumen: 'Está hecho y se puede usar.', secciones: [...q.split('ENTREGA EN TEXTO:')[1].matchAll(/## (.+)\n\n([\s\S]*?MARCA-\d+\.)/g)].map(m => ({ titulo: m[1], bloques: [{ tipo: 'parrafo', texto: m[2] }] })), fuentes: ['Norma inventada'] } };
+    const claude = o.claude.bind(o); o.claude = async (q, quien) => /Un socio pide este cambio en un documento largo/.test(q) ? o.modo('archivo', 0, q) : claude(q, quien);
+    const p = await abre(o, 'tope'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(3); const [t] = o.tareas(), D = () => Object.values(o.col('deliverables')).sort((a, b) => b.version - a.version)[0];
+    pide(t.status === 'hecha' && marcas(t.result) === N, t.status); pide(marcas(ult('calidad')) === N, 'Calidad lee ' + marcas(ult('calidad'))); pide(marcas(JSON.stringify(D().spec)) === N, 'al archivo llegan ' + marcas(JSON.stringify(D().spec))); pide(D().spec.fuentes.length === 1, 'repite las fuentes');
+    const id = D().id; await clic(p, '#bBoard'); await clic(p, `#full [data-t="${t.id}"]`); await clic(p, `#drawer [data-dv="${id}"]`); await p.fill('#dvRev', 'Cambia el tercero'); await clic(p, '#dvGo'); await pausa(400);
+    pide(D().version === 2 && D().spec.secciones.length === N && D().spec.secciones[2].titulo === 'Tercero, cambiado' && marcas(JSON.stringify(D().spec)) === N - 1, 'el cambio pierde lo demás'); pide(/cambiado por el socio/.test(D().spec.resumen), 'no cambia el resumen');
+    await clic(p, '#bBoard'); await clic(p, `#full [data-t="${t.id}"]`); await p.fill('#rev', 'Más directo'); await clic(p, '#bRev'); await o.pasa(3); pide(marcas(ult('trabajo')) === N, 'para corregir se lee ' + marcas(ult('trabajo')));
+  },
   'con 1.500 encargos se puede trabajar': async o => {
     for (let i = 0; i < 1500; i++) o.col('tasks')['t' + i] = hecha(i, 6000);
     const p = await abre(o, 'normal'), mide = f => p.evaluate(async f => { const t = performance.now(); eval(f); document.body.offsetHeight; return performance.now() - t; }, f); const T = {};

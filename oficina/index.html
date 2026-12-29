@@ -999,7 +999,7 @@ async function qa(t,out,ronda,prev){
   try{
     var r=await S.sample.json(agentContext(q,BRN?brainFor(t.text,4,4000):null)+ctxExtra({project:t.project,text:t.text})+'\n\nRevisas la entrega para MEJORARLA, no para pararla: se entrega siempre, contigo o sin ti. Esto manda sobre lo que diga tu ficha de vetos, rondas, notas mínimas o escalados. Puntúa con la rúbrica (5 impecable, 4 bueno, 3 con fallos que un socio vería) y di como mucho 5 problemas, solo los que se arreglan reescribiendo la propia entrega. No pidas aprobaciones, permisos, revisiones de Legal ni decisiones de los socios, y no discutas el encargo ni sus fechas. Grave es solo un dato inventado, algo que falta de lo pedido o algo que haría daño si se usa.\nEncargo: "'+t.text.slice(0,3000)+'"\nCriterio de aceptación: "'+((t.ceo&&t.ceo.criterio)||'que responda al encargo completo')+'"\nRonda '+(ronda||1)+' de '+QA_MAX+'.'+(prev&&prev.length?'\nEn rondas anteriores pediste corregir:\n'+prev.map(function(p,i){return 'Ronda '+(i+1)+': '+p.problemas.map(function(x){return x.problema}).join('; ')}).join('\n')+'\nComprueba uno por uno que están corregidos.':'')+
       '\n\nRÚBRICA (puntúa cada criterio de 1 a 5):\n'+QA_CRIT.map(function(c){return '- '+c[0]+': '+c[1]}).join('\n')+
-      '\n\nENTREGA:\n"""'+String(out).slice(0,30000)+'"""\n\nResponde SOLO JSON: {"puntos": {"criterio": n, "completo": n, "veracidad": n, "coherencia": n, "nivel": n, "forma": n}, "problemas": [{"categoria": "criterio|completo|veracidad|coherencia|nivel|forma|riesgo", "gravedad": "grave|media|leve", "problema": "qué está mal, concreto", "donde": "sección o frase", "arreglo": "cómo arreglarlo"}], "nota": "una frase"}',{modelTier:'default'});
+      '\n\nENTREGA:\n"""'+entera(out)+'"""\n\nResponde SOLO JSON: {"puntos": {"criterio": n, "completo": n, "veracidad": n, "coherencia": n, "nivel": n, "forma": n}, "problemas": [{"categoria": "criterio|completo|veracidad|coherencia|nivel|forma|riesgo", "gravedad": "grave|media|leve", "problema": "qué está mal, concreto", "donde": "sección o frase", "arreglo": "cómo arreglarlo"}], "nota": "una frase"}',{modelTier:'default'});
     if(!r||typeof r!=='object')return null;
     var P=r.puntos||{},vals=QA_CRIT.map(function(c){var v=+P[c[0]];return isFinite(v)?Math.max(1,Math.min(5,v)):1}),media=vals.reduce(function(a,b){return a+b},0)/vals.length;
     var probs=(Array.isArray(r.problemas)?r.problemas:[]).filter(function(x){return x&&(x.problema||typeof x==='string')}).map(function(x){return typeof x==='string'?{categoria:'criterio',gravedad:'media',problema:x}:{categoria:QA_CAT[x.categoria]?x.categoria:'criterio',gravedad:/grave|media|leve/.test(x.gravedad)?x.gravedad:'media',problema:String(x.problema).slice(0,400),donde:String(x.donde||'').slice(0,160),arreglo:String(x.arreglo||'').slice(0,300)}});
@@ -1227,7 +1227,7 @@ async function run(id,extra,retomado){
         if(!q.cumple){
           t=clone(S.tasks[id]);t.status='marcha';lg(t,a.n+' lo corrige');await put('tasks',id,t);
           S.working[a.id]=1;render();
-          try{var mejor=await work(t,a,'Calidad ha repasado tu trabajo. Arregla esto y entrega la versión COMPLETA y terminada, sin comentar los cambios:\n'+q.problemas.map(function(p,i){return (i+1)+'. '+p.problema+(p.donde?' (dónde: '+p.donde+')':'')+(p.arreglo?' → Cómo: '+p.arreglo:'')}).join('\n')+'\n\nTU VERSIÓN ANTERIOR:\n'+String(out).slice(0,30000)+(extra?'\n\n'+extra:''),brain);
+          try{var mejor=await work(t,a,'Calidad ha repasado tu trabajo. Arregla esto y entrega la versión COMPLETA y terminada, sin comentar los cambios:\n'+q.problemas.map(function(p,i){return (i+1)+'. '+p.problema+(p.donde?' (dónde: '+p.donde+')':'')+(p.arreglo?' → Cómo: '+p.arreglo:'')}).join('\n')+'\n\nTU VERSIÓN ANTERIOR:\n'+entera(out)+(extra?'\n\n'+extra:''),brain);
             // Una corrección mucho más corta que lo que había es un corte, no una mejora.
             corte=sinPie(mejor);if(corte.t&&corte.t.length>out.length*.6){out=corte.t;pie=corte.pie||pie;q.corregido=1}}
           catch(e){if(motivoDe(e)!=='fallo'&&n<INTENTOS_MAX)throw e}
@@ -1239,7 +1239,7 @@ async function run(id,extra,retomado){
     if(S.sample&&kind&&VE.KINDS[kind]&&!t.meeting){
       var tm=clone(S.tasks[id]);tm.status='maqueta';tm.result=out;tm.pie=pie;tm.qa=q;tm.avance='repasado';lg(tm,a.n+' lo maqueta como '+VE.KINDS[kind].n.toLowerCase()+' con la plantilla de Esclusa');await put('tasks',id,tm);
       S.working[a.id]=1;render();
-      try{var spec=await layoutSpec(tm,out,kind,a,q&&!q.corregido?qaTxt(q).slice(0,1500):'');
+      try{var spec=await maquetaEntera(tm,out,kind,a,q&&!q.corregido?qaTxt(q).slice(0,1500):'');
         if(spec&&typeof spec==='object'){
           // D-065: repaso fijo del archivo; si algo no cuadra (fórmulas, secciones vacías), se arregla antes de entregarlo.
           var fallos=VE.revisa(kind,VE.norm(kind,clone(spec)));
@@ -1320,7 +1320,7 @@ async function meetingWork(t,brain){
 }
 async function revise(id,txt){
   var t=clone(S.tasks[id]),a=ag(t.agent),kind={tipo:'puntual'};if(!t.id||t.ext||CORRE[id]){if(!CORRE[id])dejaTurno(id);return}
-  var extra='BORRADOR ANTERIOR:\n'+(t.result||'').slice(0,14000)+'\n\nCORRECCIÓN DEL SOCIO: '+txt+'\nRehaz el entregable aplicando la corrección.';
+  var extra='BORRADOR ANTERIOR:\n'+entera(t.result)+'\n\nCORRECCIÓN DEL SOCIO: '+txt+'\nRehaz el entregable aplicando la corrección.';
   lg(t,'Revisión pedida: '+txt);await aMedias(t,extra);
   if(S.sample){try{kind=await conTope(S.sample.json('Un socio ha pedido esta corrección a '+a.n+' ('+a.r+') sobre una entrega: "'+txt+'". ¿Es una corrección puntual de esta entrega o una regla que debería aplicar siempre en su trabajo? Responde SOLO JSON: {"tipo":"regla"|"puntual","regla":"si es regla, redáctala como instrucción breve y general"}',{modelTier:'quick'}),3e4)||kind}catch(e){}}
   else if(/siempre|nunca|todas? las|cada vez|en general/i.test(txt))kind={tipo:'regla',regla:txt};
@@ -1338,7 +1338,7 @@ async function answer(id,txt){
   // Va antes que el atasco en Calidad (repaso del 29/11): si no, un encargo atascado que otra oficina movía no salía nunca de la pregunta.
   if(t.externo){lg(t,'El socio responde al cambio hecho fuera de esta oficina ('+t.externo+')');delete t.externo}
   if(t.qaBlocked){t.question='';t.qaBlocked=0;lg(t,'Instrucciones del socio tras el atasco en Calidad: '+txt);
-    var pide='CALIDAD NO DABA POR BUENA TU ENTREGA. Problemas pendientes: '+qaTxt(t.qa||{})+'\nINSTRUCCIONES DEL SOCIO: '+txt+'\nRehaz la entrega completa aplicándolas.\n\nBORRADOR ANTERIOR:\n'+String(t.result||'').slice(0,14000);await aMedias(t,pide);
+    var pide='CALIDAD NO DABA POR BUENA TU ENTREGA. Problemas pendientes: '+qaTxt(t.qa||{})+'\nINSTRUCCIONES DEL SOCIO: '+txt+'\nRehaz la entrega completa aplicándolas.\n\nBORRADOR ANTERIOR:\n'+entera(t.result);await aMedias(t,pide);
     remember({kind:'correccion',title:'Atasco en Calidad: '+t.title,text:'Calidad no lo daba por bueno ('+qaTxt(t.qa||{})+'). El socio indicó: '+txt,task:id,project:t.project,agent:t.agent});
     run(id,pide);return}
   // Lo que llegó de la API pasa a esta oficina al contestarlo: antes la siguiente lectura lo devolvía a la pregunta (R9).
@@ -1755,7 +1755,7 @@ function noteMd(t){var a=ag(t.agent);return '---\ntitulo: "'+String(t.title).rep
 async function rejectTask(id,w){var t=S.tasks[id];if(!t)return;var x=clone(t);
   // Lo que llega de la API lo rehace quien lo pidió, no un agente de esta oficina: solo se envía la decisión (N3c).
   if(t.apiLectura){lg(x,'Rechazado por un socio (versión '+(x.version||1)+'): '+w+' · vuelve a quien lo pidió');x.status='prog';await put('tasks',id,x);toast('Rechazado: vuelve a quien lo pidió para rehacerlo');return}
-x.rejections=(x.rejections||[]).concat([{t:now(),v:x.version||1,why:w}]);lg(x,'Rechazado por un socio (versión '+(x.version||1)+'): '+w+' · se rehace');x.status='marcha';x.de=yo();x.intentos=0;x.avance='';x.extra='BORRADOR ANTERIOR:\n'+(t.result||'').slice(0,14000)+'\n\nCORRECCIÓN DEL SOCIO: '+w+'\nRehaz el entregable aplicando la corrección.';await put('tasks',id,x);
+x.rejections=(x.rejections||[]).concat([{t:now(),v:x.version||1,why:w}]);lg(x,'Rechazado por un socio (versión '+(x.version||1)+'): '+w+' · se rehace');x.status='marcha';x.de=yo();x.intentos=0;x.avance='';x.extra='BORRADOR ANTERIOR:\n'+entera(t.result)+'\n\nCORRECCIÓN DEL SOCIO: '+w+'\nRehaz el entregable aplicando la corrección.';await put('tasks',id,x);
   remember({kind:'correccion',title:'Rechazo: '+t.title,text:'Un socio rechazó la versión '+(t.version||1)+'. Motivo: '+w,task:id,project:t.project,agent:t.agent});
   toast('Rechazado: '+(ag(t.agent)?ag(t.agent).n:'el agente')+' lo rehace aprendiendo de tu motivo');
   revise(id,'RECHAZO DEL SOCIO (versión '+(t.version||1)+'): '+w+(x.rejections.length>1?'\nRechazos anteriores de este encargo: '+x.rejections.slice(0,-1).map(function(r){return 'v'+r.v+': '+r.why}).join(' | ')+'. No repitas ninguno de esos fallos.':''))}
@@ -2236,11 +2236,36 @@ function ctxExtra(task){var o='',p=proj(task.project);
 async function sectorNotes(t,sa,brain){
   var r=await S.sample(agentContext(sa,brain)+ctxExtra({project:t.project})+'\n\nOtro agente va a hacer este encargo: "'+t.text.slice(0,3000)+'".\nComo experto en '+SECT[sa.id]+', dale en 6 a 10 viñetas lo imprescindible del sector: vocabulario, normas aplicables (con la ruta del cerebro entre corchetes o [POR CONFIRMAR]), excepciones habituales, datos sensibles y lo que la IA nunca debe decidir. Sin relleno.',{modelTier:'quick'});
   return r.text}
-async function layoutSpec(t,out,kind,a,mejoras){
+// <largo>
+// Lo que se da a Claude va entero: antes iban los primeros 14.000 o 22.000 caracteres, y de una entrega larga el archivo
+// salía sin el final, Calidad leía media y una corrección rehacía solo el principio, sin decirlo (R13).
+var ENTERA=9e4;
+function entera(x){x=String(x||'');return x.length<=ENTERA?x:x.slice(0,ENTERA)+'\n[Sigue, pero no cabe aquí. No des por perdido ni critiques lo que falta.]'}
+// Trozos de como mucho `max` caracteres, cortando por títulos; si un apartado es más largo, por párrafos.
+function trozos(x,max){var P=[],une=function(L,sep){var o=[],b='';L.forEach(function(y){if(b&&(b+sep+y).length>max){o.push(b);b=y}else b=b?b+sep+y:y});if(b)o.push(b);return o};
+  String(x).split(/\n(?=#{1,3} )/).forEach(function(y){if(y.length<=max){P.push(y);return}une(y.split(/\n\s*\n/),'\n\n').forEach(function(z){for(;z.length>max;z=z.slice(max))P.push(z.slice(0,max));P.push(z)})});
+  return une(P,'\n')}
+// Un cambio en un documento largo: Claude devuelve solo lo que cambia y el resto se queda como estaba.
+function aplicaCambios(d,c){if(!c||typeof c!=='object'||!(Array.isArray(c.cambian)||Array.isArray(c.nuevas)||c.titulo||c.subtitulo||c.resumen||Array.isArray(c.fuentes)))return null;
+  var o=JSON.parse(JSON.stringify(d)),val=function(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Array.isArray(x.bloques)},S_=o.secciones.map(function(x){return [x]});
+  ['titulo','subtitulo','resumen'].forEach(function(k){if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k]});if(Array.isArray(c.fuentes))o.fuentes=c.fuentes;
+  var mal=false;(c.cambian||[]).forEach(function(x){var n=x&&x.n;if(!S_[n]||!(x.seccion===null||val(x.seccion))){mal=true;return}S_[n][0]=x.seccion});
+  var antes=[];(c.nuevas||[]).forEach(function(x){var n=x&&x.despues_de;if(!x||!val(x.seccion)||!(n===-1||S_[n])){mal=true;return}(n===-1?antes:S_[n]).push(x.seccion)});
+  if(mal)return null;o.secciones=antes.concat.apply(antes,S_).filter(Boolean);return o.secciones.length?o:null}
+// </largo>
+async function maquetaEntera(t,out,kind,a,mejoras){
+  // Un documento largo se maqueta por partes y se une: en una sola respuesta no cabe.
+  var T=kind==='docx'&&String(out).length>2e4?trozos(out,16e3):[out];if(T.length<2)return layoutSpec(t,out,kind,a,mejoras,'');
+  var idx=(String(out).match(/^#{1,3} .+$/gm)||[]).slice(0,80).join('\n'),R=null;
+  for(var i=0;i<T.length;i++){var x=await layoutSpec(t,T[i],kind,a,mejoras,'\n\nEs un documento largo y va por partes: esta es la '+(i+1)+' de '+T.length+'. Maqueta TODO lo que hay en esta parte y nada más, sin resumirlo ni acortarlo.'+(i?' El título y el resumen ya están: déjalos vacíos.':' El título y el resumen son los del documento entero.')+(idx?'\nÍNDICE DEL DOCUMENTO ENTERO:\n'+idx:''));
+    if(!x||typeof x!=='object'||!Array.isArray(x.secciones)||!x.secciones.length)throw {code:'invalid_json'};
+    if(!R)R=x;else R.secciones=R.secciones.concat(x.secciones);if(i&&Array.isArray(x.fuentes))R.fuentes=(R.fuentes||[]).concat(x.fuentes.filter(function(f){return (R.fuentes||[]).indexOf(f)<0}))}
+  return R}
+async function layoutSpec(t,out,kind,a,mejoras,parte){
   var p=proj(t.project);
-  return await S.sample.json('Eres '+a.n+' de Esclusa. Vas a convertir tu entrega en el archivo final que usará el socio: '+VE.KINDS[kind].n.toLowerCase()+'. La plantilla de Esclusa pone colores, logotipo y tipografía: tú solo das el contenido.\n'+hoyTxt()+'\n'+VE.GUIA[kind]+'\nNo inventes datos: usa solo lo que hay en la entrega; lo que falte, [POR CONFIRMAR]. Español de España.\n\nENCARGO: '+t.text.slice(0,3000)+(p?'\nPROYECTO: '+p.name+(p.client?' · cliente: '+p.client:''):'')+(mejoras?'\nCALIDAD PIDE ESTAS MEJORAS (aplica las que puedas con lo que ya dice la entrega): '+mejoras:'')+'\n\nENTREGA EN TEXTO:\n"""'+String(out).slice(0,22000)+'"""\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
+  return await S.sample.json('Eres '+a.n+' de Esclusa. Vas a convertir tu entrega en el archivo final que usará el socio: '+VE.KINDS[kind].n.toLowerCase()+'. La plantilla de Esclusa pone colores, logotipo y tipografía: tú solo das el contenido.\n'+hoyTxt()+'\n'+VE.GUIA[kind]+'\nNo inventes datos: usa solo lo que hay en la entrega; lo que falte, [POR CONFIRMAR]. Español de España.\n\nENCARGO: '+t.text.slice(0,3000)+(p?'\nPROYECTO: '+p.name+(p.client?' · cliente: '+p.client:''):'')+(mejoras?'\nCALIDAD PIDE ESTAS MEJORAS (aplica las que puedas con lo que ya dice la entrega): '+mejoras:'')+(parte||'')+'\n\nENTREGA EN TEXTO:\n"""'+entera(out)+'"""\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
 async function arreglaSpec(t,kind,spec,fallos,a){
-  return await S.sample.json('Eres '+a.n+' de Esclusa. Has preparado este archivo ('+VE.KINDS[kind].n+') y al comprobarlo han salido fallos. Arréglalos todos y devuelve el archivo COMPLETO con la misma forma JSON, sin quitar contenido.\n'+VE.GUIA[kind]+'\n\nFALLOS:\n- '+fallos.join('\n- ')+'\n\nARCHIVO:\n'+JSON.stringify(spec).slice(0,40000)+'\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
+  return await S.sample.json('Eres '+a.n+' de Esclusa. Has preparado este archivo ('+VE.KINDS[kind].n+') y al comprobarlo han salido fallos. Arréglalos todos y devuelve el archivo COMPLETO con la misma forma JSON, sin quitar contenido.\n'+VE.GUIA[kind]+'\n\nFALLOS:\n- '+fallos.join('\n- ')+'\n\nARCHIVO:\n'+JSON.stringify(spec)+'\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
 async function saveDeliv(t,kind,spec,a,prev){
   prev=prev||(t.deliv&&S.deliverables[t.deliv]);var id=uid(),sp=VE.norm(kind,spec);
   var d={id:id,serie:prev?(prev.serie||prev.id):id,version:prev?versions(prev)[0].version+1:1,kind:kind,title:sp.titulo||t.title,spec:sp,task:t.id||'',project:t.project||'',agent:a.id,created:now(),status:'final'};
@@ -2275,6 +2300,10 @@ var CAMBIA={};
 function sinHacer(d){return !!d.pide&&!d.deleted&&!CAMBIA[d.id]&&(d.pideDe===yo()||Date.now()-hora(d.pideT)>OTRA_MS)&&!versions(d).some(function(v){return v.change===d.pide&&hora(v.created)>=hora(d.pideT)})}
 function cambiosParados(){return Object.values(S.deliverables).filter(sinHacer).sort(function(a,b){return String(a.pideT).localeCompare(String(b.pideT))})}
 async function olvidaCambio(id){var x=clone(S.deliverables[id]);if(!x.id||!x.pide)return;delete x.pide;delete x.pideT;delete x.pideDe;await put('deliverables',id,x)}
+function largoDoc(d){return d.kind==='docx'&&Array.isArray(d.spec.secciones)&&JSON.stringify(d.spec).length>3e4}
+async function cambiaLargo(d,v,a){
+  var c=await S.sample.json('Eres '+(a?a.n:'un agente')+' de Esclusa. Un socio pide este cambio en un documento largo: "'+v+'".\nDevuelve SOLO lo que cambia; lo demás se queda como está. No inventes datos; lo que falte, [POR CONFIRMAR]. Las secciones se numeran desde 0.\n\nDOCUMENTO ACTUAL:\n'+JSON.stringify(Object.assign({},d.spec,{secciones:d.spec.secciones.map(function(x,i){return Object.assign({n:i},x)})}))+'\n\nResponde SOLO JSON, sin las claves que no cambien: {"titulo": str, "subtitulo": str, "resumen": str, "fuentes": [str], "cambian": [{"n": número, "seccion": la sección COMPLETA ya cambiada, o null para quitarla}], "nuevas": [{"despues_de": número, o -1 para el principio, "seccion": sección}]}. Forma del documento, con la de cada sección: '+VE.SCHEMA.docx,{modelTier:'default'});
+  var o=aplicaCambios(d.spec,c);if(!o)throw {code:'malo'};return o}
 function openDeliverable(id){
   var d=S.deliverables[id];if(!d)return;var p=proj(d.project),a=ag(d.agent),V=versions(d),busy=false,vista=function(){};
   var draw=function(){
@@ -2293,7 +2322,7 @@ function openDeliverable(id){
     if(sinHacer(d))q('dvRev').value=d.pide;if(q('dvNo'))q('dvNo').onclick=function(){olvidaCambio(id).then(function(){if(cur.view===vista)openDeliverable(id)})};
     q('dvGo').onclick=async function(){var v=escrito('dvRev');if(!v||busy||CAMBIA[id]||!S.sample)return;busy=true;CAMBIA[id]=1;var b=this;b.disabled=true;b.textContent='Trabajando…';
       var g=clone(S.deliverables[id]||d);g.pide=v;g.pideT=now();g.pideDe=yo();await put('deliverables',id,g);
-      try{var ns=await S.sample.json('Eres '+(a?a.n:'un agente')+' de Esclusa. Un socio pide este cambio en un entregable ('+VE.KINDS[d.kind].n+'): "'+v+'".\nAplica el cambio y devuelve el entregable completo con la misma forma JSON. '+VE.GUIA[d.kind]+' No inventes datos; lo que falte, [POR CONFIRMAR].\n\nENTREGABLE ACTUAL:\n'+JSON.stringify(d.spec).slice(0,40000)+'\n\nForma: '+VE.SCHEMA[d.kind],{modelTier:'default'});
+      try{var ns=await(largoDoc(d)?cambiaLargo(d,v,a):S.sample.json('Eres '+(a?a.n:'un agente')+' de Esclusa. Un socio pide este cambio en un entregable ('+VE.KINDS[d.kind].n+'): "'+v+'".\nAplica el cambio y devuelve el entregable completo con la misma forma JSON. '+VE.GUIA[d.kind]+' No inventes datos; lo que falte, [POR CONFIRMAR].\n\nENTREGABLE ACTUAL:\n'+JSON.stringify(d.spec)+'\n\nForma: '+VE.SCHEMA[d.kind],{modelTier:'default'}));
         // Una respuesta que no es un archivo, o peor que el que había, no sustituye a la versión buena (R5).
         var malo=function(e){return VE.revisa(d.kind,VE.norm(d.kind,clone(e))).length};if(!ns||typeof ns!=='object'||malo(ns)>malo(d.spec))throw {code:'malo'};
         var nd=await saveDeliv({id:d.task,project:d.project,title:d.title},d.kind,ns,a||{id:''},d);var x=clone(nd);x.change=v;await put('deliverables',nd.id,x);await olvidaCambio(id);delete CAMBIA[id];
@@ -2429,7 +2458,7 @@ function pumpPlans(){if(!S.sample||!listo()||Date.now()<LIMITE_HASTA)return;var 
       if(planDeps(pl,i).some(pending))return;
       var cambio=planDeps(pl,i).map(function(j){var u=pl.encargos[j].lanzado&&S.tasks[pl.encargos[j].lanzado];return u&&(u.status==='aprob'||u.status==='hecha')&&t.inputs&&t.inputs[u.id]!=null&&t.inputs[u.id]<(u.version||1)?u:null}).filter(Boolean);
       if(!cambio.length)return;INFLIGHT[t.id]=Date.now();running++;var x=clone(t);lg(x,'Se actualiza porque han cambiado: '+cambio.map(function(u){return '«'+u.title+'» (versión '+(u.version||1)+')'}).join(', '));
-      put('tasks',t.id,x).then(function(){run(t.id,'ACTUALIZA TU ENTREGA: han cambiado encargos de los que dependes ('+cambio.map(function(u){return '«'+u.title+'», ahora versión '+(u.version||1)}).join('; ')+'). Lee su versión nueva en lo ya entregado del proyecto, ajusta tu entrega a ella y conserva lo que siga valiendo.\n\nTU ENTREGA ACTUAL:\n'+String(t.result||'').slice(0,14000))})});
+      put('tasks',t.id,x).then(function(){run(t.id,'ACTUALIZA TU ENTREGA: han cambiado encargos de los que dependes ('+cambio.map(function(u){return '«'+u.title+'», ahora versión '+(u.version||1)}).join('; ')+'). Lee su versión nueva en lo ya entregado del proyecto, ajusta tu entrega a ella y conserva lo que siga valiendo.\n\nTU ENTREGA ACTUAL:\n'+entera(t.result))})});
     var listos=pl.encargos.map(function(e,i){return i}).filter(function(i){return planState(p.id,i).k==='listo'});
     listos.sort(function(a,b){return (pl.encargos[a].prioridad||9)-(pl.encargos[b].prioridad||9)||a-b});
     var tomados={};
@@ -2697,7 +2726,7 @@ q('bcard').onclick=function(){openBrain()};
 if(window.Siniestros)Siniestros.montar({llamar:function(m,r,c){return VariosAPI.llamar(m,r,c)},quien:function(){return VariosAPI.quien()},abrir:function(){openFull('',null);setNav('bSin');return q('full')},toast:function(m){toast(m)}});
 function topH(){document.documentElement.style.setProperty('--toph',(matchMedia('(max-width:700px)').matches?document.querySelector('.top').offsetHeight:0)+'px')}topH();window.addEventListener('resize',topH);hint();
 lsLoad();setStatus();buildScene();render();
-if(window.VariosAPI){VariosAPI.iniciar(API_OPS).then(function(ok){if(ok){var y=VariosAPI.quien();toast((y?'Has entrado como '+y.nombre+'. ':'')+'Conectada a la API: los encargos se guardan en PostgreSQL.')}});
+var API_LISTA=null;if(window.VariosAPI){(API_LISTA=VariosAPI.iniciar(API_OPS)).then(function(ok){if(ok){var y=VariosAPI.quien();toast((y?'Has entrado como '+y.nombre+'. ':'')+'Conectada a la API: los encargos se guardan en PostgreSQL.')}});
   q('bSalir').onclick=function(){VariosAPI.salir();toast('Has salido. Los encargos de la API ya no se leen ni se escriben desde esta pestaña.')};
   q('bApi').onclick=function(){if(VariosAPI.activa()){VariosAPI.leer().then(function(n){toast(n+' encargos en la API')}).catch(function(e){toast('API: '+e.message)});return}
     if(VariosAPI.entradaDisponible&&VariosAPI.entradaDisponible()){VariosAPI.entrar().catch(function(e){toast('No se ha podido entrar: '+e.message)});return}
@@ -2705,6 +2734,8 @@ if(window.VariosAPI){VariosAPI.iniciar(API_OPS).then(function(ok){if(ok){var y=V
 clock();setInterval(clock,20000);if(homeWanted())openHome();else setNav('bAg');
 fetch('agentes.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(loadFichas).catch(function(){});
 fetch('brain.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(b){loadBrain(b);buildScene();render()}).catch(function(){toast('No se ha podido cargar el cerebro completo: los agentes usan el resumen.')});
+// Servida por la API (localhost) no hay base de Claude y no hace falta: guarda la API.
+async function sinBase(){try{await API_LISTA}catch(e){}if(!(window.VariosAPI&&VariosAPI.disponible()))soloMira('base')}
 var conectada;CONECTA=new Promise(function(si){conectada=si});
 q('aviso').children[1].onclick=function(){location.reload()};q('aviso').children[2].onclick=function(){S.avisoVisto=q('aviso').firstElementChild.textContent;avisa()};
 (async function(){
@@ -2715,8 +2746,8 @@ q('aviso').children[1].onclick=function(){location.reload()};q('aviso').children
     try{S.mcp=await claude.use('mcp')}catch(e){}
     var db=await claude.use('db');
     if(db){try{var u=await claude.use('user');if(u){if(u.can)S.escribe=u.can('data.write');if(u.id)S.uid=await u.id()}}catch(e){}S.db=db;subscribe();if(S.escribe===false)soloMira('ver')}
-    else soloMira('base');
-  }}catch(e){if(!S.db)soloMira('base')}
+    else await sinBase();
+  }}catch(e){if(!S.db)await sinBase()}
   S.arrancada=true;conectada();setStatus();render();start3D();
   setTimeout(tick,4000);
 })();

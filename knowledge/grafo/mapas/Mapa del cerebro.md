@@ -12,14 +12,14 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Habilidades de los agentes y Jefe comercial]] (115 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (113 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Registro de fuentes y Esclusa · empresa-IA]] (107 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (101 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Registro de fuentes y Esclusa · empresa-IA]] (111 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (96 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (80 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (74 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (60 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos]] (54 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (51 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar]] (46 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar]] (47 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (45 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/sectores · Coordinación sectorial y seguros y Legal y privacidad]] (43 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos]] (32 nodos)
@@ -74,7 +74,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Deberían enlazarse «DECISIONS.md» y «docs/06-seguridad-y-gobierno.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
-- ¿Deberían enlazarse «docs/40-esclusa-y-empresa-ia.md» y «servicios/clinicas-y-centros/ESTILO.md»?  
+- ¿Deberían enlazarse «docs/37-catalogo-herramientas.md» y «servicios/00-analisis-competidor.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008, D-055? Ningún documento las cita.  
   Decisiones que nadie menciona.

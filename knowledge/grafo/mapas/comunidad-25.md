@@ -1,19 +1,18 @@
 ---
 tipo: "mapa"
 comunidad: 25
-miembros: 4
-cohesion: 0.5
+miembros: 3
+cohesion: 1.0
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 25 · processes/examenes-puestos · Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas) y Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)
+# Comunidad 25 · processes/examenes-puestos · Cierre del primer trimestre de 2027 para la gestoría Valdemora y Cierre del primer trimestre de 2027 para Valdemora
 
-4 nodos agrupados por el algoritmo de Louvain. Cohesión 0.5.
+3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
-- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[processes/examenes-puestos/conta/salidas-normas/c1|Cierre del primer trimestre de 2027 para la gestoría Valdemora]]
+- [[processes/examenes-puestos/conta/salidas-normas-corta/c1|Cierre del primer trimestre de 2027 para Valdemora]]
+- [[processes/examenes-puestos/conta/salidas-normas-control/c1|Cierre del primer trimestre de 2027]]

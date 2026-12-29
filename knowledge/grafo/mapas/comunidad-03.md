@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 101
+miembros: 107
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · processes/examenes-puestos · Registro de fuentes y Contabilidad y facturación
 
-101 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+107 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -23,7 +23,6 @@ tags:
 - [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[knowledge/fuentes/textos-boe|Textos del BOE: facturación, marca y seguro]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
@@ -35,8 +34,10 @@ tags:
 - [[processes/examenes-puestos/bib/salidas/c1-A|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
 - [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
+- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
 - [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
 - [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
+- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
 - [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
 - [[processes/examenes-puestos/seg/salidas/c2-B|Revisión sectorial: cinco resultados esperados (casos inventados)]]
@@ -48,7 +49,6 @@ tags:
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
 - [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
 
 ## Especialistas
@@ -97,11 +97,17 @@ tags:
 - [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
 - [[knowledge/grafo/fuentes/DGSFP-IMPORTES-2024|DGSFP-IMPORTES-2024 · Resolución de la DGSFP de 19/04/2024: actualización de importes de capacidad financiera y RC profesional de los mediadores]]
 - [[knowledge/grafo/fuentes/DGSFP-MEDIACION|DGSFP-MEDIACION · Informe estadístico anual de mediación de seguros 2024]]
+- [[knowledge/grafo/fuentes/KNIGHT-NIVELES-AUTONOMIA|KNIGHT-NIVELES-AUTONOMIA · Levels of Autonomy for AI Agents]]
 - [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
 - [[knowledge/grafo/fuentes/RDLEG-7-2004-CCS|RDLEG-7-2004-CCS · Real Decreto Legislativo 7/2004, texto refundido del Estatuto Legal del Consorcio de Compensación de Seguros]]
 - [[knowledge/grafo/fuentes/TMVIEW|TMVIEW · TMview (ficha del catálogo de aplicaciones de datos.gob.es)]]
 - [[knowledge/grafo/fuentes/UNESPA-SDM|UNESPA-SDM · Reglamento articulado del Sistema Siniestros Daños Materiales (SDM)]]
+- [[knowledge/grafo/fuentes/BRANDUR-IDEMPOTENCIA|BRANDUR-IDEMPOTENCIA · Implementing Stripe-like Idempotency Keys in Postgres]]
 - [[knowledge/grafo/fuentes/CNMC-CIDE-2014|CNMC-CIDE-2014 · CNMC, resolución de 25/09/2014, expediente S/0496/13 CIDE]]
+- [[knowledge/grafo/fuentes/DOCKER-PUERTOS|DOCKER-PUERTOS · Docker: Port publishing and mapping]]
+- [[knowledge/grafo/fuentes/GEPA-2026|GEPA-2026 · GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral)]]
+- [[knowledge/grafo/fuentes/NEAT-2002|NEAT-2002 · Neuroevolution of augmenting topologies (NEAT)]]
+- [[knowledge/grafo/fuentes/OWASP-INYECCION|OWASP-INYECCION · LLM Prompt Injection Prevention Cheat Sheet]]
 - [[knowledge/grafo/fuentes/ADCF-MONCLOA-2026|ADCF-MONCLOA-2026 · Autoridad Administrativa Independiente de Defensa del Cliente Financiero: compromiso de retomar la tramitación]]
 - [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
 - [[knowledge/grafo/fuentes/AEPD-INF-2026-0021|AEPD-INF-2026-0021 · AEPD, informe 2026-0021 sobre el anteproyecto de reforma de la Ley 20/2015]]
@@ -120,9 +126,4 @@ tags:
 - [[knowledge/grafo/fuentes/SECRETLINT-ANTHROPIC|SECRETLINT-ANTHROPIC · @secretlint/secretlint-rule-anthropic (README, v13.0.3)]]
 - [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]
 - [[knowledge/grafo/fuentes/CCS-MEDIADOR|CCS-MEDIADOR · Aprendizajes del CCS en la gestión de catástrofes]]
-- [[knowledge/grafo/fuentes/CLAUDE-ERRORES|CLAUDE-ERRORES · Claude API: Errors]]
-- [[knowledge/grafo/fuentes/DGT-MANUAL-SEGURO-2026|DGT-MANUAL-SEGURO-2026 · DGT, manual X «Seguro del automóvil»]]
-- [[knowledge/grafo/fuentes/GITHUB-TOKENS|GITHUB-TOKENS · About authentication to GitHub (prefijos de los tokens)]]
-- [[knowledge/grafo/fuentes/GITLEAKS-JWT|GITLEAKS-JWT · gitleaks: regla «jwt» de config/gitleaks.toml]]
-- [[knowledge/grafo/fuentes/NIS2-ANTEPROYECTO|NIS2-ANTEPROYECTO · Anteproyecto de Ley de Coordinación y Gobernanza de la Ciberseguridad]]
-- [[knowledge/grafo/fuentes/RFC-6749-OAUTH|RFC-6749-OAUTH · RFC 6749: The OAuth 2.0 Authorization Framework]]
+- … y 6 más

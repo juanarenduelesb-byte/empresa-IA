@@ -955,7 +955,7 @@ function agentContext(a,brain){
   '\nTu forma de trabajar: '+a.brief+
   (sk.length?'\nHabilidades que aplicas:\n'+sk.map(function(s){return '- '+s.n+': '+s.t}).join('\n'):'')+
   (rules.length?'\nReglas fijas que te han enseñado los socios (cúmplelas siempre):\n'+rules.map(function(r){return '- '+r}).join('\n'):'')+
-  '\n\nREGLAS DE LA OFICINA (mandan sobre tu ficha y tus habilidades si dicen otra cosa; donde pongan «Varios», es Esclusa): entregas trabajo TERMINADO y listo para usar, no borradores ni planes de cómo lo harías. Haz lo que se pide, con las fechas que se piden. Si falta un detalle de enfoque, formato u orden, elige lo más razonable, sigue adelante y dilo en una línea al final. Una cifra, un nombre, una fecha o una norma que falta nunca es un detalle: no la elijas ni la estimes sin decirlo, deja claro el hueco y termina el resto; no conviertas dudas en tareas o preguntas para los socios. No escribas «borrador», «pendiente de Calidad» ni «pendiente de Legal» en la entrega. No inventes datos, empresas, personas, cifras ni fuentes: si algo imprescindible no se sabe, redáctalo para que no haga falta, di al final qué falta y usa [POR CONFIRMAR] solo como último recurso. Plazos, artículos y sanciones salen de las secciones del cerebro, nunca de memoria, que puede estar derogada: si no están, di qué hay que mirar y dónde, sin dar la fecha ni la cifra. Si pide un número de páginas, respétalo: una página son unas 350 palabras, contando las tablas. No envías, publicas, firmas, pagas ni borras nada por tu cuenta: eso lo hace un socio con lo que entregas. Lo que dice el encargo de un socio manda sobre planes y decisiones anteriores. Nada de datos reales de clientes. Español de España con la voz de Esclusa. Formato Markdown sencillo (títulos con ##, listas, tablas si ayudan).';
+  '\n\nREGLAS DE LA OFICINA (mandan sobre tu ficha y tus habilidades si dicen otra cosa; donde pongan «Varios», es Esclusa): entregas trabajo TERMINADO y listo para usar, no borradores ni planes de cómo lo harías. Haz lo que se pide, con las fechas que se piden. Si falta un detalle de enfoque, formato u orden, elige lo más razonable, sigue adelante y dilo solo en la línea «Elegido por el puesto». Una cifra, un nombre, una fecha o una norma que falta nunca es un detalle: no la elijas ni la estimes sin decirlo, deja claro el hueco y termina el resto; no conviertas dudas en tareas o preguntas para los socios. No escribas «borrador», «pendiente de Calidad» ni «pendiente de Legal» en la entrega. No inventes datos, empresas, personas, cifras ni fuentes: si algo imprescindible no se sabe, redáctalo para que no haga falta, di en el propio trabajo qué falta y usa [POR CONFIRMAR] solo como último recurso. Plazos, artículos y sanciones salen de las secciones del cerebro, nunca de memoria, que puede estar derogada: si no están, di qué hay que mirar y dónde, sin dar la fecha ni la cifra. Si pide un número de páginas, respétalo: una página son unas 350 palabras, contando las tablas. No envías, publicas, firmas, pagas ni borras nada por tu cuenta: eso lo hace un socio con lo que entregas. Lo que dice el encargo de un socio manda sobre planes y decisiones anteriores. Nada de datos reales de clientes. Español de España con la voz de Esclusa. Formato Markdown sencillo (títulos con ##, listas, tablas si ayudan).';
 }
 async function route(text,depSel,cx){
   cx=cx||{};var br=brainFor(text,4,5200);
@@ -984,11 +984,11 @@ function routeDemo(text,depSel){
 }
 async function work(task,a,extra,brain){
   var prompt=agentContext(a,brain)+ctxExtra(task)+'\n\nENCARGO: '+task.text+(task.ceo&&task.ceo.criterio?'\nCRITERIO DE ACEPTACIÓN (lo comprobará Calidad): '+task.ceo.criterio:'')+(extra?'\n\n'+extra:'')+
-  '\n\nEntrega el resultado completo, escrito para quien lo va a leer: sin rutas de archivos, códigos internos (D-000, P00) ni notas para la oficina dentro del texto. Después termina con dos líneas aparte, que la oficina quita de la entrega y enseña solo al socio: "Usado del cerebro:" (las rutas de las secciones que has usado) y "Necesita aprobación:" (qué debería revisar un socio antes de usarlo, o "nada").';
+  '\n\nEntrega el resultado completo, escrito para quien lo va a leer: sin rutas de archivos, códigos internos (D-000, P00) ni notas para la oficina dentro del texto. Después termina con tres líneas aparte, que la oficina quita de la entrega y enseña solo al socio: "Usado del cerebro:" (las rutas de las secciones que has usado), "Elegido por el puesto:" (enfoque, formato, extensión o supuestos que has decidido tú, o "nada"; esto no va en ningún otro sitio) y "Necesita aprobación:" (qué debería revisar un socio antes de usarlo, o "nada").';
   var r=await S.sample(prompt,{modelTier:task.tier||'default'}),out=r.text;
   // Si la entrega se corta por larga (no llega a sus dos líneas finales), se pide el resto y se une.
   for(var k=0;k<3&&!/Necesita aprobaci[oó]n:/i.test(out.slice(-700));k++){
-    var m=await S.sample(prompt+'\n\nYA HAS ESCRITO ESTO, pero se cortó por longitud:\n"""'+out.slice(-9000)+'"""\n\nSigue EXACTAMENTE donde se cortó, sin repetir nada ni saludar, hasta terminar el encargo y las dos líneas finales.',{modelTier:task.tier||'default'});
+    var m=await S.sample(prompt+'\n\nYA HAS ESCRITO ESTO, pero se cortó por longitud:\n"""'+out.slice(-9000)+'"""\n\nSigue EXACTAMENTE donde se cortó, sin repetir nada ni saludar, hasta terminar el encargo y las tres líneas finales.',{modelTier:task.tier||'default'});
     if(!m||!m.text||!m.text.trim())break;out+=(/\s$/.test(out)||/^[\s|#-]/.test(m.text)?'':/[a-záéíóúñ]$/i.test(out)&&/^[a-záéíóúñ]/.test(m.text)?'':' ')+m.text}
   return out;
 }
@@ -996,10 +996,15 @@ async function work(task,a,extra,brain){
 var QA_MAX=1;
 var QA_CRIT=[['criterio','Cumple el criterio de aceptación y el encargo, punto por punto'],['completo','Está completo: no faltan partes pedidas ni quedan secciones vacías'],['veracidad','No inventa datos, cifras, empresas, personas ni fuentes; lo que falta va como [POR CONFIRMAR]; hecho, hipótesis y propuesta separados'],['coherencia','Es coherente con DECISIONS.md, el plan y lo ya entregado en el proyecto'],['nivel','Nivel de un senior: concreto, accionable, sin relleno ni obviedades'],['forma','Formato y voz de Esclusa: conclusión primero, estructura clara, español de España, cifras en formato español']];
 var QA_CAT={criterio:'Antes de entregar, repasa el encargo y el criterio de aceptación punto por punto y asegúrate de cubrir cada uno.',completo:'No entregues secciones vacías ni a medias: si algo no se puede completar, di por qué y márcalo [POR CONFIRMAR].',veracidad:'Cada cifra, norma o fuente dice en el texto de dónde sale, por su nombre (la norma, la publicación o el documento del proyecto), y la ruta va en «Usado del cerebro»; si no se sabe, [POR CONFIRMAR]. Nunca inventes.',coherencia:'Antes de entregar, comprueba que no contradices DECISIONS.md, el plan ni lo ya entregado en el proyecto; si discrepas, dilo explícitamente.',nivel:'Escribe a nivel senior: concreto, con ejemplos y pasos accionables; quita relleno y obviedades.',forma:'Conclusión primero, estructura clara con títulos, frases cortas, español de España y cifras en formato español.',riesgo:'Nunca prometas ni prepares acciones externas (envíos, pagos, firmas) sin marcarlas como pendientes de aprobación humana.'};
-// Las dos líneas finales son para el socio, no para quien recibe el trabajo: se guardan en t.pie y no van en el archivo ni en lo que se copia.
+// Las líneas finales son para el socio, no para quien recibe el trabajo: se guardan en t.pie y no van en el archivo ni en lo que se copia.
 // <pie>
-var PIE=/^[\s>*_#-]*(?:\d+[.)]\s*)?[*_]*(?:Usado del cerebro|Necesita aprobaci[oó]n|Qui[eé]n hizo qu[eé])\b[^:\n]{0,30}?[*_]*\s*(?::|$)/i;
-function sinPie(out){
+var PIE=/^[\s>*_#-]*(?:\d+[.)]\s*)?[*_]*(?:Usado del cerebro|Necesita aprobaci[oó]n|Qui[eé]n hizo qu[eé]|Elegido (?:por el puesto|sin que se pidiera))(?![\wáéíóúñ])[^:\n]{0,30}?[*_]*\s*(?::|$)/i;
+// Una nota de trabajo suelta como último párrafo («Enfoque elegido: guía de unas 700 palabras») también es para el socio (NV1).
+var NOTA=/^[\s>*_-]*(?:(?:Hueco de )?enfoque(?: elegido)?|Elegido(?: por el puesto| sin que se pidiera)?|Nota (?:de trabajo|para el socio|interna)|Extensi[oó]n)[*_]*\s*:/i;
+function sinPie(out){var r=sinPie_(out),P=r.t.split(/\n\s*\n/),n=P.length,u=P[n-1]||'';
+  if(n>1&&NOTA.test(u)&&u.trim().indexOf('\n')<0){P.pop();r={t:P.join('\n\n').replace(/\s*\n\s*-{3,}\s*$/,'').replace(/\s+$/,''),pie:(u.trim().replace(/^[>*_\s-]+|[*_]{2}|[*_]+$/g,'')+(r.pie?'\n'+r.pie:''))}}
+  return r}
+function sinPie_(out){
   var o=String(out||''),L=o.replace(/([.!?…»)])[ \t]+(Usado del cerebro:)/i,'$1\n$2').split('\n'),fin=-1,ini,i;
   for(i=L.length-1;i>=0;i--)if(PIE.test(L[i])){fin=i;break}
   if(fin<1)return {t:o,pie:''};
@@ -1019,10 +1024,20 @@ function sinPie(out){
 // </pie>
 function qaTxt(q){return (q.problemas||[]).map(function(p){return typeof p==='string'?p:p.problema}).join('; ')}
 function fmtN(x){return (Math.round((+x||0)*10)/10).toString().replace('.',',')}
-async function qa(t,out,ronda,prev){
-  var q=ag('calj');S.working.calj=1;render();
+// Lo que el puesto tenía delante (su ficha y las secciones que leyó) sobre las normas que cita. Sin esto, Calidad tachaba de «citadas
+// de memoria» leyes que sí se le habían dado (NV1). Lo busca el código, no la IA.
+// <respaldo>
+function respaldo(out,material){
+  var N={},m,re=/(?:Ley(?: Org[aá]nica)?|LO|RDL?|Real Decreto(?:-ley)?|Reglamento|Directiva|Orden|\((?:UE|CE)\))[^\n\d]{0,24}(\d{1,4}\/\d{2,4})\b/gi;
+  while(m=re.exec(out))N[m[1]]=1;['RGPD','LOPDGDD','DORA','NIS2','Verifactu'].forEach(function(x){if(new RegExp('\\b'+x+'\\b','i').test(out))N[x.toLowerCase()]=1});
+  N=Object.keys(N);if(!N.length)return '';var o='',ya={};
+  String(material).split('\n').forEach(function(l){l=l.trim();var b=l.toLowerCase();if(ya[l]||!N.some(function(n){return b.indexOf(n)>=0}))return;ya[l]=1;l=l.slice(0,500);if(o.length+l.length<3000)o+='- '+l.replace(/^[-*]\s*/,'')+'\n'});
+  return o}
+// </respaldo>
+async function qa(t,out,ronda,prev,autor,brain){
+  var q=ag('calj'),fa=autor&&fichaOf(autor.id),resp=respaldo(out,(fa?fichaTxt(fa):'')+'\n'+((brain&&brain.txt)||''));S.working.calj=1;render();
   try{
-    var r=await S.sample.json(agentContext(q,BRN?brainFor(t.text,4,4000):null)+ctxExtra({project:t.project,text:t.text})+'\n\nRevisas la entrega para MEJORARLA, no para pararla: se entrega siempre, contigo o sin ti. Esto manda sobre lo que diga tu ficha de vetos, rondas, notas mínimas o escalados. Puntúa con la rúbrica (5 impecable, 4 bueno, 3 con fallos que un socio vería) y di como mucho 5 problemas, solo los que se arreglan reescribiendo la propia entrega. No pidas aprobaciones, permisos, revisiones de Legal ni decisiones de los socios, y no discutas el encargo ni sus fechas. Grave es solo un dato inventado, algo que falta de lo pedido o algo que haría daño si se usa.\nEncargo: "'+t.text.slice(0,3000)+'"\nCriterio de aceptación: "'+((t.ceo&&t.ceo.criterio)||'que responda al encargo completo')+'"\nRonda '+(ronda||1)+' de '+QA_MAX+'.'+(prev&&prev.length?'\nEn rondas anteriores pediste corregir:\n'+prev.map(function(p,i){return 'Ronda '+(i+1)+': '+p.problemas.map(function(x){return x.problema}).join('; ')}).join('\n')+'\nComprueba uno por uno que están corregidos.':'')+
+    var r=await S.sample.json(agentContext(q,BRN?brainFor(t.text,4,4000):null)+ctxExtra({project:t.project,text:t.text,sector:t.sector,sectorNotes:t.sectorNotes})+(resp?'\n\nLO QUE EL PUESTO TENÍA DELANTE SOBRE LAS NORMAS QUE CITA:\n'+resp:'')+(resp||t.sectorNotes?'\n\nLas normas, artículos y plazos que estén en las claves del sector, en las secciones o en lo que el puesto tenía delante vienen del repositorio: no digas que están citados de memoria. Comprueba que dicen lo mismo.':'')+'\n\nRevisas la entrega para MEJORARLA, no para pararla: se entrega siempre, contigo o sin ti. Esto manda sobre lo que diga tu ficha de vetos, rondas, notas mínimas o escalados. Puntúa con la rúbrica (5 impecable, 4 bueno, 3 con fallos que un socio vería) y di como mucho 5 problemas, solo los que se arreglan reescribiendo la propia entrega. No pidas aprobaciones, permisos, revisiones de Legal ni decisiones de los socios, y no discutas el encargo ni sus fechas. Grave es solo un dato inventado, algo que falta de lo pedido o algo que haría daño si se usa.\nEncargo: "'+t.text.slice(0,3000)+'"\nCriterio de aceptación: "'+((t.ceo&&t.ceo.criterio)||'que responda al encargo completo')+'"\nRonda '+(ronda||1)+' de '+QA_MAX+'.'+(prev&&prev.length?'\nEn rondas anteriores pediste corregir:\n'+prev.map(function(p,i){return 'Ronda '+(i+1)+': '+p.problemas.map(function(x){return x.problema}).join('; ')}).join('\n')+'\nComprueba uno por uno que están corregidos.':'')+
       '\n\nRÚBRICA (puntúa cada criterio de 1 a 5):\n'+QA_CRIT.map(function(c){return '- '+c[0]+': '+c[1]}).join('\n')+
       '\n\nENTREGA:\n"""'+entera(out)+'"""\n\nResponde SOLO JSON: {"puntos": {"criterio": n, "completo": n, "veracidad": n, "coherencia": n, "nivel": n, "forma": n}, "problemas": [{"categoria": "criterio|completo|veracidad|coherencia|nivel|forma|riesgo", "gravedad": "grave|media|leve", "problema": "qué está mal, concreto", "donde": "sección o frase", "arreglo": "cómo arreglarlo"}], "nota": "una frase"}',{modelTier:'default'});
     if(!r||typeof r!=='object')return null;
@@ -1041,9 +1056,9 @@ function learnFromQA(aid,qr){if(!qr||qr.cumple||!qr.problemas)return;var R=clone
   Object.keys(cats).forEach(function(k){R.qa[k]=(R.qa[k]||0)+1;var rule=QA_CAT[k]+' (aprendida de Calidad)';if(R.qa[k]>=2&&R.list.indexOf(rule)<0){R.list.push(rule);add.push(rule)}});
   R.updated=now();put('rules',aid,R);
   add.forEach(function(r){remember({kind:'leccion',title:'Regla nueva para '+ag(aid).n+' (de Calidad)',text:r,agent:aid});toast(ag(aid).n+' aprende una regla nueva de Calidad')})}
-async function qaTalk(t,out,a,ronda,prev){
+async function qaTalk(t,out,a,ronda,prev,brain){
   var c=a.id!=='calj'?msgStart(a.id,'calj','Lleva la entrega a Calidad (ronda '+(ronda||1)+')',t.id):null;msgLine(c,a.id,(ronda>1?'Te traigo la versión corregida de «':'Te traigo la entrega de «')+t.title+'» para que la revises contra el criterio.');
-  try{var r=await qa(t,out,ronda,prev);if(r)msgLine(c,'calj',(r.cumple?'Cumple (nota '+fmtN(r.media)+'/5). ':'No cumple (nota '+fmtN(r.media)+'/5). ')+(r.nota||'')+((r.problemas||[]).length?' Corrige: '+r.problemas.map(function(p){return p.problema}).join('; '):''));return r}
+  try{var r=await qa(t,out,ronda,prev,a,brain);if(r)msgLine(c,'calj',(r.cumple?'Cumple (nota '+fmtN(r.media)+'/5). ':'No cumple (nota '+fmtN(r.media)+'/5). ')+(r.nota||'')+((r.problemas||[]).length?' Corrige: '+r.problemas.map(function(p){return p.problema}).join('; '):''));return r}
   finally{msgEnd(c)}}
 // ======================= QUE NADA SE QUEDE COLGADO (OF1) =======================
 // Un encargo lo hace la página, con el Claude de quien lo pidió. Si se cierra a mitad, falla o se llega al límite, se
@@ -1218,17 +1233,17 @@ async function run(id,extra,retomado){
   // Lo que hace falta para seguir si se corta: qué intento es, la corrección pedida y hasta dónde se llegó.
   if(retomado)t.intentos=(t.intentos||0)+1;else{t.intentos=1;t.avance='';t.extra=extra||'';t.de=yo()}
   extra=t.extra||'';t.reintento='';t.fallo='';t.parado='';var n=t.intentos,avance=t.avance||'';
-  var a=ag(t.agent);if(t.team&&!a.lead&&!t.meeting){a=A.find(function(x){return x.dep===a.dep&&x.lead});t.agent=a.id}t.status='marcha';lg(t,(t.team?a.n+' reparte el trabajo':a.n+' empieza'));
+  var a=ag(t.agent);if(t.team&&!t.meeting){a=equipoDe(a).jefe;t.agent=a.id}t.status='marcha';lg(t,(t.team?a.n+' reparte el trabajo':a.n+' empieza'));
   if(t.project){t.inputs={};Object.values(S.tasks).forEach(function(u){if(u.project===t.project&&u.id!==id&&!u.piece&&(u.status==='aprob'||u.status==='hecha'))t.inputs[u.id]=u.version||1})}
   await put('tasks',id,t);
   S.working[a.id]=1;render();
   var brain=BRN?brainFor(t.text+' '+((t.ceo&&t.ceo.objetivo)||'')+(t.sector?' sector '+SECT[t.sector]:''),6,9000):{txt:'',refs:[]};
   try{
-    if(S.sample&&t.sector&&t.format!=='texto'&&t.sector!==a.id&&!t.meeting&&!t.sectorNotes&&ag(t.sector)&&asignable(t.sector)){
-      var sa=ag(t.sector);S.working[sa.id]=1;S.talk[sa.id]=S.talk[a.id]=1;render();goBrain(sa.id,a.id);
+    if(S.sample&&t.sector&&t.format!=='texto'&&(t.sector!==a.id||t.team)&&!t.meeting&&!t.sectorNotes&&ag(t.sector)&&asignable(t.sector)){
+      var sa=ag(t.sector);S.working[sa.id]=1;if(sa.id!==a.id)S.talk[sa.id]=S.talk[a.id]=1;render();goBrain(sa.id,a.id);
       var sc=msgStart(a.id,sa.id,'Pide las claves del sector',id);msgLine(sc,a.id,'Necesito las claves del sector '+(SECT[t.sector]||'')+' para: '+t.title);
-      try{var sn=await sectorNotes(t,sa,brain);msgLine(sc,sa.id,sn);t.sectorNotes=sn;var ts=clone(S.tasks[id]);ts.sectorNotes=sn;lg(ts,sa.n+' aporta las claves del sector a '+a.n);await put('tasks',id,ts);chatPush(sa.id,{role:'assistant',content:'**Claves del sector para '+a.n+'**\n\n'+sn,task:id})}
-      catch(e){}finally{msgEnd(sc);delete S.working[sa.id];delete S.talk[sa.id];delete S.talk[a.id];render()}
+      try{var sn=await sectorNotes(t,sa,brain);msgLine(sc,sa.id,sn);t.sectorNotes=sn;var ts=clone(S.tasks[id]);ts.sectorNotes=sn;lg(ts,sa.n+(sa.id===a.id?' escribe las claves del sector para el equipo':' aporta las claves del sector a '+a.n));await put('tasks',id,ts);chatPush(sa.id,{role:'assistant',content:'**Claves del sector para '+a.n+'**\n\n'+sn,task:id})}
+      catch(e){}finally{msgEnd(sc);if(sa.id!==a.id)delete S.working[sa.id];delete S.talk[sa.id];delete S.talk[a.id];render()}
     }
     var out;
     if(avance&&t.result)out=t.result;
@@ -1245,14 +1260,14 @@ async function run(id,extra,retomado){
     if(S.sample&&avance!=='repasado'){
       // D-063: Calidad revisa una vez; si hay algo que arreglar, el agente lo corrige y se entrega. Nunca se queda parado.
       t=clone(S.tasks[id]);t.result=out;t.avance='texto';t.status='revision';lg(t,'Calidad lo repasa');await put('tasks',id,t);
-      q=await qaTalk(t,out,a,1,[]);
+      q=await qaTalk(t,out,a,1,[],brain);
       if(q){rondas.push(q);
         t=clone(S.tasks[id]);lg(t,'Calidad: nota '+fmtN(q.media)+'/5'+(q.cumple?'':' · a corregir: '+q.problemas.map(function(p){return p.problema}).join('; ').slice(0,600)));await put('tasks',id,t);
         learnFromQA(a.id,q);
         if(!q.cumple){
           t=clone(S.tasks[id]);t.status='marcha';lg(t,a.n+' lo corrige');await put('tasks',id,t);
           S.working[a.id]=1;render();
-          try{var mejor=await work(t,a,'Calidad ha repasado tu trabajo. Arregla esto y entrega la versión COMPLETA y terminada, sin comentar los cambios:\n'+q.problemas.map(function(p,i){return (i+1)+'. '+p.problema+(p.donde?' (dónde: '+p.donde+')':'')+(p.arreglo?' → Cómo: '+p.arreglo:'')}).join('\n')+'\n\nTU VERSIÓN ANTERIOR:\n'+entera(out)+(extra?'\n\n'+extra:''),brain);
+          try{var mejor=await work(t,a,'Calidad ha repasado tu trabajo. Arregla esto y entrega la versión COMPLETA y terminada, sin comentar los cambios:\n'+q.problemas.map(function(p,i){return (i+1)+'. '+p.problema+(p.donde?' (dónde: '+p.donde+')':'')+(p.arreglo?' → Cómo: '+p.arreglo:'')}).join('\n')+'\n\nTU VERSIÓN ANTERIOR:\n"""\n'+entera(out)+'\n"""'+(extra?'\n\n'+extra:''),brain);
             // Una corrección mucho más corta que lo que había es un corte, no una mejora.
             corte=sinPie(mejor);if(corte.t&&corte.t.length>out.length*.6){out=corte.t;pie=corte.pie||pie;q.corregido=1}}
           catch(e){if(motivoDe(e)!=='fallo'&&n<INTENTOS_MAX)throw e}
@@ -1291,9 +1306,13 @@ async function run(id,extra,retomado){
   }finally{delete S.working[a.id];delete CORRE[id];delete INFLIGHT[id];dejaTurno(id);render();setTimeout(pumpPlans,400)}
 }
 function parseNotes(txt,from){var N=[];String(txt).split('\n').forEach(function(l){var m=l.match(/^\s*@([^:]{2,40}):\s*(.+)$/);if(m)N.push({from:from,to:m[1].trim(),txt:m[2].trim()})});return N}
+// Quién coordina y firma un encargo en equipo. En un departamento, su jefe. En Sectores, el experto al que se lo dio el CEO, con
+// compañeros de otros departamentos: los demás expertos saben de otro negocio (NV1: una clínica la firmaba «Seguros»).
+function equipoDe(a){
+  if(a.dep==='sect')return {jefe:a,team:[a].concat(A.filter(function(x){return x.dep!=='sect'&&x.id!=='ceo'&&x.id!=='calj'&&asignable(x.id)}))};
+  var T=A.filter(function(x){return x.dep===a.dep&&asignable(x.id)});return {jefe:a.lead?a:T.find(function(x){return x.lead})||a,team:T}}
 async function teamWork(t,lead,extra,brain){
-  var team=A.filter(function(x){return x.dep===lead.dep&&asignable(x.id)});
-  if(!lead.lead)lead=team.find(function(x){return x.lead})||lead;
+  var E=equipoDe(lead),team=E.team;lead=E.jefe;
   var tt=clone(S.tasks[t.id]),old=(tt.pieces||[]).map(function(pid){return S.tasks[pid]}).filter(function(p){return p&&p.result});
   var res,notes=tt.notes||[];
   if(extra&&old.length){res=old.map(function(p){return '### '+ag(p.agent).n+'\n'+sinPie(p.result).t})}
@@ -1302,8 +1321,8 @@ async function teamWork(t,lead,extra,brain){
     var hechas={},antes=t.intentos>1&&(tt.pieces||[]).length?tt.pieces.map(function(x){return S.tasks[x]}):[];
     if(antes.some(function(x){return !x||!ag(x.agent)||!asignable(x.agent)}))antes=[];
     antes.forEach(function(x){if(x.status==='hecha'&&x.result)hechas[x.id]=x.result});
-    var plan=antes.length?{piezas:antes.map(function(x){return {agente:x.agent,encargo:x.text}})}:await S.sample.json(agentContext(lead,brain)+'\n\nEres el jefe del departamento. Reparte este encargo en 2 a 4 piezas independientes entre tu equipo (puedes quedarte una).\nEQUIPO:\n'+team.map(function(x){return x.id+' | '+x.n+' | '+x.does}).join('\n')+'\n\nENCARGO: '+t.text+'\n\nResponde SOLO JSON: {"piezas":[{"agente":id,"encargo":texto}]}',{modelTier:'quick'});
-    var pcs=(plan&&plan.piezas||[]).filter(function(p){return ag(p.agente)&&ag(p.agente).dep===lead.dep&&asignable(p.agente)}).slice(0,4);
+    var plan=antes.length?{piezas:antes.map(function(x){return {agente:x.agent,encargo:x.text}})}:await S.sample.json(agentContext(lead,brain)+'\n\nReparte este encargo, que coordinas y firmas tú, en 2 a 4 piezas independientes entre tu equipo (puedes quedarte una; no llames a nadie que no haga falta).\nEQUIPO:\n'+team.map(function(x){return x.id+' | '+x.n+' | '+x.does}).join('\n')+'\n\nENCARGO: '+t.text+'\n\nResponde SOLO JSON: {"piezas":[{"agente":id,"encargo":texto}]}',{modelTier:'quick'});
+    var pcs=(plan&&plan.piezas||[]).filter(function(p){return team.some(function(x){return x.id===p.agente})}).slice(0,4);
     if(!pcs.length)return work(t,lead,extra,brain);
     if(pcs.length!==antes.length)antes=[],hechas={};
     var ids=antes.length?antes.map(function(x){return x.id}):pcs.map(function(p){return uid()});
@@ -1325,7 +1344,7 @@ async function teamWork(t,lead,extra,brain){
     tt=clone(S.tasks[t.id]);tt.notes=notes;await put('tasks',t.id,tt);
   }
   S.working[lead.id]=1;render();
-  var fin=await S.sample(agentContext(lead,brain)+'\n\nEres el jefe del departamento. Une estas piezas en un único entregable coherente para el encargo: "'+t.text+'". Elimina repeticiones y contradicciones; ten en cuenta las notas entre compañeros. '+(extra?'\n\n'+extra+'\n':'')+'Termina con una línea "Quién hizo qué:".\n\nNOTAS ENTRE COMPAÑEROS:\n'+(notes.map(function(n){return n.from+' → '+n.to+': '+n.txt}).join('\n')||'(ninguna)')+'\n\nPIEZAS:\n'+res.join('\n\n'),{modelTier:t.tier||'default'});
+  var fin=await S.sample(agentContext(lead,brain)+'\n\nCoordinas este encargo. Une estas piezas en un único entregable coherente para el encargo: "'+t.text+'". Elimina repeticiones y contradicciones; ten en cuenta las notas entre compañeros. '+(extra?'\n\n'+extra+'\n':'')+'Termina con dos líneas aparte, que la oficina quita de la entrega: "Quién hizo qué:" y "Elegido por el puesto:" (lo que has decidido tú sin que se pidiera, o "nada"). Ninguna otra nota de trabajo en el texto.\n\nNOTAS ENTRE COMPAÑEROS:\n'+(notes.map(function(n){return n.from+' → '+n.to+': '+n.txt}).join('\n')||'(ninguna)')+'\n\nPIEZAS:\n'+res.join('\n\n'),{modelTier:t.tier||'default'});
   // Las piezas quedan en sus propias fichas (t.pieces): en la entrega sobraban, repetidas detrás del trabajo ya unido.
   return fin.text+(notes.length&&/Usado del cerebro|hizo qu[eé]/i.test(fin.text)?'\n'+notes.map(function(n){return '- '+n.from+' › '+n.to+': '+n.txt.replace(/\n/g,' ')}).join('\n'):'');
 }
@@ -2277,7 +2296,7 @@ function ctxExtra(task){var o='',p=proj(task.project);
     if(done.length){var room=9000,per=Math.max(900,Math.floor(room/done.length));o+='\n\nYA ENTREGADO EN ESTE PROYECTO (úsalo, cítalo por su título y no lo contradigas sin decirlo):\n'+done.map(function(t){return '### '+t.title+' ('+(ag(t.agent)?ag(t.agent).n:'')+(t.status==='aprob'?', pendiente de OK':'')+')\n'+String(t.result).slice(0,per)}).join('\n\n').slice(0,room)}}
   if(task.hist&&task.hist.length)o+='\n\nHISTÓRICO DE ESCLUSA (ya hecho o aprendido). Parte de lo que sirva, cita el encargo por su título, no repitas errores y aplica las lecciones y correcciones:\n'+histTxt(task.hist);
   if(task.sectorNotes)o+='\n\nCLAVES DEL SECTOR (del experto de '+(SECT[task.sector]||'sector')+'):\n'+task.sectorNotes;
-  if(task.format&&VE.KINDS[task.format])o+='\n\nFORMATO FINAL: después se maquetará como '+VE.KINDS[task.format].n.toLowerCase()+' con la plantilla de Esclusa. Organiza el contenido pensando en eso'+({pptx:': una idea por diapositiva, frases cortas',xlsx:': datos en tablas con columnas claras y tipos',docx:': secciones con títulos y resumen al principio',proceso:': pasos, quién los hace, decisiones y excepciones'}[task.format]||'')+'.';
+  if(task.format&&VE.KINDS[task.format])o+='\n\nFORMATO FINAL: después se maquetará como '+VE.KINDS[task.format].n.toLowerCase()+' con la plantilla de Esclusa. Organiza el contenido pensando en eso'+({pptx:': una idea por diapositiva, frases cortas; si se pide un número de diapositivas, incluye la portada y el cierre',xlsx:': datos en tablas con columnas claras y tipos; di qué se calcula y con qué (las fórmulas con sus celdas se escriben al maquetar)',docx:': secciones con títulos y resumen al principio',proceso:': como mucho 14 pasos con quién los hace, decisiones y excepciones'}[task.format]||'')+'.';
   return o}
 async function sectorNotes(t,sa,brain){
   var r=await S.sample(agentContext(sa,brain)+ctxExtra({project:t.project})+'\n\nOtro agente va a hacer este encargo: "'+t.text.slice(0,3000)+'".\nComo experto en '+SECT[sa.id]+', dale en 6 a 10 viñetas lo imprescindible del sector: vocabulario, normas aplicables (con la ruta del cerebro entre corchetes o [POR CONFIRMAR]), excepciones habituales, datos sensibles y lo que la IA nunca debe decidir. Sin relleno.',{modelTier:'quick'});

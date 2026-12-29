@@ -95,7 +95,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - se entiende como se habla: «los lunes a las 5 de la tarde», «de lunes a viernes a las 8 y media»; si falta la hora, avisa de que se hará una sola vez (R6);
   - se pueden pausar, reanudar, borrar, o ejecutar ya;
   - también hay encargos programados para un día y hora.
-- **Equipos:** el jefe reparte en piezas, cada compañero trabaja a la vez, pueden dejarse notas (`@Nombre: …`) y el jefe une el resultado.
+- **Equipos:** el jefe reparte en piezas, cada compañero trabaja a la vez, pueden dejarse notas (`@Nombre: …`) y el jefe une el resultado. En Sectores reparte y firma el experto que eligió el CEO, con compañeros de otros departamentos (`equipoDe`, NV1).
 - **Reunión (X):** dos agentes hablan de un tema y uno redacta el acta.
 - **Teclas:** I (inicio), L (clientes), A (agentes), 1–7, J (proyectos), N (nuevo proyecto), M (memoria), B, P, G, D, C (chat con el jefe), X, V (foco), Esc.
 

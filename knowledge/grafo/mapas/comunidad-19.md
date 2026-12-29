@@ -1,28 +1,28 @@
 ---
 tipo: "mapa"
 comunidad: 19
-miembros: 10
-cohesion: 0.4
+miembros: 13
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 19 · processes/examenes-puestos · Calidad y riesgo y Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío
+# Comunidad 19 · processes/examenes-puestos · Propuesta para Distribuciones Almofre: borrador para Juan y Propuesta para Distribuciones Almofre · borrador para Juan
 
-10 nodos agrupados por el algoritmo de Louvain. Cohesión 0.4.
+13 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
-- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
-- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
-- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-
-## Habilidades
-
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[processes/examenes-puestos/prop/salidas-casa-corta/c1|Propuesta para Distribuciones Almofre: borrador para Juan]]
+- [[processes/examenes-puestos/prop/salidas-casa/c1|Propuesta para Distribuciones Almofre · borrador para Juan]]
+- [[processes/examenes-puestos/comj/salidas-casa/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/comj/salidas-casa-corta/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c1|Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero]]
+- [[processes/examenes-puestos/comj/salidas-casa-control/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/pros/salidas-casa/c1|Tres distribuidoras: orden y correo para Almazor]]
+- [[processes/examenes-puestos/pros/salidas-casa-corta/c1|Tres distribuidoras: orden de interés y correo a Almazor]]
+- [[processes/examenes-puestos/pros/salidas-casa-control/c1|Prospección: Almazor, Torreval y Ribalera]]
+- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
+- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
+- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
+- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]

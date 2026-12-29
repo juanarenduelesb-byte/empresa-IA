@@ -203,3 +203,87 @@ def test_un_importe_con_formula_cabe_en_su_columna():
     r = _node("var F=function(t,a,maxLen){var c={tipo:t,ancho:a};return " + ancho + "};"
               "console.log(JSON.stringify(" + json.dumps(casos) + ".map(function(x){return F(x[0],x[1],x[2])})))")
     assert r == [15, 15, 8, 50, 11]
+
+
+# ---- NV1 (29/12): los siete puestos nuevos y los cuatro encargos hechos con Juan delante.
+def _equipo(ids: list) -> list:
+    codigo = HTML[HTML.index("function equipoDe(a){"):HTML.index("async function teamWork(")]
+    return _node("""var A=[['ceo','dir',1],['pmo','dir',0],['comj','com',1],['prop','com',0],['cont','com',0],
+      ['calj','cal',1],['leg','cal',0],
+      ['seg','sect',1],['sal','sect',0],['logi','sect',0]].map(function(x){return {id:x[0],dep:x[1],lead:!!x[2]}});
+      function asignable(id){return id!=='cont'}""" + codigo + """
+      console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(function(id){
+        var e=equipoDe(A.find(function(x){return x.id===id}));
+        return [e.jefe.id,e.team.map(function(x){return x.id})]})))""", ids)
+
+
+def test_en_equipo_firma_el_experto_del_sector_y_no_otro_sector():
+    """Un encargo de una clínica lo coordinó y firmó «Seguros», aunque el CEO se lo había dado a sanidad."""
+    sal, prop = _equipo(["sal", "prop"])
+    assert sal[0] == "sal" and "seg" not in sal[1] and "logi" not in sal[1] and {"sal", "comj", "leg"} <= set(sal[1])
+    assert not {"ceo", "calj", "cont"} & set(sal[1])
+    assert prop == ["comj", ["comj", "prop"]]
+
+
+def _respaldo(entrega: str, material: str) -> str:
+    return _node(_trozo("respaldo") + "var x=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+                 "console.log(JSON.stringify(respaldo(x[0],x[1])))", [entrega, material])
+
+
+def test_calidad_ve_las_normas_que_el_puesto_tenia_delante():
+    """Tachó de «citadas de memoria» leyes que sí se le habían dado."""
+    material = "- Ley 41/2002, art. 17.1: se guarda cinco años.\n- Horario del bar.\n- Ley 15/2009, art. 60.1."
+    r = _respaldo("Según la Ley 41/2002 (art. 17.1) hay que guardarla. Visita el 01/02/2027.", material)
+    assert "cinco años" in r and "15/2009" not in r and "bar" not in r
+    assert _respaldo("Sin normas. Entrega el 01/02/2027.", material) == ""
+    assert _respaldo("Lo dice la Ley 99/2099.", material) == ""
+    qa = HTML[HTML.index("async function qa("):HTML.index("function learnFromQA(")]
+    assert "sectorNotes:t.sectorNotes" in qa and "respaldo(out," in qa
+
+
+@pytest.mark.parametrize("nota", ["Enfoque elegido: guía de unas 700 palabras.",
+                                  "**Elegido sin que se pidiera:** meses de enero a junio.",
+                                  "*Hueco de enfoque: he supuesto tres funciones.*",
+                                  "Elegido por el puesto: trato de tú."])
+def test_las_notas_de_trabajo_van_en_el_pie_y_no_en_el_archivo(nota):
+    con, sin = _pies([TEXTO + "\n\n" + nota + "\n\n" + PIE, TEXTO + "\n\n" + nota])
+    for r in (con, sin):
+        assert r["t"] == TEXTO and nota.strip("*").split(":")[1].strip("* .") in r["pie"]
+
+
+def test_quien_hizo_que_no_sale_en_la_entrega_y_un_apartado_de_enfoque_si():
+    """La tilde final de «qué» hacía que la línea no se reconociera."""
+    reparto = "Quién hizo qué: Ana, las preguntas.\nElegido por el puesto: nada"
+    apartado = TEXTO + "\n\nEnfoque: tres pasos.\n- Uno\n- Dos"
+    a, b = _pies([TEXTO + "\n\n" + reparto, apartado])
+    assert a == {"t": TEXTO, "pie": reparto} and b == {"t": apartado, "pie": ""}
+
+
+def test_no_se_suman_los_saldos_ni_la_caja_minima():
+    def suma(cols):
+        c = json.dumps([{"nombre": n, "tipo": t} for n, t in cols])
+        return _ve(f"(function(){{var h={{nombre:'H',columnas:{c},filas:[[1]]}};"
+                   "return h.columnas.map(function(c,i){return window.VE.sumable(h,i)})})()")
+    e = "euros"
+    assert suma([("Mes", "fecha"), ("Total cobros", e), ("Saldo inicial", e), ("Saldo final", e), ("Caja mínima", e),
+                 ("Saldo", e), ("Ventas acumuladas", e)]) == [False, True, False, False, False, False, False]
+    assert suma([("Cliente", "texto"), ("Saldo", e), ("Saldo pendiente", e)]) == [False, True, True]
+
+
+def test_un_texto_que_no_cabe_no_se_corta_dentro_de_una_marca():
+    largo = "Partes de la semana con la misma referencia y el mismo defecto ya vistos antes en la ventana acordada"
+    tabla = json.dumps({"cabecera": ["X"], "filas": [[largo + " [POR CONFIRMAR]"]]})
+    r = _ve("window.VE.norm('pptx',{slides:[{tipo:'tabla',titulo:'A',tabla:" + tabla + "}]})")
+    celda = r["slides"][1]["tabla"]["filas"][0][0]
+    assert celda.endswith("acordada…") and "[" not in celda
+
+
+def test_un_diagrama_que_no_se_lee_se_devuelve():
+    def fallos(pasos, flechas):
+        return _ve("(function(){var p=[],f=[];"
+                   f"for(var i=0;i<{pasos};i++)p.push({{id:'p'+i,nombre:'Hacer '+i,carril:'A'}});"
+                   f"for(var j=0;j<{flechas};j++)f.push({{de:'p'+j%{pasos},"
+                   f"a:'p'+(j+1+Math.floor(j/{pasos}))%{pasos}}});"
+                   "return window.VE.revisa('proceso',"
+                   "window.VE.norm('proceso',{carriles:['A','B'],pasos:p,flujos:f}))})()")
+    assert fallos(14, 18) == [] and "no se lee" in fallos(19, 30)[0]

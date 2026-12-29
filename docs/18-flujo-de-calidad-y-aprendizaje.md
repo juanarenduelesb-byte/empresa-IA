@@ -36,6 +36,12 @@ Diez encargos de prueba, de principio a fin, enseñaron qué hacía flojas las e
 - **Las reglas comunes mandan sobre la ficha del puesto.** Algunas fichas aún piden cuatro rondas de Calidad o dicen «Varios».
 - **Un documento corto no lleva portada**, para que un resumen de una página ocupe una página.
 
+Desde el 29/12 (NV1, [informe](informes/2026-12-30-puestos-nuevos.md)):
+
+- **En equipo firma quien recibió el encargo** si es un experto de Sectores (`equipoDe`), con compañeros de otros departamentos; en los demás, el jefe.
+- **Calidad recibe las claves del sector** y lo que el puesto tenía delante sobre cada norma que cita (`respaldo`, código).
+- **Lo que decide el puesto por su cuenta** va en «Elegido por el puesto», en el pie, no en el documento.
+
 Pruebas: `tests/test_oficina_encargos.py`.
 
 Para los entregables al cliente, los descriptores de cada nivel y las listas de comprobación por tipo están en [knowledge/plantillas/entregables/rubrica.md](../knowledge/plantillas/entregables/rubrica.md). La misma regla está en código en `src/varios/calidad/rubrica.py` (C3).

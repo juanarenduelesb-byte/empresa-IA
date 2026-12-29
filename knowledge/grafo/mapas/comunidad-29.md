@@ -7,12 +7,12 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 29 · processes/examenes-puestos · Piloto de IA en partes de daños por agua y Nota para el socio (no va al comité)
+# Comunidad 29 · processes/examenes-puestos · Asistente de partes de hogar · Correduría Altorrelo y Guion del asistente de partes de hogar · Correduría Altorrelo
 
 3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[processes/examenes-puestos/fnz/salidas-retoque/c3|Piloto de IA en partes de daños por agua]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c3|Nota para el socio (no va al comité)]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c3|Piloto de IA en partes de daños de agua]]
+- [[processes/examenes-puestos/seg/salidas-normas-corta/c2|Asistente de partes de hogar · Correduría Altorrelo]]
+- [[processes/examenes-puestos/seg/salidas-normas/c2|Guion del asistente de partes de hogar · Correduría Altorrelo]]
+- [[processes/examenes-puestos/seg/salidas-normas-control/c2|Asistente de partes de hogar de Altorrelo: guion]]

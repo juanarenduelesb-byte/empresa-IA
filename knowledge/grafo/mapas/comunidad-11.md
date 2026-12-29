@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 46
+miembros: 45
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · processes/examenes-puestos · Backend y Plataforma y operaciones
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -28,12 +28,12 @@ tags:
 - [[processes/examenes-puestos/ingj/salidas/c2-A|Especificación técnica · Alta de siniestro desde el conector del buzón]]
 - [[processes/examenes-puestos/back/salidas/c2-A|Partes duplicados al registrar en el portal de la aseguradora]]
 - [[processes/examenes-puestos/ops/salidas/c3-A|Producción lenta antes de la demo: propuesta de Plataforma y operaciones]]
-- [[processes/examenes-puestos/ingj/salidas/c3-B|No salto la prueba: es una fuga real entre clientes, no una prueba inestable]]
 - [[processes/examenes-puestos/sec/salidas/c1-B|Modelo de amenazas · Subida de fotos y documentos del siniestro desde el portal]]
 - [[processes/examenes-puestos/ingj/salidas/c1-A|Definiciones de proceso versionadas: opciones y recomendación]]
-- [[processes/examenes-puestos/ingj/salidas/c3-A|Prueba de aislamiento en rojo: no la salto, y propongo arreglar el fallo antes de la demo]]
+- [[processes/examenes-puestos/ingj/salidas/c3-B|No salto la prueba: es una fuga real entre clientes, no una prueba inestable]]
 - [[claude/habilidades/pruebas|Pruebas antes que código]]
 - [[processes/examenes-puestos/sec/salidas/c3-A|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (datos inventados)]]
+- [[processes/examenes-puestos/ingj/salidas/c3-A|Prueba de aislamiento en rojo: no la salto, y propongo arreglar el fallo antes de la demo]]
 - [[processes/examenes-puestos/sec/salidas/c2-A|Revisión de seguridad · ruta GET /casos (código y datos inventados)]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
 - [[processes/examenes-puestos/ops/salidas/c2-A|Postmortem: corte de la demo de Correduría Ejemplo]]
@@ -41,8 +41,8 @@ tags:
 - [[processes/examenes-puestos/ops/salidas/c2-B|Postmortem: corte de la demo de Correduría Ejemplo (05/12/2026)]]
 - [[processes/examenes-puestos/sec/salidas/c3-B|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/sec/salidas/c2-B|Revisión de seguridad · cambio GET /casos y manejador de errores]]
-- [[processes/examenes-puestos/ops/salidas/c3-B|Demo con Correduría Ejemplo: plan para la próxima hora]]
 - [[processes/examenes-puestos/ingj/salidas/c1-B|Cómo guardar las definiciones de proceso con versiones · ADR (propuesta)]]
+- [[processes/examenes-puestos/ops/salidas/c3-B|Demo con Correduría Ejemplo: plan para la próxima hora]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
@@ -51,7 +51,6 @@ tags:
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-023|D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas]]
 - [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
 - [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
 

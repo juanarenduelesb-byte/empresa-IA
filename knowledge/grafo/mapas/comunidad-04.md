@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 91
+miembros: 89
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · processes/examenes-puestos · Registro de fuentes y Coordinación sectorial y seguros
 
-91 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+89 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -17,7 +17,6 @@ tags:
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
-- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
 - [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
@@ -44,10 +43,6 @@ tags:
 - [[processes/examenes-puestos/seg/salidas/c2-B|Revisión sectorial: cinco resultados esperados (casos inventados)]]
 - [[processes/examenes-puestos/bib/salidas/c1-B|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
 
 ## Especialistas
 

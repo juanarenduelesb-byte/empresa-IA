@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 47
+miembros: 46
 cohesion: 0.11
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -27,8 +27,8 @@ tags:
 - [[processes/examenes-puestos/seg/salidas-normas-corta/c1|Aviso de vencimientos · Correduría Valdoncel]]
 - [[processes/examenes-puestos/ase/salidas-repeticion/c3|Gestoría Ejemplo (inventada): respuesta al encargo de las nóminas de diciembre]]
 - [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
-- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
 - [[processes/examenes-puestos/seg/salidas-normas/c1|Aviso de vencimientos · Correduría Valdoncel]]
+- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
 - [[processes/examenes-puestos/prov/salidas/c3-A|TranscribeEjemplo · ficha de proveedor (borrador) y respuesta al encargo]]
 - [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
 - [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
@@ -45,9 +45,9 @@ tags:
 - [[processes/examenes-puestos/pros/salidas-casa/c2|Primera llamada con Fincas Olmedal]]
 - [[processes/examenes-puestos/pros/salidas-casa-control/c2|Primera llamada con Fincas Olmedal]]
 - [[processes/examenes-puestos/calj/salidas-repeticion/c2|Criterio de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
-- [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
 - [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
 - [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
+- [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
 - [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
 - [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
 - [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
@@ -60,7 +60,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
 - [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
 - [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
-- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
 
 ## Habilidades
 

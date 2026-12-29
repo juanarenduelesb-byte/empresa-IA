@@ -68,3 +68,41 @@ def test_no_puede_pisar_el_cerebro_de_los_socios():
     with pytest.raises(SystemExit, match="otra ruta"):
         brain_build.main("oficina/brain.json" if brain_build.os.getcwd() == brain_build.ROOT else
                          brain_build.os.path.join(brain_build.ROOT, "oficina", "brain.json"), invitados=True)
+
+
+def test_un_documento_que_se_ensena_no_cuenta_lo_de_los_socios(hecho):
+    """R4 (28/12): docs/40 y D-059 contaban de quién es la marca y lo que falta por decidir."""
+    b = json.loads(hecho)
+    assert {"docs/40-esclusa-y-empresa-ia.md", "servicios/hosteleria/README.md"} <= {d["p"] for d in b["docs"]}
+    assert "D-059" in {d["id"] for d in b["decisions"]}  # se quita la línea, no el documento
+    for x in ("a nombre de Juan", "si uno se va", "por confirmar con Álvaro", "Clientes con contrato"):
+        assert x not in hecho, x
+    for d in b["decisions"]:
+        assert not re.search(r"^- \**Riesgos?\b", d["raw"], re.M) and "Riesgo aceptado" not in d["f"], d["id"]
+
+
+def test_quitar_lineas_no_se_come_lo_de_al_lado():
+    texto = ("# Doc\n\nUno.\n\n## Lo que tienen que decidir los socios\n\nSecreto.\n\n### Detalle\n\nOtro secreto.\n\n"
+             "## Sigue\n\nDos.\n- **Precio** que pone Álvaro.\nTres.\n")
+    quita = brain_build.lineas_socios("docs/x.md", texto)
+    queda = brain_build.sin_lineas(texto, quita)
+    assert "ecreto" not in queda and "Álvaro" not in queda
+    assert all(x in queda for x in ("Uno.", "## Sigue", "Dos.", "Tres."))
+    # Un documento que no es DECISIONS.md conserva sus riesgos: son del oficio, no de los socios
+    assert brain_build.lineas_socios("docs/x.md", "- Riesgo: que falle la red.") == []
+    assert brain_build.lineas_socios("DECISIONS.md", "- Riesgo: que nadie lo pague.") != []
+
+
+def test_los_archivos_de_la_pagina_no_nombran_proyectos_privados():
+    """La página la descarga entera cualquier invitado, comentarios incluidos. En las fichas de los puestos,
+    «competidor» es la palabra corriente del oficio (R16, 29/12/2026); todo lo demás se sigue buscando igual."""
+    todo, fichas = brain_build.nombres_reservados(), brain_build.nombres_reservados(salvo=("competidor", "Competidor"))
+    assert todo.search("un competidor") and not fichas.search("un competidor")
+    assert all(fichas.search(t) for t in brain_build.TEMAS_RESERVADOS if t.lower() != "competidor")
+    carpeta = brain_build.os.path.join(brain_build.ROOT, "oficina")
+    mal = []
+    for n in ("index.html", "oficina.css", "agentes.json", "casos/atalaya.json", *(
+            x for x in brain_build.os.listdir(carpeta) if x.endswith(".js"))):
+        with open(brain_build.os.path.join(carpeta, n), encoding="utf-8") as fh:
+            mal += [f"{n}: {m.group(0)}" for m in (fichas if n == "agentes.json" else todo).finditer(fh.read())]
+    assert mal == []

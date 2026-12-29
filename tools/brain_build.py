@@ -119,20 +119,45 @@ def decisions(text):
 
 
 MANDA_A_PRIVADO = re.compile(r"governance/|negocio/|knowledge/estudios/")
+# R4 (28/12): lo que un documento que sí se enseña dice de los socios, del precio o de lo que cuesta vender. Se quita la línea,
+# no el documento. En DECISIONS.md se van también los riesgos y lo pendiente, que se escribieron para los socios.
+APARTADO_SOCIOS = re.compile(r"Decisiones pendientes|.*(?:decidir|deciden) los socios", re.I)
+LINEA_SOCIOS = re.compile(r"governance/socios|si uno se va|a nombre de Juan|(?:precio|€).{0,80}Álvaro|Álvaro.{0,40}precio|"
+                          r"(?:hipótesis para|por confirmar con) Álvaro|se vende sin|difícil de defender|Clientes con contrato", re.I)
+RIESGO = re.compile(r"^\s*[-*]\s*\**(?:Riesgos?\b|Lo que falta\b|Sin precios|Pendiente de los socios)", re.I)
+
+
+def lineas_socios(path, text):
+    """Las líneas de un documento que son solo de los socios: las sueltas y las de sus apartados."""
+    fuera, nivel, quita = False, 0, []
+    for line in text.splitlines():
+        if (m := re.match(r"^(#+)\s+(.+)$", line)) and (not fuera or len(m.group(1)) <= nivel):
+            fuera, nivel = bool(APARTADO_SOCIOS.match(m.group(2))), len(m.group(1))
+        if line.strip() and (fuera or LINEA_SOCIOS.search(line) or (path == "DECISIONS.md" and RIESGO.match(line))):
+            quita.append(line)
+    return quita
+
+
+def sin_lineas(body, quita):
+    """`body` sin esas líneas. La primera y la última pueden ser un trozo: las secciones largas se parten por donde caiga."""
+    lines = body.splitlines()
+    return "\n".join(x for i, x in enumerate(lines) if not (
+        x in quita or (x.strip() and i in (0, len(lines) - 1) and any(x in q for q in quita)))).strip()
 
 
 def privado(path):
     return path.startswith(PRIVADO)
 
 
-def nombres_reservados():
-    """Las empresas reales del estudio de prospectos, leídas de él, y los temas que no salen de casa."""
+def nombres_reservados(salvo=()):
+    """Las empresas reales del estudio de prospectos, leídas de él, y los temas que no salen de casa.
+    `salvo`: temas que en un archivo concreto son una palabra corriente. El cerebro de invitados no usa ninguno."""
     import csv
 
     f = os.path.join(ROOT, "knowledge", "estudios", "2026-11-26-prospectos-pymes-alvaro", "empresas.csv")
     with open(f, encoding="utf-8-sig") as fh:
         empresas = [r["empresa"].strip() for r in csv.DictReader(fh)]
-    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(x) for x in (*empresas, *TEMAS_RESERVADOS)) + r")(?!\w)")
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(x) for x in (*empresas, *(t for t in TEMAS_RESERVADOS if t not in salvo))) + r")(?!\w)")
 
 
 def _frases(texto):
@@ -160,6 +185,7 @@ def fugas(out):
                 mira(v)
     mira(out)
     mal += ["nombra «%s»: %s" % (m.group(0), x[:60]) for x in textos if (m := reservado.search(x))]
+    mal += ["es de los socios «%s»: %s" % (m.group(0), x[:60]) for x in textos if (m := LINEA_SOCIOS.search(x))]
     dentro = {f for x in textos for f in _frases(x)}
     for base, _, names in os.walk(ROOT):
         rel = os.path.relpath(base, ROOT).replace("\\", "/") + "/"
@@ -192,13 +218,16 @@ def main(dst, invitados=False):
         if text.startswith("---\n"):  # propiedades de Obsidian: no son contenido
             fin = text.find("\n---\n", 4)
             text = text[fin + 5:] if fin > 0 else text
+        quita = lineas_socios(p, text) if invitados else []
         resumen = summary_of(text)
-        if reservado and reservado.search(resumen):
+        if reservado and (reservado.search(resumen) or LINEA_SOCIOS.search(resumen)):
             resumen = ""
         docs.append({"id": ids[p], "p": p, "t": title_of(p, text), "g": group(p), "s": resumen, "n": len(text)})
         for h, body in chunks_of(text):
             if reservado and (reservado.search(h + "\n" + body) or (p == "DECISIONS.md" and (
                     h.startswith("Decisiones pendientes") or MANDA_A_PRIVADO.search(body)))):
+                continue
+            if quita and not (body := sin_lineas(body, quita)):
                 continue
             chunks.append({"d": ids[p], "h": h, "t": body})
         here = os.path.dirname(p)
@@ -210,9 +239,16 @@ def main(dst, invitados=False):
             q = target if target in ids else names.get(os.path.basename(target))
             if q in ids and q != p:
                 links.add(tuple(sorted((ids[p], ids[q]))))
-    dec, pend = decisions(open(os.path.join(ROOT, "DECISIONS.md"), encoding="utf-8").read())
+    texto = open(os.path.join(ROOT, "DECISIONS.md"), encoding="utf-8").read()
+    dec, pend = decisions(texto)
+    # Solo el número: a los invitados les faltan decisiones y la oficina no puede proponer uno ya usado (R6).
+    ultima = max((int(d["id"][2:]) for d in dec), default=0)
     if invitados:  # una decisión que nombra a quien no debe, o que manda a un documento privado, no sale
         dec = [d for d in dec if not reservado.search(d["t"] + d["raw"]) and not MANDA_A_PRIVADO.search(d["raw"])]
+        quita = lineas_socios("DECISIONS.md", texto)
+        for d in dec:
+            d["raw"] = sin_lineas(d["raw"], quita)
+            d["f"] = {k: v for k, v in d["f"].items() if k != "Riesgo aceptado" and not LINEA_SOCIOS.search(v)}
         pend = []
     procs = []
     pt = open(os.path.join(ROOT, "docs/13-procesos-y-estados.md"), encoding="utf-8").read()
@@ -232,7 +268,7 @@ def main(dst, invitados=False):
 
     auditoria = {i: {"estado": {"fusionar": "fusionado", "retirar": "reserva"}.get(v["veredicto"], "activo"), "destino": v.get("destino")}
                  for i, v in AUD.items()}
-    out = {"built": __import__("datetime").date.today().isoformat(), "docs": docs, "links": sorted(links), "chunks": chunks, "decisions": dec, "pending": pend,
+    out = {"built": __import__("datetime").date.today().isoformat(), "docs": docs, "links": sorted(links), "chunks": chunks, "decisions": dec, "ultima_decision": ultima, "pending": pend,
            "processes": procs, "graph": grafo.a_json(G, A), "auditoria": auditoria}
     if invitados and (mal := fugas(out)):
         raise SystemExit("No se guarda: un invitado vería lo que no debe.\n- " + "\n- ".join(mal[:20]) + ("\n… y %d más" % (len(mal) - 20) if len(mal) > 20 else ""))

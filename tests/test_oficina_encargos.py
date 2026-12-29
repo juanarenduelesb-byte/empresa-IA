@@ -174,3 +174,32 @@ def test_si_una_formula_cita_el_total_la_columna_lo_lleva():
       sola={nombre:'Notas',columnas:h.columnas,filas:[['Precio',40,'=B5/2'],['Plazo',60,'=B6/2']]};
       return [window.VE.sumable(h,1,[h]),window.VE.sumable(sola,1,[sola,otra]),window.VE.sumable(sola,1,[sola])]})()""")
     assert r == [True, True, False]
+
+
+# ---- Repaso R2 (28/12): lo que se rompía al intentarlo a propósito.
+def test_una_direccion_web_de_las_fuentes_llega_entera():
+    entra = ["AESIA, https://aesia.digital.gob.es/es/docs/guia.pdf (2026)", "https://www.w3.org/tools/validator",
+             "https://www.boe.es/buscar/act.php?id=X, visto en knowledge/fuentes/registro.md"]
+    r = _ve(f"window.VE.norm('docx',{{fuentes:{json.dumps(entra)}}})")
+    assert r["fuentes"] == [*entra[:2], "https://www.boe.es/buscar/act.php?id=X"]
+
+
+def test_metodo_en_mayusculas_no_es_texto_de_relleno():
+    r = _ve("['MÉTODO: tres pasos','TODO: escribir'].map(function(t){return window.VE.revisa('docx',"
+            "window.VE.norm('docx',{resumen:t})).join(' ').indexOf('relleno')>=0})")
+    assert r == [False, True]
+
+
+def test_una_respuesta_muy_corta_tambien_sale_sin_el_pie():
+    [r] = _pies(["El lunes 4/01.\n\n" + PIE])
+    assert r == {"t": "El lunes 4/01.", "pie": PIE}
+
+
+def test_un_importe_con_formula_cabe_en_su_columna():
+    """Salía «###» al abrir: la anchura se medía con el texto de la fórmula."""
+    js = ENTREGABLES.read_text(encoding="utf-8")
+    ancho = re.search(r"\.width = (Math\.max\(\{ euros.*?\));\n", js).group(1)
+    casos = [("euros", 0, 4), ("euros", 8, 4), ("texto", 8, 4), ("texto", 0, 90), ("numero", 0, 2)]
+    r = _node("var F=function(t,a,maxLen){var c={tipo:t,ancho:a};return " + ancho + "};"
+              "console.log(JSON.stringify(" + json.dumps(casos) + ".map(function(x){return F(x[0],x[1],x[2])})))")
+    assert r == [15, 15, 8, 50, 11]

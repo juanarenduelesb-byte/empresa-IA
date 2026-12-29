@@ -9,6 +9,8 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 - **Aprobaciones de Inicio (N4, [docs/25](../docs/25-portal-interno.md)):** «Editar y aprobar» (la original y la corrección van a la memoria), «Posponer» hasta mañana a las 9:00 y caducidad a las 72 horas, que nunca continúa: vuelve a Inicio como pregunta.
 - **Guarda en la API cuando la hay (N3b, [docs/24](../docs/24-base-de-datos.md#la-oficina-sobre-la-api-n3b)):** servida por la API en http://localhost:8000/oficina/, `api.js` escribe cada encargo en PostgreSQL (alta, estados, petición de aprobación y decisión de un socio) y muestra los que llegan de fuera. Como artefacto o sin API funciona igual que antes.
 
+- **La API, con los encargos que se retoman (R9):** borrar cancela, los reintentos no ensucian la auditoría, lo que no se pudo guardar se guarda al volver y los siniestros solo salen en su bandeja. Se ensaya con `python3 tools/ensayo_api.py`. Detalle: [docs/24](../docs/24-base-de-datos.md#la-oficina-sobre-la-api-n3b).
+
 - **Siniestros (Q7, [docs/39](../docs/39-proceso-referencia.md)):** con la API, bandeja del tramitador para el proceso de referencia (`siniestros.js`): mensaje, hechos, reglas, revisión, aprobación, libro y parada. IA y aseguradora simuladas. Sin ninguno abierto enseña «Cómo va» (Q15): tiempo, leídos sin corregir, coste y los que lleva una persona.
 
 - **Secciones (F1, [docs/25](../docs/25-portal-interno.md)):** barra siempre visible con Inicio, Encargos, Proyectos, Clientes, Cerebro, Calendario y Agentes; las acciones (Nuevo proyecto, Decisiones, Reunión) van aparte. La oficina se abre en **Oficina** (el edificio); **Inicio** reúne lo que espera tu OK y las preguntas de los agentes, rutinas pendientes, lo que está en curso, lo próximo y las decisiones con fecha. **Clientes** agrupa los proyectos por cliente. La planta 2D/3D es la sección Agentes.
@@ -61,9 +63,26 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - **Tres intentos.** Un fallo espera 2 y 10 minutos; el límite de uso, 30 minutos y 2 horas. Después queda parado, en «Te esperan», con el motivo y «Volver a intentarlo».
   - **Sigue donde estaba:** no repite lo ya escrito ni las piezas del equipo ya hechas, y conserva la corrección que se pidió (`avance`, `extra`).
   - **Solo se retoma solo lo que pidió quien tiene la oficina abierta** (`de`): lo de otra persona gastaría su Claude. Eso, y lo que lleve más de siete días, sale en Inicio, en «Parados», con un botón. No es una barrera de seguridad: quien puede escribir en la base puede escribir también ese campo.
+  - **Lo que pide un socio se guarda antes de llamar a Claude (R5):** una corrección o una respuesta no se pierde al cerrar la página (`aMedias`). Si dos personas escriben a la vez sobre el mismo encargo, la segunda recibe un aviso y conserva su texto (`siLibre`).
+  - **Contestar una pregunta no se salta el camino (R5):** lo programado espera a su hora, y los vídeos y lo que hay que construir van a su tarea (`destino`).
+  - **Un aviso de la base no deshace lo que se está guardando (R7):** cada aviso trae la lista entera y puede ser anterior a lo último; `conLoMio` conserva lo que esta página tiene a medio guardar o borrar.
+  - **«Parar y borrar» (R5):** quien pidió un encargo puede pararlo mientras se hace. Borrar pide confirmación, se lleva las piezas del equipo y lo que llegue después no lo resucita. Los encargos de un plan se paran pausando el plan.
+  - **Lo que pregunta un chat o una tarea programada no se contesta en la página** (`contesta`, cierre del 29/12): al responder, el encargo pasaba a «En marcha» sin nadie detrás y se perdía la pregunta. Ahora dice que se conteste en el chat. Lo de `produccion` sí se contesta y vuelve a su cola.
   - Lo de fuera (`ext`) no se toca. Sin permiso para usar Claude, el encargo espera; ya no se entrega el texto de demostración como si estuviera hecho.
   - Pruebas: `node tools/ensayo_oficina.mjs` (Claude simulado que se corta, falla y llega al límite, con varias páginas a la vez) y `tests/test_oficina_retomar.py`.
-- **Recorrido de pantallas (OF2):** `node tools/recorrido_oficina.mjs [carpeta]` abre cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, y avisa de errores, textos rotos y lo que se sale. Con `DATOS` y `CEREBRO` se hace con una copia de los datos de verdad, que no se guarda en el repositorio.
+- **Un cambio pedido en un archivo se guarda antes de hacerlo (R10):** campos `pide`, `pideT` y `pideDe` del entregable. Si no se termina, sale en «Parados»; no se repite solo.
+- **Lo que leyó cada encargo se guarda por su nombre (R8):** campo `leido` (`ruta › apartado`). Antes era la posición en el cerebro, que cambia con cada cerebro nuevo; de los encargos anteriores se dice cuántas secciones fueron, no cuáles.
+- **Lo que se está escribiendo no se pierde y nadie te cambia de pantalla (R6):** cuando llega un plan, una propuesta, una respuesta del chat o una versión nueva, se avisa y se queda donde toca. Se prueba con `node tools/ensayo_secciones.mjs` (proyectos, rutinas, agenda, decisiones, reglas, chat, memoria y reunión) y `tests/test_oficina_secciones.py`, que también comprueba cómo se leen los Word y Excel subidos.
+- **Quien solo puede ver, y lo que no cabe (R11):**
+  - A quien solo puede ver, la base le contesta vacía. La oficina lo dice («Solo mirar»), no usa su Claude y no borra lo que escriba. Igual si la base no se abre o no se ha iniciado sesión (`S.mira`, `soloMira`): dentro de Claude ya no se trabaja en modo de demostración ni se guarda solo en ese navegador.
+  - Si la base deja de mandar cambios, sale un aviso que se queda (`#aviso`) y nada se lanza ni se retoma solo.
+  - Si se corta la conexión al guardar o borrar, se repite durante algo más de un minuto y se dice mientras tanto (`insiste`, R14). Si no vuelve, avisa de que no se ha guardado. Antes de repetir un guardado mira si alguien ha cambiado lo mismo entretanto: si es así, se queda lo suyo y se dice (`VISTO`, R17).
+  - Una lista que dejó de llegar porque el equipo se durmió se pide otra vez al volver a la pestaña, al recuperar la red o cada diez minutos (`reoye`, R14). Con lo demás hay que recargar.
+  - Un documento de la base admite 256 KB (`cabe`): el chat pierde lo más antiguo, una entrega enorme se corta y lo dice, y un encargo que no cabe vuelve a la caja.
+  - Pruebas: `node tools/ensayo_limites.mjs` y `tests/test_oficina_limites.py`.
+- **Una entrega larga, entera (R13):** Calidad, el archivo y las correcciones leen la entrega completa (`entera`, hasta 90.000 caracteres). Un documento largo se maqueta por partes y se une (`maquetaEntera`, `trozos`), y al pedir un cambio en él Claude devuelve solo lo que cambia (`aplicaCambios`); el resto se queda como estaba. Repasado en R15: si una parte sale mal se repite solo esa, una tabla partida conserva su cabecera, arreglar un fallo en un documento largo no lo acorta, y en Word las tablas de más de seis columnas salen en dos.
+- **Recorrido de pantallas (OF2):** `node tools/recorrido_oficina.mjs [carpeta]` abre cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, y avisa de errores, textos rotos, lo que se sale, lo que no tiene contraste para leerse y las casillas sin nombre (R12). Con `DATOS` y `CEREBRO` se hace con una copia de los datos de verdad, que no se guarda en el repositorio.
+- **Botón a botón (R5):** `node tools/botones_oficina.mjs [ancho]` pulsa cada botón de cada pantalla y avisa de los que no hacen nada o dan error. Lo que genera la página no puede llevar un `id` que ya exista en ella: lo comprueba `tests/test_oficina_retomar.py`.
 - **Flujo visible** de cada encargo, en los once pasos de `docs/03`.
 - **Decisiones (D):** registro del repositorio, pendientes con días restantes, propuestas redactadas por el agente Registro de decisiones, y aceptar, descartar o copiar en formato `DECISIONS.md`.
 - **Enseñar a los agentes:**
@@ -73,6 +92,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - entrevista de cinco preguntas del jefe de departamento (escribe "prepara" en su chat).
 - **Rutinas:**
   - se crean escribiendo "cada lunes a las 9, …", con el botón Repetir o desde un día del calendario;
+  - se entiende como se habla: «los lunes a las 5 de la tarde», «de lunes a viernes a las 8 y media»; si falta la hora, avisa de que se hará una sola vez (R6);
   - se pueden pausar, reanudar, borrar, o ejecutar ya;
   - también hay encargos programados para un día y hora.
 - **Equipos:** el jefe reparte en piezas, cada compañero trabaja a la vez, pueden dejarse notas (`@Nombre: …`) y el jefe une el resultado.
@@ -83,17 +103,18 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 
 - **Solo un conector, de lectura:** Google Drive (`search_files` y `read_file_content`) para traer documentos a un proyecto. Pide permiso la primera vez y no escribe nada en Drive. Ninguna acción externa ocurre sin un socio (`CLAUDE.md`).
 - **No escribe en GitHub por sí misma.** Lo hacía el volcado nocturno (D-017), que está **parado desde el 27/11/2026**: hoy nada de la oficina se copia solo a GitHub. Las decisiones aceptadas en la oficina se pasan a `DECISIONS.md` por propuesta de cambios.
+- **Cómo se escribe una rutina:** el día y la hora van delante («cada lunes a las 9, …», «cada mañana a las 8», «de lunes a jueves a mediodía», «los fines de semana a las 10», «entre semana a las 9»). Si se dice al final, sin hora o con dos horas, se hace una sola vez y la caja lo avisa antes de pedirlo; si se dice otro día («mañana a las 9»), avisa de que se hace ahora y de que eso va en Agenda (R14).
 - **Las rutinas solo corren con la oficina abierta y Claude activo.** Si una tocaba en las últimas 24 horas, se ejecuta una vez al abrir, marcada con retraso. Si pasó más tiempo, no sale sola: Inicio dice qué día no salió y ofrece «Hacerla ahora» o «Saltar». Se da por lanzada cuando su encargo está guardado, no antes. Para que las cuatro fijas salgan sin la página: [docs/43](../docs/43-rutinas-desde-fuera.md).
 
 ## Mantenerla al día
 
-Cuando cambien los documentos, regenera el cerebro y vuelve a publicar `brain.json` en el artefacto:
+Cuando cambien los documentos, regenera el cerebro del repositorio (el que se publica es otro, el de invitados, más abajo):
 
 ```
 python3 tools/brain_build.py oficina/brain.json
 ```
 
-**Cerebro para invitados (O1, 27/12/2026).** `python3 tools/brain_build.py --invitados /tmp/invitados.json` hace otro sin lo de los socios, el dinero, las empresas reales, los planes internos ni los exámenes de los agentes: la lista está en `PRIVADO`. Se niega a guardarse si encuentra el nombre de una empresa del estudio o una frase copiada de esas carpetas. **No está subido.** La página tiene un solo `brain.json` para todos: cambiarlo se lo quita también a los socios, y esconderlo desde la página no protege, porque el archivo se puede leer igual. Para que cada uno vea lo suyo hacen falta dos artefactos, o quitar a los invitados. Lo decide Juan.
+**Cerebro para invitados (O1, 27/12/2026).** `python3 tools/brain_build.py --invitados /tmp/invitados.json` hace otro sin lo de los socios, el dinero, las empresas reales, los planes internos ni los exámenes de los agentes: la lista está en `PRIVADO`. Se niega a guardarse si encuentra el nombre de una empresa del estudio o una frase copiada de esas carpetas. También quita, línea a línea, lo que un documento que sí se enseña dice de los socios (de quién es la marca, precios sin decidir, riesgos de las decisiones; R4). **Es el que está publicado desde el 28/12/2026**, con el sí de Juan, para todos: también para los socios y para los agentes de la página. Cada vez que se publica se genera de nuevo con `--invitados`; `oficina/brain.json` no se sube nunca.
 
 Los datos de uso (encargos, reglas, fichas, habilidades, decisiones de la oficina, chats) se guardan con la capacidad `db` del artefacto. Sin ella, se guardan en el navegador.
 

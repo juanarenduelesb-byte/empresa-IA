@@ -91,3 +91,10 @@ def test_no_hay_archivos_env_subidos():
 def test_un_env_subido_se_ve_aunque_no_tenga_patron_de_secreto():
     rastreados = [".env", "docker/.env.local", ".env.example", "docs/entorno.md", "src/.envoltorio.py"]
     assert check_repo.entornos_subidos(rastreados) == [".env", "docker/.env.local"]
+
+
+def test_no_hay_conflictos_de_git_sin_resolver(tmp_path):
+    assert check_repo.conflictos() == []
+    (tmp_path / "pagina.html").write_text("<p>\n" + "<" * 7 + " HEAD\nuno\n=======\ndos\n" + ">" * 7 + " abc\n")
+    (tmp_path / "bien.md").write_text("Título\n=======\n")
+    assert check_repo.conflictos(tmp_path) == ["pagina.html"]

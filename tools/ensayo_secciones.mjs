@@ -1,7 +1,8 @@
 // Ensaya lo que ensayo_oficina.mjs no pulsa: proyectos y su plan, rutinas, agenda, decisiones, reglas, chat, memoria y
 // documentos, con un Claude simulado (R6). Lo que se está escribiendo no se pierde y nadie te cambia de pantalla.
 //   node tools/ensayo_secciones.mjs [texto del ensayo que se quiere pasar]
-import { Oficina, INICIO, cierra, pausa } from './oficina_simulada.mjs';
+import { fileURLToPath } from 'url'; import { Oficina, INICIO, cierra, pausa } from './oficina_simulada.mjs';
+const CEREBRO = process.env.CEREBRO || fileURLToPath(new URL('../oficina/brain.json', import.meta.url));
 const SOLO = process.argv[2], pide = (ok, m) => { if (!ok) throw new Error(m); };
 const PLAN = { resumen: 'Plan inventado', fases: [{ nombre: 'Uno', objetivo: 'a' }, { nombre: 'Dos', objetivo: 'b' }], preguntas: [], riesgos: [],
   encargos: [['Primero', 'pmo', 'Uno'], ['Segundo', 'bib', 'Uno'], ['Tercero', 'pmo', 'Dos']].map(([titulo, agente, fase]) => ({ titulo, encargo: `Haz el informe ${titulo} inventado`, agente, formato: 'docx', fase })) };
@@ -77,6 +78,22 @@ const ENSAYOS = {
   'reunión: un acta con lo que dijo cada uno, aunque se corte': async o => {
     let n = 0; o.responde = q => /Estás en una reunión con/.test(q) ? (++n === 2 ? new Promise(() => {}) : 'Mi punto de vista') : /Redacta el acta/.test(q) ? 'Acta inventada.\n\nUsado del cerebro: nada\nNecesita aprobación: nada' : undefined;
     const p = await o.abre(); await clic(p, '#bMeet'); await pon(p, '#mT', 'Un tema inventado'); await clic(p, '#mGo'); await o.pasa(1); await o.cierra(p); await o.abre(); await o.pasa(5); const [t] = o.tareas(); pide(t.status === 'hecha' && /Acta inventada/.test(t.result) && /Lo que dijo cada uno/.test(t.result), t.status);
+  },
+  'cerebro: el ratón encima del mapa no borra la búsqueda y el clic abre el documento': async o => {
+    o.cerebro = CEREBRO; const p = await o.abre(); await clic(p, '#bBrain'); await pausa(300); await p.evaluate(() => { window.VECES = 0; new MutationObserver(() => window.VECES++).observe(document.getElementById('full'), { childList: true }); }); await p.fill('#bq', 'registro');
+    const [x, y] = await p.evaluate(() => { const r = document.querySelectorAll('#full [data-n]')[40].lastElementChild.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await p.mouse.move(x - 50, y - 50); await p.mouse.move(x, y); await pausa(500);
+    pide(await p.evaluate(() => window.VECES) === 0 && await vale(p, '#bq') === 'registro', 'se repinta solo'); pide(await p.evaluate(() => document.querySelector('#full .cartel').childNodes.length > 0), 'no dice cuál es'); await p.mouse.down(); await pausa(60); await p.mouse.up(); await pausa(150); pide(await p.evaluate(() => !!document.getElementById('bBack')), 'el clic no abre');
+  },
+  'teclado: al cerrar una ficha se vuelve a donde se estaba': async o => { const p = await o.abre(); await clic(p, '#bEq'); await p.focus('#full [data-a="pmo"]'); await p.keyboard.press('Enter'); await pausa(100); pide(await p.evaluate(() => document.getElementById('drawer').classList.contains('on')), 'no abre'); await p.keyboard.press('Escape'); await pausa(100); pide(await p.evaluate(() => document.activeElement.dataset.a) === 'pmo', 'se pierde el sitio'); },
+  'lo que leyó un encargo sigue siendo lo mismo con un cerebro nuevo': async o => {
+    const { readFileSync, writeFileSync, mkdtempSync, rmSync } = await import('fs'), { tmpdir } = await import('os'), { join } = await import('path'), dir = mkdtempSync(join(tmpdir(), 'cerebro-'));
+    try {
+      o.cerebro = CEREBRO; const p = await o.abre(); await o.encarga(p, 'Haz un informe inventado sobre DORA'); await o.pasa(1); const [t] = o.tareas(); pide(t.status === 'hecha' && t.leido.length > 2 && / › /.test(t.leido[0]), 'no guarda los nombres'); await o.cierra(p);
+      const b = JSON.parse(readFileSync(CEREBRO, 'utf8')); b.chunks.unshift({ d: b.docs[0].id, h: 'Sección nueva', t: 'Inventada' }); writeFileSync(join(dir, 'b.json'), JSON.stringify(b)); o.cerebro = join(dir, 'b.json');
+      o.col('tasks').viejo = { ...t, id: 'viejo', leido: undefined }; const q = await o.abre(); await clic(q, '#bBoard'); await clic(q, `#full [data-t="${t.id}"]`); const T = await q.$$eval('#drawer [data-ref], #drawer span.tag', L => L.map(x => x.textContent)); pide(T.slice(0, t.leido.length).join() === t.leido.join(), 'cambian: ' + T.slice(0, 3));
+      await clic(q, '#drawer [data-ref]'); await pausa(200); const abierta = await q.innerText('#full details[open] summary'); pide(t.leido.some(n => n.endsWith(abierta.trim())), 'abre otra: ' + abierta);
+      await clic(q, '#bBoard'); await clic(q, '#full [data-t="viejo"]'); pide(/No se guardó cuáles eran/.test(await q.innerText('#drawer')), 'se inventa las de los antiguos');
+    } finally { rmSync(dir, { recursive: true }); }
   },
 };
 let mal = 0;

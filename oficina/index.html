@@ -677,7 +677,7 @@ async function del(col,id){
 // Además, todo lo que se pinta pasa por esc(). Lo comprueba tests/test_oficina_datos.py con las mismas líneas.
 // <sano>
 var SANO={
-  tasks:{t:'text title agent dep project parent deliv sector format reason question result de para extra avance fallo reintento parado rutina created done lat when caduca pospuesto pie risk decision routine reuse paso link sectorNotes ext tier',l:'log:o hist:o rejections:o notes:o pieces:s read:n ceoRead:n',n:'version qaRounds intentos'},
+  tasks:{t:'text title agent dep project parent deliv sector format reason question result de para extra avance fallo reintento parado rutina created done lat when caduca pospuesto pie risk decision routine reuse paso link sectorNotes ext tier',l:'leido:s log:o hist:o rejections:o notes:o pieces:s read:n ceoRead:n',n:'version qaRounds intentos'},
   convs:{t:'from to reason task project startedIso ext',l:'lines:o'},
   projects:{t:'name client sector type risk status created updated deadline objective context scope out people constraints success expectTxt',l:'expect:s'},
   deliverables:{t:'kind title agent project task status created approved change serie',n:'version'},
@@ -850,6 +850,10 @@ function gPath(a,b){var dist={},prev={},done={},Q=[[0,a]];dist[a]=0;
   while(Q.length){Q.sort(function(x,y){return x[0]-y[0]});var cur=Q.shift(),u=cur[1];if(done[u])continue;done[u]=1;if(u===b)break;
     (GR.A[u]||[]).forEach(function(e){var nd=cur[0]+1+(1-e[2])*2;if(nd<(dist[e[0]]==null?1e9:dist[e[0]])){dist[e[0]]=nd;prev[e[0]]=[u,e[1],e[2],e[3],e[4]];Q.push([nd,e[0]])}})}
   if(!prev[b])return null;var P=[],u=b;while(u!==a){var p=prev[u];P.unshift([p[0],p[1],p[2],p[3],u,p[4]]);u=p[0]}return P}
+// Un encargo guarda el nombre de lo que leyó, no su posición: con cada cerebro nuevo la posición señala a otra cosa (R8).
+var REFIX=null,REFDE=null;
+function leidos(t){return (t.leido||[]).map(function(n){if(REFDE!==BRN){REFDE=BRN;REFIX={};(BRN?BRN.chunks:[]).forEach(function(c,i){var k=refLabel(i);if(!(k in REFIX))REFIX[k]=i})}return {n:n,i:n in REFIX?REFIX[n]:-1}})}
+function nLeidos(t){return (t.leido||t.read||t.ceoRead||[]).length}
 function refLabel(i){var c=BRN&&BRN.chunks[i];if(!c)return 'sección '+i;var d=DOCMAP[c.d];return d.p+(c.h?' › '+c.h:'')}
 var GH='https://github.com/juanarenduelesb-byte/empresa-IA/blob/main/';
 
@@ -1123,7 +1127,7 @@ async function encamina(id,sigueI){
   if(opts.agent&&ag(opts.agent)&&r.agente!==opts.agent&&r.decision!=='RECHAZAR'){r.motivo=(r.motivo||'')+' Asignado por el plan del proyecto a '+ag(opts.agent).n+'.';r.agente=opts.agent}
   if(!asignable(r.agente)){var orig=r.agente;r.agente=vivo(orig);r.motivo=(r.motivo||'')+' '+ag(orig).n+' está '+audTxt(orig).replace(/: no recibe trabajo$/,'')+': lo hace '+ag(r.agente).n+'.'}
   if(!S.tasks[id]){delete INFLIGHT[id];dejaTurno(id);return id}
-  t=Object.assign({},S.tasks[id],{agent:r.agente,decision:r.decision,risk:r.riesgo,reason:r.motivo,question:r.pregunta||'',title:r.titulo||t.title,ceo:{objetivo:r.objetivo||'',confirmado:r.confirmado||[],inferido:r.inferido||[],desconocido:r.desconocido||[],proceso:r.proceso||'',criterio:r.criterio||''},ceoRead:r.refs||[]});
+  t=Object.assign({},S.tasks[id],{agent:r.agente,decision:r.decision,risk:r.riesgo,reason:r.motivo,question:r.pregunta||'',title:r.titulo||t.title,ceo:{objetivo:r.objetivo||'',confirmado:r.confirmado||[],inferido:r.inferido||[],desconocido:r.desconocido||[],proceso:r.proceso||'',criterio:r.criterio||''},ceoRead:r.refs||[],leido:(r.refs||[]).map(refLabel)});
   t.format=(opts.format&&opts.format!=='auto')?opts.format:(VE.KINDS[r.formato]?r.formato:'texto');
   if(t.format==='texto'&&opts.format==='auto'&&pideArchivo(text))t.format='docx';
   t.sector=SECT[r.sector]?r.sector:(pj&&SECT[pj.sector]?pj.sector:'');t.reuse=r.reutiliza||'';
@@ -1180,7 +1184,7 @@ async function run(id,extra,retomado){
     delete S.working[a.id];
     // Al retomar desde Calidad, la entrega ya venía sin su pie, que está guardado aparte.
     var corte=sinPie(out),pie=corte.pie||(avance?t.pie||'':'');out=corte.t;
-    t=clone(S.tasks[id]);t.result=out;t.pie=pie;t.read=brain.refs;
+    t=clone(S.tasks[id]);t.result=out;t.pie=pie;t.read=brain.refs;t.leido=brain.refs.map(refLabel);
     var q=avance==='repasado'?t.qa||null:null,rondas=q?[q]:[];
     if(S.sample&&avance!=='repasado'){
       // D-063: Calidad revisa una vez; si hay algo que arreglar, el agente lo corrige y se entrega. Nunca se queda parado.
@@ -1216,7 +1220,7 @@ async function run(id,extra,retomado){
       finally{delete S.working[a.id]}
     }
     await sigue(id,n);
-    t=Object.assign(clone(S.tasks[id]),{extra:'',avance:'',intentos:0,fallo:'',reintento:'',result:out,pie:pie,read:brain.refs,qa:q,qaRounds:rondas.length,qaBlocked:0,done:now(),version:(S.tasks[id].version||0)+1});
+    t=Object.assign(clone(S.tasks[id]),{extra:'',avance:'',intentos:0,fallo:'',reintento:'',result:out,pie:pie,read:brain.refs,leido:brain.refs.map(refLabel),qa:q,qaRounds:rondas.length,qaBlocked:0,done:now(),version:(S.tasks[id].version||0)+1});
     if(dv){t.deliv=dv.id;lg(t,'Entregable listo: '+VE.KINDS[dv.kind].n+' v'+dv.version)}
     // D-063: se entrega hecho. Si algo no convence, el socio pide el cambio desde la propia entrega.
     t.status='hecha';
@@ -1676,11 +1680,14 @@ function card(t){var a=t.agent?ag(t.agent):null,d=a?dep(a.dep):null;
 
 // ======================= CAPAS =======================
 var cur={view:null};
-function openDrawer(html){var d=document.getElementById('drawer');d.innerHTML=html;d.classList.add('on');document.getElementById('ov').classList.add('on');q('full').classList.toggle('behind',q('full').classList.contains('on'));var x=d.querySelector('.x');if(x&&!d.contains(document.activeElement))x.focus()}
+// Al cerrar una ficha, el teclado vuelve a donde estaba, no al principio de la página (R8).
+var VUELVE=null;
+function dondeEstaba(){var e=document.activeElement;if(!e||e===document.body||/INPUT|TEXTAREA|SELECT/.test(e.tagName))return null;var k=Object.keys(e.dataset)[0];return k?'#full [data-'+k.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase()})+'="'+CSS.escape(e.dataset[k])+'"]':null}
+function openDrawer(html){var d=document.getElementById('drawer');if(!d.classList.contains('on'))VUELVE=dondeEstaba();d.innerHTML=html;d.classList.add('on');document.getElementById('ov').classList.add('on');q('full').classList.toggle('behind',q('full').classList.contains('on'));var x=d.querySelector('.x');if(x&&!d.contains(document.activeElement))x.focus()}
 function openFull(html,view){var f=document.getElementById('full');if(q('drawer').classList.contains('on')){q('drawer').classList.remove('on');cur.agent=null;cur.task=null}f.classList.remove('behind');f.innerHTML=html;f.classList.add('on');document.getElementById('ov').classList.remove('on');cur.view=view||null}
 function closeAll(){var ae=document.activeElement;if(ae&&ae.blur&&(q('drawer').contains(ae)||q('full').contains(ae)))ae.blur();document.getElementById('drawer').classList.remove('on');document.getElementById('full').classList.remove('on');document.getElementById('ov').classList.remove('on');cur.view=null;cur.agent=null;cur.task=null}
 function closeDrawer(){var d=q('drawer'),f=q('full');if(d.contains(document.activeElement))document.activeElement.blur();d.classList.remove('on');cur.agent=null;cur.task=null;
-  if(f.classList.contains('on')){f.classList.remove('behind');if(cur.view)cur.view()}q('ov').classList.remove('on')}
+  if(f.classList.contains('on')){f.classList.remove('behind');if(cur.view)cur.view()}q('ov').classList.remove('on');var e=VUELVE&&document.querySelector(VUELVE);VUELVE=null;if(e)e.focus({preventScroll:true})}
 function closeFull(){setNav('bAg');setTimeout(start3D,0);var f=q('full');if(f.contains(document.activeElement))document.activeElement.blur();f.classList.remove('on','behind');cur.view=null;if(!q('drawer').classList.contains('on'))q('ov').classList.remove('on')}
 function closeTop(){if(q('drawer').classList.contains('on'))closeDrawer();else if(q('full').classList.contains('on'))closeFull();else closeAll()}
 document.getElementById('ov').onclick=closeTop;
@@ -1698,7 +1705,7 @@ function flowSteps(t){
     ['Preguntar',dec==='PREGUNTAR'||dec==='DERIVAR'?(stt==='preg'?'Espera tu respuesta: '+(t.question||''):'Respondido'):'No hacía falta',dec==='PREGUNTAR'||dec==='DERIVAR'?(stt==='preg'?'cur':'ok'):'skip'],
     ['Clasificar','Riesgo '+(t.risk||'—')+' · '+(dec||'—')+(t.reason?': '+t.reason:''),dec==='RECHAZAR'?'stop':t.decision?'ok':'pend'],
     ['Consultar el histórico',(t.hist&&t.hist.length?t.hist.length+' antecedentes: '+t.hist.map(function(h){return h.title}).join('; '):'Nada parecido todavía')+(t.reuse?' · Reutiliza: '+t.reuse:''),t.hist?(t.hist.length?'ok':'skip'):'pend'],
-    ['Consultar el cerebro',((t.read||t.ceoRead||[]).length)+' secciones del repositorio'+(t.project&&proj(t.project)?' y el proyecto «'+proj(t.project).name+'» ('+projDocsList(t.project).length+' documentos)':''),(t.read||t.ceoRead||[]).length?'ok':'pend'],
+    ['Consultar el cerebro',nLeidos(t)+' secciones del repositorio'+(t.project&&proj(t.project)?' y el proyecto «'+proj(t.project).name+'» ('+projDocsList(t.project).length+' documentos)':''),nLeidos(t)?'ok':'pend'],
     ['Experto del sector',t.sector?(ag(t.sector).n+(t.sectorNotes?' aportó las claves del sector':t.sector===t.agent?' hace el encargo':!asignable(t.sector)?' en reserva (D-026): el sector se trata con su ficha de conocimiento':' pendiente')):'No hacía falta',t.sector?(t.sectorNotes||t.sector===t.agent||!asignable(t.sector)?'ok':stt==='marcha'?'cur':'pend'):'skip'],
     ['Plan y criterio',(c.criterio?'Criterio: '+c.criterio:'Sin criterio explícito')+(t.agent?' · '+ag(t.agent).n+(t.team?' y su equipo':''):''),t.agent&&dec!=='RECHAZAR'?'ok':'pend'],
     ['Ejecutar',stt==='prog'?'Programado para el '+fmt(t.when):notaCola(t)&&!t.ext?'Sin terminar':stt==='marcha'?'Trabajando':done?'Hecho':'Pendiente',stt==='marcha'?'cur':done?'ok':'pend'],
@@ -1711,7 +1718,7 @@ function flowSteps(t){
   return '<ol class="flow">'+S_.map(function(s,i){return '<li class="'+s[2]+'"><b>'+(i+1)+'. '+s[0]+'</b><span>'+esc(s[1])+'</span></li>'}).join('')+'</ol>';
 }
 function listOr(a){return a&&a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<span class="hint">—</span>'}
-function noteMd(t){var a=ag(t.agent);return '---\ntitulo: "'+String(t.title).replace(/"/g,"'")+'"\nagente: '+(a?a.n:'sin asignar')+'\nfecha: '+(t.done||t.created).slice(0,10)+'\nestado: '+ST[t.status][0]+'\nleido:\n'+(t.read||[]).map(function(i){return '  - '+refLabel(i)}).join('\n')+'\n---\n\n'+(t.result||'')+'\n'}
+function noteMd(t){var a=ag(t.agent);return '---\ntitulo: "'+String(t.title).replace(/"/g,"'")+'"\nagente: '+(a?a.n:'sin asignar')+'\nfecha: '+(t.done||t.created).slice(0,10)+'\nestado: '+ST[t.status][0]+'\nleido:\n'+(t.leido||[]).map(function(n){return '  - '+n}).join('\n')+'\n---\n\n'+(t.result||'')+'\n'}
 async function rejectTask(id,w){var t=S.tasks[id];if(!t)return;var x=clone(t);
   // Lo que llega de la API lo rehace quien lo pidió, no un agente de esta oficina: solo se envía la decisión (N3c).
   if(t.apiLectura){lg(x,'Rechazado por un socio (versión '+(x.version||1)+'): '+w+' · vuelve a quien lo pidió');x.status='prog';await put('tasks',id,x);toast('Rechazado: vuelve a quien lo pidió para rehacerlo');return}
@@ -1751,8 +1758,9 @@ function openTask(id){
   if(t.rejections&&t.rejections.length)h+='<p class="sec">Tus rechazos</p>'+listOr(t.rejections.map(function(r){return 'Versión '+r.v+': '+r.why}));
   if(t.sectorNotes)h+='<p class="sec">Claves del sector'+(ag(t.sector)?' · '+esc(ag(t.sector).n):'')+'</p><div class="md">'+md(t.sectorNotes)+'</div>';
   if(t.hist&&t.hist.length)h+='<p class="sec">Histórico consultado ('+t.hist.length+')</p><div>'+t.hist.map(function(x){return x.k==='encargo'&&S.tasks[x.id]?'<button type="button" class="tag lnk" data-t2="'+esc(x.id)+'">Encargo · '+esc(clipT(x.title,60))+'</button>':'<button type="button" class="tag lnk" data-mem="1">'+esc((MEMK[x.k]||['Memoria'])[0])+' · '+esc(clipT(x.title,60))+'</button>'}).join('')+'</div>';
-  var rd=t.read||t.ceoRead||[];
-  if(rd.length)h+='<p class="sec">Leído del cerebro ('+rd.length+')</p><div>'+rd.map(function(i){return '<button type="button" class="tag lnk" data-ref="'+esc(i)+'">'+esc(refLabel(i))+'</button>'}).join('')+'</div>';
+  var rd=leidos(t);
+  if(rd.length)h+='<p class="sec">Leído del cerebro ('+rd.length+')</p><div>'+rd.map(function(x){return x.i<0?'<span class="tag">'+esc(x.n)+'</span>':'<button type="button" class="tag lnk" data-ref="'+x.i+'">'+esc(x.n)+'</button>'}).join('')+'</div>';
+  else if(nLeidos(t))h+='<p class="sec">Leído del cerebro ('+nLeidos(t)+')</p><p class="hint">No se guardó cuáles eran, y el cerebro ha cambiado desde entonces.</p>';
   if(t.pieces&&t.pieces.length)h+='<p class="sec">Piezas del equipo</p>'+t.pieces.map(function(p){return S.tasks[p]?card(S.tasks[p]):''}).join('');
   if(t.notes&&t.notes.length)h+='<p class="sec">Notas entre compañeros</p><ul>'+t.notes.map(function(n){return '<li><b>'+esc(n.from)+' → '+esc(n.to)+':</b> '+esc(n.txt)+'</li>'}).join('')+'</ul>';
   h+='<p class="sec">Historial</p><ul class="hint" style="padding-left:18px">'+(t.log||[]).map(function(l){return '<li>'+fmt(l.t)+' · '+esc(l.m)+'</li>'}).join('')+'</ul>';
@@ -2063,35 +2071,42 @@ function bindGrafo(){if(!q('gGo'))return;var run=function(){GPATH.a=q('gA').valu
     out.innerHTML='<ol class="fx">'+P.map(function(x){return '<li>'+esc(gLabel(x[0]))+' <span class="hint">('+gType(x[0])+')</span> '+(x[5]?'—'+esc(x[1])+'→':'←'+esc(x[1])+'—')+' '+esc(gLabel(x[4]))+' <span class="hint">('+gType(x[4])+') · '+x[3]+' '+String(x[2]).replace('.',',')+'</span></li>'}).join('')+'</ol><p class="hint">Confianza del camino: '+String(mn).replace('.',',')+' (la del eslabón más débil).'+(A.length>1||B.length>1?' Si no es lo que buscabas, sé más concreto: había varios candidatos.':'')+'</p>'};
   q('gGo').onclick=run;[q('gA'),q('gB')].forEach(function(x){x.onkeydown=function(e){if(e.key==='Enter')run()}});if(GPATH.a&&GPATH.b)run()}
 function openBrain(opt){
-  opt=opt||{};var sel=opt.chunk!=null&&BRN?BRN.chunks[opt.chunk].d:null,openChunk=opt.chunk!=null?opt.chunk:null,qtxt='',hov=null;
+  opt=opt||{};var sel=opt.chunk!=null&&BRN?BRN.chunks[opt.chunk].d:null,openChunk=opt.chunk!=null?opt.chunk:null,qtxt='';
   var draw=function(){
     var W=1000,H=720,PP=layout(W,H,16),o='';PP.__g.forEach(function(g){o+='<circle cx="'+g.cx+'" cy="'+g.cy+'" r="'+g.cr+'" fill="var(--track)"/><text x="'+g.cx+'" y="'+(g.cy-g.cr-5)+'" text-anchor="middle" font-size="'+(g.cr>45?14:11.5)+'" font-weight="600" fill="var(--ink)">'+esc(g.k)+' · '+g.L.length+'</text>'});
-    var del_=Object.values(S.tasks).filter(function(t){return t.result&&!t.piece&&t.read&&t.read.length}).sort(function(a,b){return (b.done||'').localeCompare(a.done||'')}).slice(0,24);
+    var del_=Object.values(S.tasks).filter(function(t){return t.result&&!t.piece&&(t.leido||[]).length}).sort(function(a,b){return (b.done||'').localeCompare(a.done||'')}).slice(0,24);
     del_.forEach(function(t,i){var an=-Math.PI/2+i/Math.max(del_.length,1)*Math.PI*2;PP['t:'+t.id]=[24+i*22,H-12]});
-    var focus=hov||sel;
-    var lk=LINKS.map(function(l){return [l[0],l[1],0]});del_.forEach(function(t){var seen={};t.read.forEach(function(i){var dd=BRN&&BRN.chunks[i]?BRN.chunks[i].d:null;if(dd&&!seen[dd]&&PP[dd]){seen[dd]=1;lk.push(['t:'+t.id,dd,1])}})});
-    if(focus)lk.forEach(function(l){var a=PP[l[0]],b=PP[l[1]];if(!a||!b||(l[0]!==focus&&l[1]!==focus))return;o+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="var(--accent)" stroke-width="1.4" opacity=".6"/>'});
+    var focus=sel;
+    var lk=LINKS.map(function(l){return [l[0],l[1],0]});del_.forEach(function(t){var seen={};leidos(t).forEach(function(x){var dd=x.i>=0?BRN.chunks[x.i].d:null;if(dd&&!seen[dd]&&PP[dd]){seen[dd]=1;lk.push(['t:'+t.id,dd,1])}})});
+    // Al pasar por encima solo se enciende lo suyo: si se repinta el mapa bajo el ratón, el clic no llega y se borra la búsqueda (R8).
+    var lineas=function(focus){var o='';if(focus)lk.forEach(function(l){var a=PP[l[0]],b=PP[l[1]];if(!a||!b||(l[0]!==focus&&l[1]!==focus))return;o+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="var(--accent)" stroke-width="1.4" opacity=".6"/>'});return o};
+    o+='<g class="lineas">'+lineas(focus)+'</g>';
     var col=['var(--ink)','var(--accent)','var(--wine)','var(--ochre)','var(--ink-muted)'];
-    var tarde='';DOCS.forEach(function(d){var p=PP[d[0]];if(!p)return;var on=focus===d[0],near=focus&&LINKS.some(function(l){return (l[0]===focus&&l[1]===d[0])||(l[1]===focus&&l[0]===d[0])}),r=Math.min(7,3.9*PP.__z+.8);o+='<g class="node" data-n="'+d[0]+'" tabindex="0"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(on?r+3:near?r+1.5:r)+'" fill="'+(on||near?'var(--accent)':col[d[2]])+'"'+(focus&&!on&&!near?' opacity=".3"':'')+'/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r+3)+'" fill="transparent"/></g>';if(on){var tx=clipT(d[1],54),w=tx.length*7.1+22,x=Math.max(w/2+4,Math.min(W-w/2-4,p[0]));tarde='<g pointer-events="none"><rect x="'+(x-w/2)+'" y="'+(p[1]-41)+'" width="'+w+'" height="27" rx="9" fill="var(--ink)"/><text x="'+x+'" y="'+(p[1]-23)+'" text-anchor="middle" font-size="13" font-weight="600" fill="var(--surface)">'+esc(tx)+'</text></g>'}});
-    del_.forEach(function(t){var p=PP['t:'+t.id],a=ag(t.agent);o+='<g class="node" data-tk="'+esc(t.id)+'" tabindex="0"><rect x="'+(p[0]-6)+'" y="'+(p[1]-6)+'" width="12" height="12" rx="3" fill="'+dep(a.dep).c+'"/><title>'+esc(t.title+' · '+a.n)+'</title></g>'});o+=tarde;
+    var R0=Math.min(7,3.9*PP.__z+.8),cartel=function(id){var d=DOCS.find(function(x){return x[0]===id}),p=d&&PP[id];if(!p)return '';var tx=clipT(d[1],54),w=tx.length*7.1+22,x=Math.max(w/2+4,Math.min(W-w/2-4,p[0])),y=Math.max(42,p[1]);return '<rect x="'+(x-w/2)+'" y="'+(y-41)+'" width="'+w+'" height="27" rx="9" fill="var(--ink)"/><text x="'+x+'" y="'+(y-23)+'" text-anchor="middle" font-size="13" font-weight="600" fill="var(--surface)">'+esc(tx)+'</text>'};
+    DOCS.forEach(function(d){var p=PP[d[0]];if(!p)return;o+='<g class="node" data-n="'+d[0]+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+R0+'" fill="'+col[d[2]]+'" data-c="'+col[d[2]]+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(R0+3)+'" fill="transparent"/></g>'});
+    del_.forEach(function(t){var p=PP['t:'+t.id],a=ag(t.agent);o+='<g class="node" data-tk="'+esc(t.id)+'" tabindex="0"><rect x="'+(p[0]-6)+'" y="'+(p[1]-6)+'" width="12" height="12" rx="3" fill="'+dep(a.dep).c+'"/><title>'+esc(t.title+' · '+a.n)+'</title></g>'});o+='<g class="cartel" pointer-events="none"></g>';
     var side='';
     if(sel&&DOCMAP[sel]){
       var d=DOCMAP[sel],secs=BRN.chunks.map(function(c,i){return [c,i]}).filter(function(x){return x[0].d===sel});
       var rel=LINKS.filter(function(l){return l[0]===sel||l[1]===sel}).map(function(l){return l[0]===sel?l[1]:l[0]});
-      var by=Object.values(S.tasks).filter(function(t){return (t.read||[]).some(function(i){return BRN.chunks[i]&&BRN.chunks[i].d===sel})});
+      var by=Object.values(S.tasks).filter(function(t){return leidos(t).some(function(x){return x.i>=0&&BRN.chunks[x.i].d===sel})});
       side='<button class="btn sm" type="button" id="bBack">Volver</button><p class="sec">Documento</p><h3 style="margin:0 0 4px">'+esc(d.t)+'</h3><p class="hint" style="margin:0"><code>'+esc(d.p)+'</code> · <a href="'+GH+encodeURI(d.p)+'" target="_blank" rel="noopener">Abrir en GitHub</a></p><p>'+esc(d.s)+'</p><p class="sec">Secciones ('+secs.length+')</p>'+secs.map(function(x){return '<details class="skd"'+(x[1]===openChunk?' open':'')+'><summary>'+esc(x[0].h||'(inicio)')+'</summary><div class="md">'+md(x[0].t)+'</div></details>'}).join('')+'<p class="sec">Enlazado con</p>'+(rel.map(function(r){return '<button type="button" class="tag lnk" data-go="'+r+'">'+esc(DOCMAP[r].t)+'</button>'}).join('')||'<span class="hint">Ningún enlace explícito.</span>')+'<p class="sec">Lo han leído</p>'+(by.map(card).join('')||'<p class="hint">Ningún encargo todavía.</p>');
       side+=docGraph(sel);
     }else{
       var res=qtxt&&BRN?search(qtxt,8):[];
       side='<p class="sec" style="margin-top:0">Qué es</p><p>El cerebro es el repositorio <b>empresa-ia</b>: '+(BRN?BRN.docs.length+' documentos troceados en '+BRN.chunks.length+' secciones, con '+BRN.links.length+' enlaces. Generado el '+BRN.built.split('-').reverse().join('/')+'.':'no se ha podido cargar; los agentes usan solo el resumen fijo.')+' Antes de trabajar, cada agente recibe las secciones que mejor encajan con su encargo. Los cuadrados de colores de abajo son entregas.</p>'+
       (BRN?'<p class="sec">Buscar en el cerebro</p><input type="text" id="bq" placeholder="Lo mismo que harían los agentes: escribe un tema" value="'+esc(qtxt)+'">'+(qtxt?'<div style="margin-top:8px">'+(res.map(function(i){return '<button type="button" class="tag lnk" data-ch="'+i+'">'+esc(refLabel(i))+'</button>'}).join('')||'<p class="hint">Nada encaja.</p>')+'</div>':''):'')+
-      grafoPanel()+'<p class="sec">Leyenda</p><p><span class="tag"><i class="lg" style="background:var(--ink)"></i>Raíz</span><span class="tag"><i class="lg" style="background:var(--accent)"></i>docs/</span><span class="tag"><i class="lg" style="background:var(--wine)"></i>Atlas</span><span class="tag"><i class="lg" style="background:var(--ochre)"></i>Fuentes</span><span class="tag"><i class="lg" style="background:var(--ink-muted)"></i>Otros</span></p><p class="hint">El cerebro se regenera desde el repositorio con <code>python3 tools/brain_build.py oficina/brain.json</code>. Lo que hace la oficina llega a GitHub con el volcado de cada noche (D-017).</p>';
+      grafoPanel()+'<p class="sec">Leyenda</p><p><span class="tag"><i class="lg" style="background:var(--ink)"></i>Raíz</span><span class="tag"><i class="lg" style="background:var(--accent)"></i>docs/</span><span class="tag"><i class="lg" style="background:var(--wine)"></i>Atlas</span><span class="tag"><i class="lg" style="background:var(--ochre)"></i>Fuentes</span><span class="tag"><i class="lg" style="background:var(--ink-muted)"></i>Otros</span></p><p class="hint">Se pone al día cada vez que se publica la oficina. No están los documentos que son solo de los socios, y lo que se hace aquí no se copia solo a GitHub.</p>';
     }
     var f=q('full');
-    f.innerHTML='<div class="dh"><div><h2>Cerebro</h2><small>'+DOCS.length+' documentos que leen los agentes antes de trabajar. Pasa por encima de uno para ver con qué se enlaza.</small></div><div class="spacer"></div><button class="btn" id="bMemB" type="button">Memoria ('+memList().length+')</button><button class="btn x" id="cx" type="button">Cerrar</button></div><div class="brainview"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa de documentos del repositorio">'+o+'</svg><div class="brainside">'+side+'</div></div>';
+    f.innerHTML='<div class="dh"><div><h2>Cerebro</h2><small>'+DOCS.length+' documentos que leen los agentes antes de trabajar. Pulsa uno para leerlo y ver con qué se enlaza.</small></div><div class="spacer"></div><button class="btn" id="bMemB" type="button">Memoria ('+memList().length+')</button><button class="btn x" id="cx" type="button">Cerrar</button></div><div class="brainview"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa de documentos del repositorio">'+o+'</svg><div class="brainside">'+side+'</div></div>';
     if(q('bMemB'))q('bMemB').onclick=openMemory;
-    f.querySelectorAll('[data-n]').forEach(function(g){g.onclick=function(){if(!BRN)return;sel=sel===g.dataset.n?null:g.dataset.n;openChunk=null;draw()};g.onkeydown=function(e){if(e.key==='Enter')g.onclick()};g.onmouseenter=function(){hov=g.dataset.n;draw()};g.onmouseleave=function(){hov=null;draw()}});
-    f.querySelectorAll('[data-tk]').forEach(function(g){g.onclick=function(){openTask(g.dataset.tk)}});
+    var enciende=function(id){var cerca={};if(id)LINKS.forEach(function(l){if(l[0]===id)cerca[l[1]]=1;if(l[1]===id)cerca[l[0]]=1});
+      f.querySelector('.lineas').innerHTML=lineas(id);f.querySelector('.cartel').innerHTML=id?cartel(id):'';
+      f.querySelectorAll('[data-n]').forEach(function(g){var c=g.firstChild,on=g.dataset.n===id,near=cerca[g.dataset.n];c.setAttribute('r',on?R0+3:near?R0+1.5:R0);c.setAttribute('fill',on||near?'var(--accent)':c.dataset.c);c.setAttribute('opacity',id&&!on&&!near?.3:1)})};
+    enciende(sel);
+    f.querySelectorAll('[data-n]').forEach(function(g){g.onclick=function(){if(!BRN)return;sel=sel===g.dataset.n?null:g.dataset.n;openChunk=null;draw()};g.onmouseenter=function(){enciende(g.dataset.n)};g.onmouseleave=function(){enciende(sel)}});
+    f.querySelectorAll('[data-tk]').forEach(function(g){g.onclick=function(){openTask(g.dataset.tk)};g.onkeydown=function(e){if(e.key==='Enter')g.onclick()}});
     f.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){openTask(b.dataset.t)}});
     f.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){sel=b.dataset.go;openChunk=null;draw()}});
     f.querySelectorAll('[data-ch]').forEach(function(b){b.onclick=function(){openChunk=+b.dataset.ch;sel=BRN.chunks[openChunk].d;draw()}});
@@ -2099,7 +2114,7 @@ function openBrain(opt){
     if(q('bq')){q('bq').onkeydown=function(e){if(e.key==='Enter'){qtxt=q('bq').value.trim();draw();setTimeout(function(){var x=q('bq');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},0)}}}
   };
   openFull('',null);draw();
-  if(hov===null&&q('bq')&&innerWidth>900)q('bq').focus();
+  if(q('bq')&&innerWidth>900)q('bq').focus();
 }
 
 // ---------- Decisiones ----------
@@ -2623,7 +2638,7 @@ function openClients(){
     var by={};projList().forEach(function(p){var k=String(p.client||'').trim()||'Interno (Esclusa)';(by[k]=by[k]||[]).push(p)});
     var K=Object.keys(by).sort(function(a,b){return a==='Interno (Esclusa)'?1:b==='Interno (Esclusa)'?-1:a.localeCompare(b,'es')});
     var h='<div class="dh"><div><h2>Clientes</h2><small>Cada cliente con sus proyectos, encargos y entregables. Hasta el 15 de febrero todos son inventados.</small></div><div class="spacer"></div><button class="btn p" type="button" id="clNew">Nuevo proyecto</button><button class="btn x" id="cx" type="button">Cerrar</button></div>';
-    if(!K.length)h+='<div class="empty"><b>Todavía no hay clientes.</b><p>Un cliente aparece aquí en cuanto un proyecto lo nombra en el campo Cliente. La ficha completa de cliente llega con la tarea B3.</p></div>';
+    if(!K.length)h+='<div class="empty"><b>Todavía no hay clientes.</b><p>Un cliente aparece aquí en cuanto un proyecto lo nombra en el campo Cliente.</p></div>';
     h+='<div class="clg">'+K.map(function(k){var P=by[k],T=[],D=0,last='';P.forEach(function(p){T=T.concat(projTasks(p.id));D+=series(p.id).length;if((p.created||'')>last)last=p.created||''});T.forEach(function(t){var x=t.done||t.created||'';if(x>last)last=x});
       var w=T.filter(function(t){return t.status==='aprob'||t.status==='preg'}).length,sect=P.map(function(p){return SECT[p.sector]}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i});
       return '<div class="clc"><h3>'+esc(k)+'</h3><small class="hint">'+(sect.length?esc(sect.join(' · ')):'Sin sector')+(last?' · último movimiento '+esc(fmt(last)):'')+'</small><div class="m"><span><b>'+P.length+'</b>proyectos</span><span><b>'+T.length+'</b>encargos</span><span><b>'+D+'</b>entregables</span><span><b'+(w?' style="color:var(--warn)"':'')+'>'+w+'</b>te esperan</span></div>'+P.map(function(p){return '<button type="button" class="tag lnk" data-cp="'+esc(p.id)+'">'+esc(p.name)+'</button>'}).join(' ')+'</div>'}).join('')+'</div>';

@@ -131,3 +131,13 @@ def test_la_oficina_no_propone_un_numero_de_decision_ya_usado(tmp_path):
     registro = re.findall(r"^## D-(\d{3})", (RAIZ / "DECISIONS.md").read_text(encoding="utf-8"), re.M)
     assert b["ultima_decision"] == max(map(int, registro))
     assert "BRN.ultima_decision" in HTML[HTML.index("function nextDecId()"):][:120]
+
+
+@con_node
+def test_lo_que_leyo_un_encargo_no_cambia_con_el_cerebro():
+    """R8: se guardaba la posición; al publicar otro cerebro, el encargo decía haber leído otros documentos."""
+    codigo = HTML[HTML.index("var REFIX=null"):HTML.index("function audOf(id)")]
+    guion = "var DOCMAP={a:{p:'docs/a.md'}},BRN={chunks:[{d:'a',h:'Nueva'},{d:'a',h:'Una'}]};" + codigo + """
+    var t={read:[0,7],leido:['docs/a.md › Una','docs/ya-no-esta.md › Dos']};
+    console.log(JSON.stringify([leidos(t),leidos({read:[0,1]}),nLeidos({read:[0,1]})]))"""
+    assert _node(guion) == [[{"n": "docs/a.md › Una", "i": 1}, {"n": "docs/ya-no-esta.md › Dos", "i": -1}], [], 2]

@@ -10,26 +10,27 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (116 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (119 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · claude/habilidades · Habilidades de los agentes y Jefe comercial]] (115 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Registro de fuentes y Esclusa · empresa-IA]] (105 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (98 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (93 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (80 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (74 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (60 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos]] (53 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (51 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · negocio/comercial · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar]] (49 nodos)
-- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (46 nodos)
+- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (44 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/sectores · Coordinación sectorial y seguros y Legal y privacidad]] (43 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos]] (32 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · claude/habilidades · CEO digital y CEO digital]] (18 nodos)
 - [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (14 nodos)
 - [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (12 nodos)
+- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · negocio/_texto · hoja-taller.pdf y hoja-peluqueria.pdf]] (4 nodos)
 
 ## Nodos centrales
 
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 303 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 304 vecinos
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 290 vecinos
 - [[DECISIONS|Registro de decisiones]] · 227 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · 125 vecinos

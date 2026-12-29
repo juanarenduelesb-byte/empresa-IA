@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 116
-cohesion: 0.12
+miembros: 119
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-116 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+119 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -24,9 +24,9 @@ tags:
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
+- [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
-- [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
@@ -43,15 +43,15 @@ tags:
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
-- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
+- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[servicios/oficios/reformas/README|Reformas]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
@@ -68,12 +68,12 @@ tags:
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
-- [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[servicios/empresas-y-autonomos/gestion/normativa|Normativa de Gestión]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
+- [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
-- … y 33 más
+- … y 35 más
 
 ## Decisiones
 
@@ -87,10 +87,11 @@ tags:
 - [[knowledge/grafo/decisiones/D-054|D-054 · Hostelería como familia nueva y su lugar en el orden]]
 - [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
 - [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
-- [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
+- [[knowledge/grafo/decisiones/D-053|D-053 · Servicios a medida como familia propia]]
 - [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
+- [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
-- [[knowledge/grafo/decisiones/D-063|D-063 · Lo que se pide se entrega hecho: Calidad mejora, no frena]]
+- [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
 - [[knowledge/grafo/decisiones/D-068|D-068 · El paquete instalable: una carpeta con su propio Python]]
 

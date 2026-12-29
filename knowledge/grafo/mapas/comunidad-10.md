@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 46
-cohesion: 0.22
+miembros: 44
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
@@ -25,8 +25,8 @@ tags:
 - [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
 - [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
 - [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
-- [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
 - [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
+- [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
 - [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
 - [[docs/atlas/README|Atlas de diagramas]]
 - [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
@@ -51,11 +51,9 @@ tags:
 - [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
-- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
 - [[knowledge/README|Conocimiento]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
-- [[tools/panel/README|Página del panel de control]]

@@ -70,3 +70,43 @@ def test_lo_que_hace_falta_para_seguir_se_guarda():
     campos = re.search(r"tasks:\{t:'([^']*)'.*?n:'([^']*)'", HTML)
     assert {"de", "para", "extra", "avance", "fallo", "reintento", "parado", "rutina"} <= set(campos[1].split())
     assert "intentos" in campos[2].split()
+
+
+@con_node
+def test_lo_programado_y_los_videos_no_los_escribe_un_agente():
+    """Repaso R5 (29/12): después de contestar una pregunta del CEO se hacía al momento lo programado para otro día, y
+    un vídeo salía como documento. La regla es una sola función, y la usan los dos caminos."""
+    funciones = [re.search(rf"^function {n}\(.*?^}}" if n == "destino" else rf"^function {n}\(.*$", HTML, re.S | re.M
+                           if n == "destino" else re.M)[0] for n in ("pideMedia", "pideObra", "destino")]
+    guion = "\n".join(funciones) + """
+    var norm = s => s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''), lg = () => {}, fmt = x => x;
+    var ag = () => ({dep: 'ing'}), D = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+    console.log(JSON.stringify(D.map(t => [destino(t, t.text), t.status, t.tipo || ''])));"""
+    casos = [{"text": "Hazme un vídeo inventado", "status": "preg"},
+             {"text": "Hazme una automatización para las facturas", "status": "preg"},
+             {"text": "Haz un informe", "status": "preg", "when": "2999-01-01T09:00:00Z"},
+             {"text": "Haz un informe", "status": "preg", "when": "2020-01-01T09:00:00Z"},
+             {"text": "Haz un informe", "status": "preg"}]
+    r = subprocess.run(["node", "-e", guion], input=json.dumps(casos), capture_output=True, text=True, check=True,
+                       timeout=60)
+    assert json.loads(r.stdout) == [[True, "cola", "media"], [True, "cola", "taller"], [True, "prog", ""],
+                                    [False, "preg", ""], [False, "preg", ""]]
+    assert HTML.count("destino(t,") == 3  # la función, el encargo nuevo y la respuesta a la pregunta
+
+
+def test_un_encargo_borrado_no_se_vuelve_a_escribir():
+    """Repaso R5: si se borraba mientras Calidad lo leía, volvía vacío y con un aviso de estado desconocido."""
+    cuerpo = re.search(r"^async function put\(.*?^}", HTML, re.S | re.M)[0]
+    assert cuerpo.index("if(col==='tasks'&&!obj.id)return false") < cuerpo.index("S[col][id]=obj")
+
+
+def test_ningun_boton_comparte_identificador_con_la_pagina():
+    """Repaso R5: «Proponer como decisión» se llamaba igual que «Decisiones» del menú. No hacía nada y, después de abrir
+    una entrega, el menú proponía decisiones en vez de enseñarlas."""
+    fija, codigo = HTML.split("<script>", 1) if HTML.count("<script>") == 1 else (
+        re.sub(r"<script\b.*?</script>", "", HTML, flags=re.S), "\n".join(re.findall(r"<script\b.*?</script>", HTML,
+                                                                                     re.S)))
+    ids = lambda t: re.findall(r'\bid="([A-Za-z][\w-]*)"', t)  # noqa: E731
+    fijos = ids(fija)
+    assert len(fijos) > 50 and len(fijos) == len(set(fijos))
+    assert not set(fijos) & set(ids(codigo))

@@ -61,9 +61,13 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - **Tres intentos.** Un fallo espera 2 y 10 minutos; el límite de uso, 30 minutos y 2 horas. Después queda parado, en «Te esperan», con el motivo y «Volver a intentarlo».
   - **Sigue donde estaba:** no repite lo ya escrito ni las piezas del equipo ya hechas, y conserva la corrección que se pidió (`avance`, `extra`).
   - **Solo se retoma solo lo que pidió quien tiene la oficina abierta** (`de`): lo de otra persona gastaría su Claude. Eso, y lo que lleve más de siete días, sale en Inicio, en «Parados», con un botón. No es una barrera de seguridad: quien puede escribir en la base puede escribir también ese campo.
+  - **Lo que pide un socio se guarda antes de llamar a Claude (R5):** una corrección o una respuesta no se pierde al cerrar la página (`aMedias`). Si dos personas escriben a la vez sobre el mismo encargo, la segunda recibe un aviso y conserva su texto (`siLibre`).
+  - **Contestar una pregunta no se salta el camino (R5):** lo programado espera a su hora, y los vídeos y lo que hay que construir van a su tarea (`destino`).
+  - **«Parar y borrar» (R5):** quien pidió un encargo puede pararlo mientras se hace. Borrar pide confirmación, se lleva las piezas del equipo y lo que llegue después no lo resucita. Los encargos de un plan se paran pausando el plan.
   - Lo de fuera (`ext`) no se toca. Sin permiso para usar Claude, el encargo espera; ya no se entrega el texto de demostración como si estuviera hecho.
   - Pruebas: `node tools/ensayo_oficina.mjs` (Claude simulado que se corta, falla y llega al límite, con varias páginas a la vez) y `tests/test_oficina_retomar.py`.
 - **Recorrido de pantallas (OF2):** `node tools/recorrido_oficina.mjs [carpeta]` abre cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, y avisa de errores, textos rotos y lo que se sale. Con `DATOS` y `CEREBRO` se hace con una copia de los datos de verdad, que no se guarda en el repositorio.
+- **Botón a botón (R5):** `node tools/botones_oficina.mjs [ancho]` pulsa cada botón de cada pantalla y avisa de los que no hacen nada o dan error. Lo que genera la página no puede llevar un `id` que ya exista en ella: lo comprueba `tests/test_oficina_retomar.py`.
 - **Flujo visible** de cada encargo, en los once pasos de `docs/03`.
 - **Decisiones (D):** registro del repositorio, pendientes con días restantes, propuestas redactadas por el agente Registro de decisiones, y aceptar, descartar o copiar en formato `DECISIONS.md`.
 - **Enseñar a los agentes:**

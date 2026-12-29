@@ -18,12 +18,13 @@ export class Oficina {
   constructor() { this.base = {}; this.turnos = {}; this.paginas = []; this.llamadas = []; this.modo = () => null; this.errores = []; this.vuelo = 0; }
   col(c) { return this.base[c] ||= {}; }
   async reparte(c) { const d = Object.entries(this.col(c)); for (const p of this.paginas) if (!p.isClosed()) await p.evaluate(([c, d]) => window.__llega && window.__llega(c, d), [c, d]).catch(() => {}); }
-  // Qué contesta el Claude simulado. `modo` puede devolver un código de error, 'cuelga' o un texto distinto.
+  // Qué contesta el Claude simulado. `modo` puede devolver un código de error, 'cuelga' o { v: otra respuesta }.
   async claude(p, quien) {
     const clase = /Recibes un encargo de un socio/.test(p) ? 'ceo' : /Revisas la entrega para MEJORARLA/.test(p) ? 'calidad' : /convertir tu entrega en el archivo|Has preparado este archivo/.test(p) ? 'archivo'
       : /bibliotecario/.test(p) ? 'leccion' : /Reparte este encargo/.test(p) ? 'reparto' : /Une estas piezas/.test(p) ? 'une' : /corrección puntual de esta entrega/.test(p) ? 'tipo' : 'trabajo';
     const n = this.llamadas.push({ clase, quien, p }), m = await this.modo(clase, n, p, quien);
     if (m === 'cuelga') return new Promise(() => {});
+    if (m && m.v) return m;
     if (m) return { error: m };
     if (clase === 'ceo') return { v: { titulo: 'Informe inventado', objetivo: 'Tenerlo', confirmado: [], inferido: [], desconocido: [], proceso: '', riesgo: 'bajo', decision: 'CONTINUAR', motivo: 'Encaja', pregunta: '', agente: 'pmo', criterio: 'Que esté', formato: 'docx', sector: '', reutiliza: '' } };
     if (clase === 'calidad') return { v: { puntos: { criterio: 5, completo: 5, veracidad: 5, coherencia: 5, nivel: 5, forma: 5 }, problemas: [], nota: 'Bien' } };

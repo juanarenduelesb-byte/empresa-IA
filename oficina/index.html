@@ -219,7 +219,7 @@ textarea{resize:vertical;min-height:70px}
 .flow li span{color:var(--ink-muted);font-size:12.5px}
 .flow li.ok::before{background:var(--good)}.flow li.cur::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-tint)}
 .flow li.warn::before{background:var(--warn)}.flow li.stop::before{background:var(--crit)}
-.flow li.skip::before{background:var(--paper);border:2px dashed var(--hairline)}.flow li.skip b,.flow li.pend b{color:var(--ink-muted);font-weight:500}
+.flow li.skip::before{background:var(--paper);border:2px solid var(--hairline)}.flow li.skip b,.flow li.pend b{color:var(--ink-muted);font-weight:500}
 .callout{border-radius:14px;padding:10px 12px;margin-bottom:10px;background:var(--warn-tint)}
 .callout p{margin:4px 0 8px}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink-muted);margin:8px 0}
@@ -642,6 +642,7 @@ function lsSave(){if(S.db)return;try{var o={};COLS.forEach(function(c){o[c]=S[c]
 var writing={};
 function clone(o){return JSON.parse(JSON.stringify(o||{}))}
 async function put(col,id,obj){
+  if(col==='tasks'&&!obj.id)return false; // lo han borrado mientras se trabajaba en él: escribirlo lo resucitaría vacío (R5)
   if(col==='tasks'&&S.tasks[id]&&S.tasks[id].api&&!obj.api)obj.api=S.tasks[id].api;
   if(col==='tasks'&&!obj.piece){var prev=S.tasks[id];
     if(obj.status==='aprob'&&!(prev&&prev.status==='aprob'&&prev.aprobDesde)){obj.aprobDesde=now();obj.caduca=(obj.api&&obj.api.aprobacion&&obj.api.caduca)||new Date(Date.now()+APROB_CADUCA_H*36e5).toISOString();delete obj.pospuesto}
@@ -658,6 +659,7 @@ async function put(col,id,obj){
   writing[key]=p;await p;delete writing[key];return bien;
 }
 async function del(col,id){
+  if(col==='tasks')Object.values(S.tasks).forEach(function(x){if(x.piece&&x.parent===id)del('tasks',x.id)}); // las piezas del equipo se van con su encargo
   delete S[col][id];render();
   if(!S.db){lsSave();return}
   try{await S.db.collection(col).doc(id).delete()}catch(e){}
@@ -1124,12 +1126,21 @@ async function encamina(id,sigueI){
   if(r.decision==='RECHAZAR'){t.status='rech';return fuera()}
   if(r.decision==='PREGUNTAR'){t.status='preg';return fuera()}
   if(r.decision==='DERIVAR'){t.derivar=1;lg(t,'Lo hacemos y lo dejamos listo para que lo mire un profesional de fuera. '+(r.motivo||''))}
-  if(!pideMedia(text)&&pideObra(text)){t.ext='produccion';t.tipo='taller';t.agent=r.agente;t.dep=ag(r.agente).dep;t.status='cola';t.paso='En la cola del taller';lg(t,'Hay que construirlo: pasa al taller, que lo programa, lo prueba y lo deja en Archivos, en «Automatizaciones y programas», con sus instrucciones');return fuera()}
-  if(pideMedia(text)){t.ext='produccion';t.tipo='media';t.agent=r.agente;t.dep='com';t.status='cola';t.paso='Se monta el domingo por la noche';lg(t,'Es un vídeo o una imagen: se monta en la tanda semanal del domingo por la noche y queda programado en Comercial, en Redes');return fuera()}
-  if(t.when&&new Date(t.when)>new Date()){t.status='prog';lg(t,'Programado para el '+fmt(t.when));return fuera()}
+  if(destino(t,text))return fuera();
   if(sigueI)t.intentos=Math.max(0,(t.intentos||1)-1); // run lo vuelve a contar
   await put('tasks',id,t);run(id,null,sigueI);return id;
 }
+// Lo que no hace un agente ahora mismo: lo que hay que construir, los vídeos y lo programado. También después de una pregunta (R5).
+function destino(t,text){
+  if(!pideMedia(text)&&pideObra(text)){t.ext='produccion';t.tipo='taller';t.dep=ag(t.agent).dep;t.status='cola';t.paso='En la cola del taller';lg(t,'Hay que construirlo: pasa al taller, que lo programa, lo prueba y lo deja en Archivos, en «Automatizaciones y programas», con sus instrucciones');return true}
+  if(pideMedia(text)){t.ext='produccion';t.tipo='media';t.dep='com';t.status='cola';t.paso='Se monta el domingo por la noche';lg(t,'Es un vídeo o una imagen: se monta en la tanda semanal del domingo por la noche y queda programado en Comercial, en Redes');return true}
+  if(t.when&&new Date(t.when)>new Date()){t.status='prog';lg(t,'Programado para el '+fmt(t.when));return true}
+  return false;
+}
+// Lo que pide un socio se guarda antes de llamar a nadie: si la página se cierra o el encargo lo tiene otra, se retoma con ello (R5).
+function aMedias(t,extra){t.status='marcha';t.de=yo();t.intentos=0;t.avance='';t.extra=extra||'';t.reintento='';t.fallo='';INFLIGHT[t.id]=Date.now();return put('tasks',t.id,t)}
+// Dos personas corrigen o contestan a la vez: la segunda no pisa a la primera ni pierde lo que ha escrito (R5).
+async function siLibre(id,f){if(await pideTurno(id)===false){toast('Alguien está con este encargo ahora mismo. Lo que has escrito sigue aquí: envíalo cuando termine.');return}f()}
 async function run(id,extra,retomado){
   if(CORRE[id])return;
   if(!S.tasks[id]||S.tasks[id].ext){delete INFLIGHT[id];return}
@@ -1242,7 +1253,7 @@ async function teamWork(t,lead,extra,brain){
         chatPush(mate.id,{role:'assistant',content:'**Pieza para '+lead.n+'**\n\n'+x,task:t.id});
         goBrain(mate.id,lead.id);
         if(mate.id!==lead.id){var pc_=msgStart(mate.id,lead.id,'Entrega su pieza',t.id);msgLine(pc_,mate.id,'Mi pieza: '+x);nn.forEach(function(n){msgLine(pc_,mate.id,'@'+n.to+': '+n.txt)});msgEnd(pc_)}
-        return '### '+mate.n+'\n'+sinPie(x).t});
+        return '### '+mate.n+'\n'+sinPie(x).t}).finally(function(){delete S.working[p.agente]}); // si falla, el compañero queda libre (R5)
     }));
     tt=clone(S.tasks[t.id]);tt.notes=notes;await put('tasks',t.id,tt);
   }
@@ -1266,27 +1277,32 @@ async function meetingWork(t,brain){
   return acta+'\n\n---\n\n## Lo que dijo cada uno\n\n### '+a.n+'\n'+va+'\n\n### '+b.n+'\n'+vb;
 }
 async function revise(id,txt){
-  var t=clone(S.tasks[id]),a=ag(t.agent),kind={tipo:'puntual'};
-  if(S.sample){try{kind=await S.sample.json('Un socio ha pedido esta corrección a '+a.n+' ('+a.r+') sobre una entrega: "'+txt+'". ¿Es una corrección puntual de esta entrega o una regla que debería aplicar siempre en su trabajo? Responde SOLO JSON: {"tipo":"regla"|"puntual","regla":"si es regla, redáctala como instrucción breve y general"}',{modelTier:'quick'})||kind}catch(e){}}
+  var t=clone(S.tasks[id]),a=ag(t.agent),kind={tipo:'puntual'};if(!t.id||CORRE[id]){if(!CORRE[id])dejaTurno(id);return}
+  var extra='BORRADOR ANTERIOR:\n'+(t.result||'').slice(0,14000)+'\n\nCORRECCIÓN DEL SOCIO: '+txt+'\nRehaz el entregable aplicando la corrección.';
+  lg(t,'Revisión pedida: '+txt);await aMedias(t,extra);
+  if(S.sample){try{kind=await conTope(S.sample.json('Un socio ha pedido esta corrección a '+a.n+' ('+a.r+') sobre una entrega: "'+txt+'". ¿Es una corrección puntual de esta entrega o una regla que debería aplicar siempre en su trabajo? Responde SOLO JSON: {"tipo":"regla"|"puntual","regla":"si es regla, redáctala como instrucción breve y general"}',{modelTier:'quick'}),3e4)||kind}catch(e){}}
   else if(/siempre|nunca|todas? las|cada vez|en general/i.test(txt))kind={tipo:'regla',regla:txt};
   var R=clone(S.rules[a.id]||{agent:a.id});R.agent=a.id;R.list=R.list||[];R.once=R.once||[];
   if(kind.tipo==='regla'){var rr=(kind.regla||txt).trim();if(R.list.indexOf(rr)<0)R.list.push(rr)}else R.once=R.once.concat([{t:now(),task:id,txt:txt}]).slice(-20);
   R.updated=now();await put('rules',a.id,R);
   remember({kind:'correccion',title:'Corrección a '+a.n+': '+txt.slice(0,60),text:'Encargo «'+t.title+'». El socio pidió: '+txt+(kind.tipo==='regla'?' (guardada como regla fija)':''),task:id,project:t.project,agent:a.id});
-  lg(t,'Revisión pedida: '+txt+(kind.tipo==='regla'?' · guardada como regla fija':' · corrección puntual'));await put('tasks',id,t);
+  t=clone(S.tasks[id]);if(t.id&&!CORRE[id]){lg(t,kind.tipo==='regla'?'Guardada como regla fija de '+a.n:'Es una corrección puntual');await put('tasks',id,t)}
   toast(kind.tipo==='regla'?'Guardado como regla fija de '+a.n+'. Rehaciendo la entrega.':'Revisión encargada a '+a.n);
-  run(id,'BORRADOR ANTERIOR:\n'+(t.result||'').slice(0,14000)+'\n\nCORRECCIÓN DEL SOCIO: '+txt+'\nRehaz el entregable aplicando la corrección.');
+  run(id,extra);
 }
 async function answer(id,txt){
   var t=clone(S.tasks[id]);
   // N3d: si la pregunta venía de un cambio hecho fuera de esta oficina, responder es la decisión de una persona de seguir.
   // Va antes que el atasco en Calidad (repaso del 29/11): si no, un encargo atascado que otra oficina movía no salía nunca de la pregunta.
   if(t.externo){lg(t,'El socio responde al cambio hecho fuera de esta oficina ('+t.externo+')');delete t.externo}
-  if(t.qaBlocked){t.question='';t.qaBlocked=0;lg(t,'Instrucciones del socio tras el atasco en Calidad: '+txt);await put('tasks',id,t);
+  if(t.qaBlocked){t.question='';t.qaBlocked=0;lg(t,'Instrucciones del socio tras el atasco en Calidad: '+txt);
+    var pide='CALIDAD NO DABA POR BUENA TU ENTREGA. Problemas pendientes: '+qaTxt(t.qa||{})+'\nINSTRUCCIONES DEL SOCIO: '+txt+'\nRehaz la entrega completa aplicándolas.\n\nBORRADOR ANTERIOR:\n'+String(t.result||'').slice(0,14000);await aMedias(t,pide);
     remember({kind:'correccion',title:'Atasco en Calidad: '+t.title,text:'Calidad no lo daba por bueno ('+qaTxt(t.qa||{})+'). El socio indicó: '+txt,task:id,project:t.project,agent:t.agent});
-    run(id,'CALIDAD NO DABA POR BUENA TU ENTREGA. Problemas pendientes: '+qaTxt(t.qa||{})+'\nINSTRUCCIONES DEL SOCIO: '+txt+'\nRehaz la entrega completa aplicándolas.\n\nBORRADOR ANTERIOR:\n'+String(t.result||'').slice(0,14000));return}
+    run(id,pide);return}
+  var fuera=t.decision==='PREGUNTAR'&&destino(t,t.text);
   t.text=t.text+'\n\nRespuesta del socio a la pregunta del CEO ('+(t.question||'')+'): '+txt;t.question='';t.decision='CONTINUAR';
-  lg(t,'Respuesta del socio: '+txt);await put('tasks',id,t);run(id);
+  lg(t,'Respuesta del socio: '+txt);if(fuera){await put('tasks',id,t);dejaTurno(id);return}
+  await aMedias(t);run(id);
 }
 function chatPush(id,m){var c=clone(S.chats[id]||{list:[]});c.list=(c.list||[]).concat([{role:m.role,content:String(m.content).slice(0,8000),task:m.task||'',t:now()}]).slice(-30);put('chats',id,c)}
 function chatList(id){return (S.chats[id]&&S.chats[id].list)||[]}
@@ -1302,12 +1318,13 @@ function decAll(){
 function nextDecId(){var max=0;decAll().forEach(function(d){var n=+String(d.id).replace(/\D/g,'');if(n>max)max=n});return 'D-'+String(max+1).padStart(3,'0')}
 function pendDate(s){var m=String(s).match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null}
 async function proposeDecision(src){
-  var a=ag('dec'),id=nextDecId(),d;
+  var a=ag('dec'),id,d;
   S.working.dec=1;render();
   try{
     if(S.sample){var br=brainFor(src.text,4,5000);d=await S.sample.json(agentContext(a,br)+'\n\nRedacta una entrada para DECISIONS.md a partir de esto. Si no está decidido, es una propuesta. No inventes motivos que no aparezcan.\n\n"""'+String(src.text).slice(0,9000)+'"""\n\nResponde SOLO JSON: {"titulo":"…","decision":"…","motivo":"…","impacto":"…"}',{modelTier:'quick'})}
     else d={titulo:src.title||String(src.text).slice(0,60),decision:String(src.text).slice(0,300),motivo:'[POR CONFIRMAR]',impacto:'[POR CONFIRMAR]'};
   }catch(e){toast('No se ha podido redactar la propuesta.');return}finally{delete S.working.dec;render()}
+  id=nextDecId(); // al guardar, no al pedirla: dos propuestas a la vez se llevaban el mismo número (R5)
   await put('decisions',id,{id:id,t:d.titulo||'Propuesta',fecha:iso(new Date()),decision:d.decision||'',motivo:d.motivo||'',impacto:d.impacto||'',estado:'propuesta',task:src.task||'',src:'oficina',by:a.n});
   toast(id+' propuesta: falta que la aceptéis');openDecisions(id);
 }
@@ -1495,7 +1512,7 @@ function applyCam(){document.getElementById('cam').setAttribute('transform','tra
   ov.querySelectorAll('[data-wx]').forEach(function(e){e.style.left=(cam.x+e.dataset.wx*cam.z)+'px';e.style.top=(cam.y+e.dataset.wy*cam.z)+'px'})}
 function zoomAt(f,px,py){var z=Math.max(Math.min(.35,cam.z),Math.min(2.6,cam.z*f));cam.x=px-(px-cam.x)*z/cam.z;cam.y=py-(py-cam.y)*z/cam.z;cam.z=z;applyCam()}
 function showTip(id){var a=ag(id),d=dep(a.dep),st=agentState(id),t=document.getElementById('tip');
-  var n=Object.values(S.tasks).filter(function(x){return x.agent===id}),act=n.filter(function(x){return x.status==='marcha'})[0];
+  var n=Object.values(S.tasks).filter(function(x){return x.agent===id}),act=n.filter(function(x){return x.status==='marcha'&&piezaViva(x)})[0];
   t.innerHTML='<b>'+esc(a.n)+'</b><br>'+esc(a.r)+' · '+esc(d.n)+(a.lead?' · jefe':'')+'<br>'+(st==='work'?'Trabajando'+(act?': '+esc(act.title):''):st==='wait'?'Tiene algo que espera tu OK o una respuesta':'Libre')+' · '+n.length+' encargo'+(n.length===1?'':'s');
   var s=SEAT[id],g=P(s.px,s.py,PH),sc=document.getElementById('scene');
   var x=cam.x+g[0]*cam.z,y=cam.y+(g[1]-40)*cam.z;t.style.left=Math.min(sc.clientWidth-250,Math.max(8,x-110))+'px';t.style.top=Math.max(8,y-80)+'px';t.classList.add('on')}
@@ -1520,7 +1537,9 @@ function msgStart(from,to,reason,task,sim){if(!ag(from)||!ag(to)||from===to)retu
   if(O3)O3.message({conv:id,from:from,to:to,reason:reason});return id}
 function msgLine(id,from,text){var c=id&&S.conv[id];if(!c||!text)return;c.lines.push({from:from,text:String(text),t:Date.now()});if(O3)O3.refreshConversation()}
 function msgEnd(id){var c=id&&S.conv[id];if(!c)return;c.open=false;if(!c.sim){var cc=clone(c);cc.lines=cc.lines.map(function(l){return {from:l.from,text:String(l.text).slice(0,6000),t:l.t}});put('convs',id,cc)}if(O3){O3.end(id);O3.refreshConversation()}}
-function curTask(id){var L=Object.values(S.tasks).filter(function(t){return t.agent===id&&/cola|marcha|revision|maqueta|aprob|preg/.test(t.status)}).sort(function(a,b){return String(b.created).localeCompare(String(a.created))});var t=L.find(function(x){return x.status==='aprob'||x.status==='preg'})||L[0];if(!t)return null;
+// La pieza de un equipo cuenta mientras su encargo sigue en marcha; si se paró, nadie está con ella.
+function piezaViva(t){return !t.piece||!!(S.tasks[t.parent]&&enCurso(S.tasks[t.parent]))}
+function curTask(id){var L=Object.values(S.tasks).filter(function(t){return t.agent===id&&piezaViva(t)&&/cola|marcha|revision|maqueta|aprob|preg/.test(t.status)}).sort(function(a,b){return String(b.created).localeCompare(String(a.created))});var t=L.find(function(x){return x.status==='aprob'||x.status==='preg'})||L[0];if(!t)return null;
   var M={cola:[1,'En cola'],marcha:[2,'Trabajando en ello'],revision:[3,'Calidad lo revisa'],maqueta:[4,'Lo maqueta'],aprob:[5,'Espera tu OK'],preg:[1,'Espera tu respuesta']}[t.status];
   return {id:t.piece&&t.parent?t.parent:t.id,title:t.title||t.text,status:t.status,step:M[0],of:5,label:t.ext&&t.paso&&t.status==='marcha'?clipT(t.paso,80):M[1]}}
 function simTalk(){var c=msgStart('admj','comj','Simulación: conciliar propuestas y facturas','',true);if(!c)return;
@@ -1627,7 +1646,7 @@ function bindRoutineBtns(root){
   root.querySelectorAll('[data-rtog]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var r=R(b.dataset.rtog);setRoutine(r,{active:!r.active})}});
   root.querySelectorAll('[data-rdel]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var r=R(b.dataset.rdel);if(confirmInline(b,'¿Borrar?'))setRoutine(r,{deleted:true})}});
 }
-function confirmInline(b,msg){if(b.dataset.armed){return true}b.dataset.armed=1;b.textContent=msg;setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent='Borrar'}},3000);return false}
+function confirmInline(b,msg){if(b.dataset.armed){return true}var era=b.textContent;b.dataset.armed=1;b.textContent=msg;setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent=era}},3000);return false}
 function card(t){var a=t.agent?ag(t.agent):null,d=a?dep(a.dep):null;
   var st=t.status==='hecha'?4:(t.status==='marcha'||t.status==='revision'||t.status==='maqueta'||t.status==='aprob'||t.status==='preg')?3:a?2:1,cl=t.status==='hecha'?' g':(t.status==='aprob'||t.status==='preg')?' w':t.status==='rech'?' c':'';
   var lab={prog:'Programado para el '+fmt(t.when),cola:a?'Asignado, en cola':'Recibido: el CEO lo está leyendo',marcha:t.team?'El equipo trabaja':'Trabajando',revision:'Calidad lo revisa',maqueta:'Maquetando el entregable',aprob:'Entregado: espera tu OK',preg:'Parado: hay una pregunta',hecha:'Entregado',rech:'Rechazado'}[t.status]||'';
@@ -1686,6 +1705,8 @@ function editApprove(id,texto,w){var t=S.tasks[id];if(!t||t.status!=='aprob')ret
   var x=clone(t);x.resultOriginal=t.result;x.result=texto;x.editadoPorSocio=now();lg(x,'Editado por un socio antes de aprobar (versión '+(x.version||1)+')');S.tasks[id]=x;
   remember({kind:'correccion',title:'Editado antes de aprobar: '+t.title,text:'Un socio corrigió la entrega antes de aprobarla. Original:\n'+String(t.result||'').slice(0,1800)+'\n---\nVersión del socio:\n'+texto.slice(0,1800),task:id,project:t.project,agent:t.agent});
   approveTask(id,(w?w+' · ':'')+'con cambios del socio')}
+// Un botón que no hace nada parece roto: si falta el texto, se dice y se lleva el cursor a su sitio (R5).
+function escrito(id){var e=q(id),v=e.value.trim();if(!v){toast('Escríbelo primero');e.focus()}return v}
 function approveTask(id,w){var t=S.tasks[id];if(!t||t.status!=='aprob')return;var x=clone(t);x.status='hecha';x.approvedVersion=x.version||1;lg(x,'Aprobado por un socio (versión '+(x.version||1)+')'+(w?': '+w:''));put('tasks',id,x);if(x.deliv&&S.deliverables[x.deliv]){var dd=clone(S.deliverables[x.deliv]);dd.status='aprobado';put('deliverables',dd.id,dd)}remember({kind:'decision',title:'Aprobado: '+t.title,text:'Un socio aprobó la entrega'+(w?'. Motivo: '+w:'.'),task:id,project:t.project,agent:t.agent})}
 function openTask(id){
   cur.task=id;var t=S.tasks[id];if(!t)return;var a=t.agent?ag(t.agent):null,d=a?dep(a.dep):null,c=t.ceo||{};
@@ -1693,13 +1714,15 @@ function openTask(id){
   if(t.status==='preg')h+='<div class="callout w"><b>'+(t.parado?'No se ha podido terminar':t.externo?'Cambiado fuera de esta oficina':t.qaBlocked?'Atascado en Calidad':'El CEO pregunta')+'</b><p style="white-space:pre-wrap">'+esc(t.question||'Necesita más información.')+'</p>'+(t.parado?'<div class="row" style="margin-top:8px"><button class="btn p" id="bRetoma" type="button">Volver a intentarlo</button><button class="btn" id="bDel" type="button">Borrar</button></div></div>':'<textarea id="ans" placeholder="Tu respuesta"></textarea><div class="row" style="margin-top:8px"><button class="btn p" id="bAns" type="button">Responder y seguir</button><button class="btn" id="bDel" type="button">Descartar</button></div></div>');
   var nc=!t.ext&&!t.parado&&!t.piece&&notaCola(t);
   if(nc)h+='<div class="callout w"><b>'+(t.reintento?'No terminó a la primera':'Está a medias')+'</b><p>'+esc(nc)+'.</p><div class="row" style="margin-top:8px"><button class="btn p" id="bRetoma" type="button">Retomar ahora</button><button class="btn" id="bDel" type="button">Borrar</button></div></div>';
+  // Un encargo del plan de un proyecto se vuelve a lanzar solo si se borra: ese se para pausando el plan.
+  if(!t.ext&&!t.piece&&!nc&&t.de===yo()&&RUNNING_ST[t.status]&&!/^pl-/.test(t.id))h+='<div class="row" style="margin:6px 0 2px"><button class="btn" id="bDel" type="button">Parar y borrar</button></div>';
   if(t.status==='aprob')h+='<div class="callout w"><b>Tu decisión</b><p class="hint">Riesgo '+esc(t.risk||'—')+(t.qa?(t.qa.cumple?' · Calidad: cumple':' · Calidad ve problemas'):'')+'. Calidad ya lo ha dado por bueno. Si apruebas, queda como válido; si rechazas, el agente lo rehace con tu motivo, vuelve a pasar Calidad y te llega otra vez. La oficina no envía nada por ti.</p><textarea id="okWhy" placeholder="Para aprobar, opcional: qué te ha gustado. Para rechazar, obligatorio: qué falla y qué esperas. El agente lo rehace con eso y lo aprende." style="width:100%;margin-bottom:8px;min-height:64px"></textarea><div class="row"><button class="btn g" id="bOk" type="button">Aprobar</button><button class="btn" id="bEd" type="button">Editar y aprobar</button><button class="btn w" id="bNo" type="button">Rechazar y rehacer</button><span class="spacer"></span><button class="btn sm" id="bPos" type="button">Posponer</button><button class="btn sm" id="bDis" type="button">Descartar</button></div><div id="edBox" hidden style="margin-top:8px"><textarea id="edTxt" style="width:100%;min-height:180px"></textarea><p class="hint" style="margin:4px 0 8px">Corrige el texto y aprueba tu versión. La original y tu corrección quedan en la memoria para que el agente aprenda.'+(t.deliv?' El archivo maquetado no cambia: si hace falta, usa «Pide un cambio».':'')+'</p><div class="row"><button class="btn g" id="bEdOk" type="button">Aprobar con mis cambios</button><button class="btn sm" id="bEdNo" type="button">Cancelar</button></div></div>'+(t.apiLectura&&t.api&&window.VariosAPI&&VariosAPI.yo()&&t.api.solicitadaPor===VariosAPI.yo()?'<p class="hint" style="margin:6px 0 0">La pediste tú: la tiene que decidir otra persona. La API no aceptará tu decisión.</p>':'')+(t.caduca?'<p class="hint" style="margin:6px 0 0">Caduca el '+esc(fmt(t.caduca))+': si nadie decide, no continúa y vuelve a Inicio.</p>':'')+(t.version>1?'<p class="hint" style="margin:6px 0 0">Versión '+esc(t.version)+'.</p>':'')+'</div>';
   if(t.ext)h+='<p class="hint"><b>'+esc(EXTN[t.ext]||'Hecho fuera de la oficina')+'.</b> '+(extNota(t)?esc(extNota(t))+'. ':'')+'Aquí ves los pasos que ha ido apuntando; para cambiarlo, pídelo en el chat.'+(/^https:\/\//.test(t.link||'')?' <a href="'+esc(t.link)+'" target="_blank" rel="noopener">Abrir el resultado</a>':'')+'</p>';
   if(t.project&&proj(t.project))h+='<p class="hint">Proyecto: <a href="#" id="tPj">'+esc(proj(t.project).name)+'</a></p>';
   var dv=t.deliv&&S.deliverables[t.deliv];
   if(dv)h+='<p class="sec">Entregable</p>'+dcard(dv)+'<div class="row" style="margin:6px 0 4px">'+dlButtons(dv)+'</div>';
   if(t.parent&&S.tasks[t.parent])h+='<p class="hint">Pieza del encargo <a href="#" data-t2="'+esc(t.parent)+'">'+esc(S.tasks[t.parent].title)+'</a>.</p>';
-  if(t.result)h+='<p class="sec">Entrega</p><div class="md deliv">'+md(t.result)+'</div>'+(t.pie?'<div class="hint" style="margin-top:8px">'+md(t.pie.split('\n').filter(Boolean).join('\n\n'))+'</div>':'')+'<div class="row" style="margin-top:8px"><button class="btn" id="bCopy" type="button">Copiar</button><button class="btn" id="bNote" type="button">Descargar nota .md</button>'+(t.piece?'':'<button class="btn" id="bDec" type="button">Proponer como decisión</button>')+'</div>';
+  if(t.result)h+='<p class="sec">Entrega</p><div class="md deliv">'+md(t.result)+'</div>'+(t.pie?'<div class="hint" style="margin-top:8px">'+md(t.pie.split('\n').filter(Boolean).join('\n\n'))+'</div>':'')+'<div class="row" style="margin-top:8px"><button class="btn" id="bCopy" type="button">Copiar</button><button class="btn" id="bNote" type="button">Descargar nota .md</button>'+(t.piece?'':'<button class="btn" id="bProp" type="button">Proponer como decisión</button>')+'</div>';
   h+='<p class="sec">Cómo ha ido</p>'+(t.ext?'<ul class="fx">'+(t.log||[]).map(function(l){return '<li><b>'+esc(fmt(l.t))+'</b> · '+esc(l.m)+'</li>'}).join('')+'</ul>':flowSteps(t));
   if(!t.piece)h+='<p class="sec">Contrato de tarea</p><div class="kv"><div>Encargo</div><div style="white-space:pre-wrap">'+esc(t.text)+'</div><div>Objetivo</div><div>'+esc(c.objetivo||'—')+'</div><div>Proceso</div><div>'+(c.proceso?esc(c.proceso+' · '+procName(c.proceso)):'—')+'</div><div>Confirmado</div><div>'+listOr(c.confirmado)+'</div><div>Inferido</div><div>'+listOr(c.inferido)+'</div><div>Desconocido</div><div>'+listOr(c.desconocido)+'</div><div>Criterio</div><div>'+esc(c.criterio||'—')+'</div><div>Riesgo</div><div>'+esc(t.risk||'—')+'</div><div>Decisión</div><div>'+esc(t.decision||'—')+(t.reason?' · '+esc(t.reason):'')+'</div></div>';
   if(t.qa){var P=t.qa.puntos;h+='<p class="sec">Calidad'+(t.qaRounds?' · '+esc(t.qaRounds)+' ronda'+(t.qaRounds>1?'s':''):'')+(t.qa.media!=null?' · nota '+fmtN(t.qa.media)+'/5':'')+'</p>'+(P?'<p class="hint">'+QA_CRIT.map(function(c){return c[0]+' '+P[c[0]]}).join(' · ')+'</p>':'')+(t.qa.nota?'<p>'+esc(t.qa.nota)+'</p>':'')+((t.qa.problemas||[]).length?listOr(t.qa.problemas.map(function(p){return typeof p==='string'?p:'['+p.gravedad+'] '+p.problema+(p.arreglo?' → '+p.arreglo:'')})):'')}
@@ -1711,7 +1734,7 @@ function openTask(id){
   if(t.pieces&&t.pieces.length)h+='<p class="sec">Piezas del equipo</p>'+t.pieces.map(function(p){return S.tasks[p]?card(S.tasks[p]):''}).join('');
   if(t.notes&&t.notes.length)h+='<p class="sec">Notas entre compañeros</p><ul>'+t.notes.map(function(n){return '<li><b>'+esc(n.from)+' → '+esc(n.to)+':</b> '+esc(n.txt)+'</li>'}).join('')+'</ul>';
   h+='<p class="sec">Historial</p><ul class="hint" style="padding-left:18px">'+(t.log||[]).map(function(l){return '<li>'+fmt(l.t)+' · '+esc(l.m)+'</li>'}).join('')+'</ul>';
-  if(t.status==='prog')h+='<div class="row"><button class="btn" id="bNow" type="button">Ejecutar ahora</button><button class="btn" id="bDel" type="button">Cancelar</button></div>';
+  if(t.status==='prog'&&!nc)h+='<div class="row"><button class="btn" id="bNow" type="button">Ejecutar ahora</button><button class="btn" id="bDel" type="button">Cancelar</button></div>';
   if(!t.ext&&t.status==='rech')h+='<div class="row"><button class="btn p" id="bRetoma" type="button">Volver a hacerlo</button><button class="btn" id="bDel" type="button">Borrar</button></div>';
   h+='</div>';
   if(t.result&&!t.ext&&!t.piece&&(t.status==='hecha'||t.status==='aprob'))h+='<div class="df"><textarea id="rev" placeholder="Pide un cambio: hazlo más corto, añade una tabla, sin tecnicismos…" style="min-height:54px"></textarea><div class="row" style="margin-top:8px"><span class="hint" style="flex:1">El CEO decide si es una corrección puntual o una regla que '+esc(a?a.n:'el agente')+' aplicará siempre.</span><button class="btn p" id="bRev" type="button">Revisar</button></div></div>';
@@ -1723,15 +1746,15 @@ function openTask(id){
   dr.querySelectorAll('[data-ref]').forEach(function(b){b.onclick=function(){openBrain({chunk:+b.dataset.ref})}});
   dr.querySelectorAll('[data-mem]').forEach(function(b){b.onclick=function(){openMemory()}});
   bindDv(dr);bindDl(dr);if(q('tPj'))q('tPj').onclick=function(e){e.preventDefault();openProject(t.project)};
-  if(q('bAns'))q('bAns').onclick=function(){var v=q('ans').value.trim();if(v){answer(id,v);closeAll()}};
-  if(q('bDel'))q('bDel').onclick=function(){del('tasks',id);closeAll()};
+  if(q('bAns'))q('bAns').onclick=function(){var v=escrito('ans');if(v)siLibre(id,function(){answer(id,v);closeAll()})};
+  if(q('bDel'))q('bDel').onclick=function(){if(!confirmInline(this,'¿Seguro? Pulsa otra vez'))return;del('tasks',id);closeAll()};
   if(q('bNow'))q('bNow').onclick=function(){if(S.sample)retoma(id,true);else toast('Hace falta Claude para hacerlo ahora.');closeAll()};
   if(q('bRetoma'))q('bRetoma').onclick=function(){retoma(id,true);closeAll()};
   if(q('bCopy'))q('bCopy').onclick=function(){navigator.clipboard.writeText(t.result).then(function(){toast('Copiado')},function(){toast('Selecciona el texto y cópialo')})};
   if(q('bNote'))q('bNote').onclick=function(){var fn=(t.done||t.created).slice(0,10)+'-'+norm(t.title).replace(/[^a-z0-9]+/g,'-').slice(0,50)+'.md',data=noteMd(t);
     if(S.dl){S.dl.save({filename:fn,data:data}).then(function(){toast('Nota guardada')},function(){toast('No se ha guardado la nota')});return}
     var b=new Blob([data],{type:'text/markdown'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)};
-  if(q('bDec'))q('bDec').onclick=function(){proposeDecision({text:t.title+'\n\n'+t.result,title:t.title,task:id})};
+  if(q('bProp'))q('bProp').onclick=function(){proposeDecision({text:t.title+'\n\n'+t.result,title:t.title,task:id})};
   var why=function(){return q('okWhy')?q('okWhy').value.trim():''};
   if(q('bOk'))q('bOk').onclick=function(){approveTask(id,why());closeAll()};
   if(q('bEd'))q('bEd').onclick=function(){q('edBox').hidden=false;q('edTxt').value=S.tasks[id].result||'';q('edTxt').focus()};
@@ -1740,7 +1763,7 @@ function openTask(id){
   if(q('bPos'))q('bPos').onclick=function(){postpone(id);closeAll()};
   if(q('bNo'))q('bNo').onclick=function(){var w=why();if(w.length<10){toast('Explica qué falla (mínimo una frase): es lo que el agente aprende para rehacerlo');q('okWhy').focus();return}rejectTask(id,w);closeDrawer()};
   if(q('bDis'))q('bDis').onclick=function(){if(!confirmInline(this,'¿Descartar del todo? Pulsa otra vez'))return;var x=clone(S.tasks[id]);x.status='rech';lg(x,'Descartado por un socio'+(why()?': '+why():''));put('tasks',id,x);remember({kind:'decision',title:'Descartado: '+t.title,text:'Un socio descartó el encargo'+(why()?'. Motivo: '+why():'.'),task:id,project:t.project,agent:t.agent});closeDrawer()};
-  if(q('bRev'))q('bRev').onclick=function(){var v=q('rev').value.trim();if(v){revise(id,v);closeAll()}};
+  if(q('bRev'))q('bRev').onclick=function(){var v=escrito('rev');if(v)siLibre(id,function(){revise(id,v);closeAll()})};
 }
 
 // ---------- Agente: conversación, ficha, aprendizaje, encargos ----------
@@ -1981,7 +2004,7 @@ function openCal(){
     bindRoutineBtns(f);
     if(q('sT')){q('sT').value=sv;q('sT').oninput=function(){q('sMas').hidden=!this.value.trim()};
       q('sR').onchange=function(){q('sRw').hidden=!q('sR').checked;q('sC').value=String(D.getDay())};
-      q('sAdd').onclick=function(){var tx=q('sT').value.trim();if(!tx)return;var hh=q('sH').value||'09:00',o={dep:q('sD').value};
+      q('sAdd').onclick=function(){var tx=escrito('sT');if(!tx)return;var hh=q('sH').value||'09:00',o={dep:q('sD').value};
         if(q('sR').checked)createRoutine({days:q('sC').value.split(',').map(Number),h:hh,task:tx},{dep:o.dep,from:calSel});
         else{var when=new Date(calSel+'T'+hh+':00');if(when<=new Date()){toast('Esa hora ya ha pasado');return}addTask(tx,{dep:o.dep,when:when.toISOString()});toast('Programado para el '+fmt(when.toISOString()))}
         q('sT').value='';draw()}}
@@ -2005,7 +2028,7 @@ function grafoPanel(){if(!GR)return '';var g=GR.g,L=function(i){return esc(g.nod
   var hu=g.huecos;h+='<details class="skd"><summary><b>Huecos</b></summary><ul class="fx"><li>Decisiones que nadie cita: '+(esc(hu.decisiones_sin_citar.join(', '))||'ninguna')+'</li><li>Documentos sin relaciones: '+hu.documentos_sin_enlaces.length+'</li><li>Procesos sin responsable: '+(esc(hu.procesos_sin_responsable.join(', '))||'ninguno')+'</li><li>Fuentes sin citar: '+(esc(hu.fuentes_sin_citar.join(', '))||'ninguna')+'</li><li>Referencias rotas: '+(esc(Object.keys(hu.referencias_rotas).join(', '))||'ninguna')+'</li></ul></details>';
   h+='<details class="skd" open><summary><b>Preguntas sugeridas</b></summary><ul class="fx">'+g.preguntas.map(function(p){return '<li>'+esc(p[0])+' <span class="hint">'+esc(p[1])+'</span></li>'}).join('')+'</ul></details>';
   return h}
-function bindGrafo(){if(!q('gGo'))return;var run=function(){GPATH.a=q('gA').value.trim();GPATH.b=q('gB').value.trim();var out=q('gOut');if(!GPATH.a||!GPATH.b){out.innerHTML='';return}
+function bindGrafo(){if(!q('gGo'))return;var run=function(){GPATH.a=q('gA').value.trim();GPATH.b=q('gB').value.trim();var out=q('gOut');if(!GPATH.a||!GPATH.b){out.innerHTML='<p class="hint">Escribe las dos cosas que quieres unir.</p>';return}
     var A=gFind(GPATH.a),B=gFind(GPATH.b);if(!A.length||!B.length){out.innerHTML='<p class="hint">No encuentro «'+esc(!A.length?GPATH.a:GPATH.b)+'».</p>';return}
     var P=gPath(A[0],B[0]);if(!P){out.innerHTML='<p class="hint">No hay camino entre '+esc(gLabel(A[0]))+' y '+esc(gLabel(B[0]))+'.</p>';return}
     var mn=Math.min.apply(null,P.map(function(x){return x[2]}));
@@ -2076,7 +2099,7 @@ function openDecisions(selId){
     if(q('dNo'))q('dNo').onclick=function(){upd({estado:'descartada'})};
     if(q('dCp'))q('dCp').onclick=function(){navigator.clipboard.writeText(decMd(S.decisions[sel])).then(function(){toast('Copiado en formato DECISIONS.md')},function(){toast('No se ha podido copiar')})};
     if(q('dDel'))q('dDel').onclick=function(){del('decisions',sel);sel=null};
-    q('dAdd').onclick=function(){var v=q('dTxt').value.trim();if(v)proposeDecision({text:v})};
+    q('dAdd').onclick=function(){var v=escrito('dTxt');if(v)proposeDecision({text:v})};
   };
   openFull('',draw);draw();
 }
@@ -2148,11 +2171,11 @@ async function remember(m){var id=m.id||('m'+uid());var e=Object.assign({id:id,c
 async function learn(id){
   var t=S.tasks[id];if(!t||t.piece||t.learned===(t.version||1))return;var a=ag(t.agent),dv=t.deliv&&S.deliverables[t.deliv];
   await remember({id:'p'+id,kind:'precedente',title:t.title,text:'Encargo: '+t.text.slice(0,700)+'\nObjetivo: '+((t.ceo&&t.ceo.objetivo)||'—')+'\nHecho por: '+(a?a.n:'—')+(t.sector?' con el experto de '+SECT[t.sector]:'')+'\nCalidad: '+(t.qa?(t.qa.cumple?'cumple':'no cumple: '+qaTxt(t.qa)):'sin revisión')+(dv?'\nEntregable: '+VE.KINDS[dv.kind].n+' «'+dv.title+'» v'+dv.version:''),task:id,project:t.project||'',agent:t.agent,sector:t.sector||''});
-  var x=clone(S.tasks[id]);x.learned=t.version||1;
+  var dicho='Guardado en la memoria como precedente';
   if(S.sample){try{var L=await S.sample.json('Eres el bibliotecario de Esclusa. De este encargo terminado, extrae lo que conviene recordar para la próxima vez que alguien haga algo parecido. Nada genérico: concreto y útil.\n\nENCARGO: '+t.text.slice(0,2500)+'\nCALIDAD: '+(t.qa?JSON.stringify(t.qa):'—')+'\nENTREGA:\n"""'+String(t.result||'').slice(0,9000)+'"""\n\nResponde SOLO JSON: {"leccion": "una o dos frases", "reutilizable": "qué se puede reutilizar tal cual", "evitar": "qué no repetir o \'\'"}',{modelTier:'quick'});
-    if(L&&L.leccion){await remember({id:'l'+id,kind:'leccion',title:'Lección: '+t.title,text:L.leccion+(L.reutilizable?'\nReutilizable: '+L.reutilizable:'')+(L.evitar?'\nEvitar: '+L.evitar:''),task:id,project:t.project||'',agent:t.agent,sector:t.sector||''});lg(x,'Guardado en la memoria: precedente y lección')}}catch(e){lg(x,'Guardado en la memoria como precedente')}}
-  else lg(x,'Guardado en la memoria como precedente');
-  await put('tasks',id,x)}
+    if(L&&L.leccion){await remember({id:'l'+id,kind:'leccion',title:'Lección: '+t.title,text:L.leccion+(L.reutilizable?'\nReutilizable: '+L.reutilizable:'')+(L.evitar?'\nEvitar: '+L.evitar:''),task:id,project:t.project||'',agent:t.agent,sector:t.sector||''});dicho='Guardado en la memoria: precedente y lección'}}catch(e){}}
+  // Se lee otra vez: mientras el bibliotecario escribía, el socio ha podido pedir un cambio o borrarlo (R5).
+  var x=clone(S.tasks[id]);if(!x.id)return;x.learned=t.version||1;lg(x,dicho);await put('tasks',id,x)}
 
 // ---------- Descargas ----------
 async function download(d,fmt){
@@ -2184,12 +2207,14 @@ function openDeliverable(id){
     if(q('dvP'))q('dvP').onclick=function(){openProject(p.id,'deliv')};
     if(q('dvT'))q('dvT').onclick=function(){closeAll();openTask(d.task)};
     if(q('dvOk'))q('dvOk').onclick=function(){var x=clone(d);x.status='aprobado';x.approved=now();put('deliverables',id,x);remember({kind:'decision',title:'Aprobado: '+d.title,text:'Un socio aprobó el entregable «'+d.title+'» ('+VE.KINDS[d.kind].n+' v'+d.version+').',task:d.task,project:d.project,agent:d.agent});toast('Entregable aprobado')};
-    q('dvGo').onclick=async function(){var v=q('dvRev').value.trim();if(!v||busy||!S.sample)return;busy=true;var b=this;b.disabled=true;b.textContent='Trabajando…';
+    q('dvGo').onclick=async function(){var v=escrito('dvRev');if(!v||busy||!S.sample)return;busy=true;var b=this;b.disabled=true;b.textContent='Trabajando…';
       try{var ns=await S.sample.json('Eres '+(a?a.n:'un agente')+' de Esclusa. Un socio pide este cambio en un entregable ('+VE.KINDS[d.kind].n+'): "'+v+'".\nAplica el cambio y devuelve el entregable completo con la misma forma JSON. '+VE.GUIA[d.kind]+' No inventes datos; lo que falte, [POR CONFIRMAR].\n\nENTREGABLE ACTUAL:\n'+JSON.stringify(d.spec).slice(0,40000)+'\n\nForma: '+VE.SCHEMA[d.kind],{modelTier:'default'});
+        // Una respuesta que no es un archivo, o peor que el que había, no sustituye a la versión buena (R5).
+        var malo=function(e){return VE.revisa(d.kind,VE.norm(d.kind,clone(e))).length};if(!ns||typeof ns!=='object'||malo(ns)>malo(d.spec))throw {code:'malo'};
         var nd=await saveDeliv({id:d.task,project:d.project,title:d.title},d.kind,ns,a||{id:''},d);var x=clone(nd);x.change=v;await put('deliverables',nd.id,x);
         if(d.task&&S.tasks[d.task]){var t=clone(S.tasks[d.task]);t.deliv=nd.id;lg(t,'Nueva versión del entregable (v'+nd.version+'): '+v);await put('tasks',d.task,t)}
         remember({kind:'correccion',title:'Cambio en «'+d.title+'»',text:'El socio pidió: '+v,task:d.task,project:d.project,agent:d.agent});
-        toast('Versión '+nd.version+' lista');openDeliverable(nd.id)}
+        toast('Versión '+nd.version+' de «'+clipT(d.title,50)+'» lista');if(b.isConnected)openDeliverable(nd.id)}
       catch(e){toast(e&&e.code==='rate_limited'?'Límite de uso: inténtalo más tarde':'No se ha podido crear la versión');busy=false;b.disabled=false;b.textContent='Reintentar'}};
   };
   openFull('',function(){});draw();
@@ -2256,7 +2281,7 @@ function openProject(id,tab){
     f.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;draw()}});
     f.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){openTask(b.dataset.t)}});
     bindDv(f);bindDl(f);bindMem(f);
-    if(q('pjGo'))q('pjGo').onclick=function(){var v=q('pjTxt').value.trim();if(!v)return;addTask(v,{project:id,format:q('pjFmt').value});q('pjTxt').value='';toast('Encargo enviado al CEO');tab='tasks';setTimeout(draw,300)};
+    if(q('pjGo'))q('pjGo').onclick=function(){var v=escrito('pjTxt');if(!v)return;addTask(v,{project:id,format:q('pjFmt').value});q('pjTxt').value='';toast('Encargo enviado al CEO');tab='tasks';setTimeout(draw,300)};
     if(q('pjPlan'))q('pjPlan').onclick=async function(){planning=true;draw();try{await planProject(id)}catch(e){toast(e&&e.code==='rate_limited'?'Límite de uso: inténtalo más tarde':'El CEO no ha podido hacer el plan')}planning=false;draw()};
     f.querySelectorAll('[data-launch]').forEach(function(b){b.onclick=function(){launchPlan(id,[+b.dataset.launch]);setTimeout(draw,300)}});
     if(q('pjAuto'))q('pjAuto').onclick=function(){if(!S.sample){toast('Hace falta Claude para que los agentes trabajen');return}var x=clone(proj(id));x.plan.auto=now();x.plan.pausado=false;put('projects',id,x).then(function(){remember({kind:'decision',title:'Plan lanzado entero: '+x.name,text:'Los agentes se organizan por dependencias: cada uno hace un encargo a la vez y como mucho '+MAXPAR+' a la vez.',project:id,agent:'ceo'});pumpPlans();draw()})};
@@ -2276,7 +2301,7 @@ async function planProject(id){
   var r=await S.sample.json('Eres el CEO digital de Esclusa. Un socio ha abierto este proyecto. Diseña el plan de trabajo para la oficina de agentes.\n\n'+hoyTxt()+'\n\n'+BRAIN+'\n\nPROYECTO:\n'+projBrief(p)+projDocs(p,p.objective+' '+(p.context||''),9000)+'\n\nHISTÓRICO PARECIDO:\n'+(histTxt(H,600)||'nada todavía')+'\n\nAGENTES (id | departamento | nombre | qué hace):\n'+roster()+'\n\nReglas: no se vende ni se envía nada; cada encargo se entrega terminado; nada de datos reales de clientes; si falta información que cambia el plan, ponla en preguntas. Cada encargo debe poder hacerlo un agente por sí solo, con su formato de entregable. Incluye al experto de sector cuando aporte. Entre 3 y 8 encargos.\n\nResponde SOLO JSON: {"resumen": str, "fases": [{"nombre": str, "objetivo": str}], "encargos": [{"titulo": str, "encargo": texto completo y autosuficiente para el agente, "agente": id, "formato": "pptx"|"xlsx"|"docx"|"proceso"|"texto", "fase": nombre de la fase}], "preguntas": [str], "riesgos": [str]}',{modelTier:'default'});
   if(!r||!Array.isArray(r.encargos))throw {code:'bad_plan'};
   r.encargos=r.encargos.filter(function(e){return e&&e.encargo}).slice(0,10).map(function(e){return {titulo:String(e.titulo||e.encargo).slice(0,90),encargo:String(e.encargo).slice(0,3000),agente:ag(e.agente)?e.agente:'',formato:VE.KINDS[e.formato]?e.formato:'texto',fase:String(e.fase||'')}});
-  r.created=now();var x=clone(proj(id));x.plan=r;await put('projects',id,x);
+  r.created=now();var x=clone(proj(id));if(!x.id)throw {code:'borrado'};x.plan=r;await put('projects',id,x);
   remember({kind:'decision',title:'Plan propuesto para «'+p.name+'»',text:(r.resumen||'')+'\nEncargos: '+r.encargos.map(function(e){return e.titulo}).join('; '),project:id,agent:'ceo'});
 }
 var LAUNCHING={};
@@ -2332,14 +2357,14 @@ function openMemory(){
     var L=memList().filter(function(m){return (!fk||m.kind===fk)&&(!qq||norm(m.title+' '+m.text).indexOf(norm(qq))>=0)});
     var h='<div class="dh"><div><h2>Memoria de la oficina</h2><small>Lo que se ha hecho y aprendido. El CEO y los agentes lo consultan antes de cada encargo</small></div><div class="spacer"></div><button class="btn x" type="button" id="cx">Cerrar</button></div><div class="db" style="padding:16px">';
     h+='<div class="row" style="flex-wrap:wrap;gap:6px"><input id="mq" placeholder="Buscar en la memoria" value="'+esc(qq)+'" style="flex:1;min-width:200px"><button class="chip" type="button" data-mk="" aria-pressed="'+(!fk)+'">Todo ('+memList().length+')</button>'+Object.keys(MEMK).map(function(k){return '<button class="chip" type="button" data-mk="'+k+'" aria-pressed="'+(fk===k)+'">'+MEMK[k][0]+' ('+memList().filter(function(m){return m.kind===k}).length+')</button>'}).join('')+'</div>';
-    h+='<details class="skd" style="margin:10px 0"><summary>Añadir un apunte a mano</summary><textarea id="mNew" placeholder="Ejemplo: en las propuestas para corredurías, el precio siempre aparte del alcance"></textarea><div class="row" style="margin-top:6px"><select id="mProj" style="flex:1"><option value="">Sin proyecto</option>'+projList().map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('')+'</select><button class="btn p" type="button" id="mAdd">Guardar</button></div></details>';
+    h+='<details class="skd" style="margin:10px 0"><summary>Añadir un apunte a mano</summary><textarea id="mNota" placeholder="Ejemplo: en las propuestas para corredurías, el precio siempre aparte del alcance"></textarea><div class="row" style="margin-top:6px"><select id="mProj" style="flex:1"><option value="">Sin proyecto</option>'+projList().map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('')+'</select><button class="btn p" type="button" id="mAdd">Guardar</button></div></details>';
     h+=(L.map(memCard).join('')||'<p class="hint">Nada todavía. Cada encargo terminado deja aquí un precedente y una lección; cada corrección y aprobación tuya, también.</p>')+'</div>';
     var f=q('full');f.innerHTML=h;bindMem(f);
     q('mq').oninput=function(){qq=this.value;var pos=this.selectionStart;draw();var e=q('mq');e.focus();e.setSelectionRange(pos,pos)};
     f.querySelectorAll('[data-mk]').forEach(function(b){b.onclick=function(){fk=b.dataset.mk;draw()}});
-    q('mAdd').onclick=function(){var v=q('mNew').value.trim();if(!v)return;remember({kind:'manual',title:clipT(v,80),text:v,project:q('mProj').value}).then(draw)};
+    q('mAdd').onclick=function(){var v=escrito('mNota');if(!v)return;q('mNota').value='';remember({kind:'manual',title:clipT(v,80),text:v,project:q('mProj').value}).then(draw)};
   };
-  openFull('',function(){if(q('mNew')&&q('mNew').value)return;draw()});draw();
+  openFull('',function(){if(q('mNota')&&q('mNota').value)return;draw()});draw();
 }
 
 // ---------- Documentos: subir y Google Drive ----------
@@ -2431,7 +2456,7 @@ function hint(){var v=q('tTxt').value,sc=parseSched(v),rep=q('tRep').getAttribut
   else if(wantsTeam(v)||q('tTeam').getAttribute('aria-pressed')==='true')h.innerHTML='<b>En equipo:</b> el jefe del departamento lo reparte entre su equipo y une las piezas.';
   else h.textContent='El CEO lee el encargo, consulta el cerebro, decide (seguir, preguntar, escalar, rechazar o derivar) y elige al agente. Calidad lo repasa una vez y te llega terminado. Se hace con esta página abierta: si la cierras, sigue donde se quedó cuando vuelvas. Escribe "cada lunes a las 9, …" para una rutina.';
   q('tTxt').style.height='auto';q('tTxt').style.height=Math.min(220,Math.max(70,q('tTxt').scrollHeight))+'px';}
-function submit(){var tx=q('tTxt'),v=tx.value.trim();if(!v)return;
+function submit(){var tx=q('tTxt'),v=escrito('tTxt');if(!v)return;
   var o={project:q('tProj').value,format:q('tFmt').value,dep:selDep.value,tier:q('tTier').value,team:q('tTeam').getAttribute('aria-pressed')==='true'};
   var sc=parseSched(v);
   if(q('tRep').getAttribute('aria-pressed')==='true')sc={days:q('rDays').value.split(',').map(Number),h:q('rH').value||'09:00',task:v};

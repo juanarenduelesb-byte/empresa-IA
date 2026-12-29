@@ -2,10 +2,13 @@
 // Comprueba que ningún encargo se queda colgado (OF1). Todo inventado; no llama a nadie.
 //   node tools/ensayo_oficina.mjs [texto del ensayo que se quiere pasar]
 //   FOTOS=<carpeta> guarda además lo que se ve en 1440, 820 y 390, en claro y en oscuro.
-import { Oficina, INICIO, cierra } from './oficina_simulada.mjs';
-const SOLO = process.argv[2];
+import { Oficina, INICIO, cierra, pausa } from './oficina_simulada.mjs';
+const SOLO = process.argv[2] && new RegExp(process.argv[2]);
 const pide = (ok, m) => { if (!ok) throw new Error(m); };
 const TXT = 'Haz un informe inventado de prueba';
+const PREGUNTA = { titulo: 'Con pregunta', objetivo: '', confirmado: [], inferido: [], desconocido: [], proceso: '', riesgo: 'bajo', decision: 'PREGUNTAR', motivo: 'Falta un dato', pregunta: '¿Para quién es?', agente: 'pmo', criterio: '', formato: 'docx', sector: '', reutiliza: '' };
+const abreFicha = async (p, id) => { await p.evaluate(() => document.getElementById('bBoard').click()); await p.click(`#full [data-t="${id}"]`); };
+const plan = () => ({ id: 'py', name: 'Proyecto inventado', objective: 'Probar', status: 'abierto', risk: 'bajo', created: '2027-01-12T08:00:00Z', plan: { auto: true, created: '2027-01-12T08:00:00Z', resumen: '', fases: [], preguntas: [], riesgos: [], encargos: [{ titulo: 'Uno', encargo: 'Haz un informe primero', agente: 'pmo', formato: 'docx', depende: [], prioridad: 1 }, { titulo: 'Dos', encargo: 'Haz un informe después', agente: 'bib', formato: 'docx', depende: [0], prioridad: 2 }] } });
 const rutinasHechas = o => { for (const r of ['r1', 'r2', 'r3', 'r4']) o.col('routines')[r] = { id: r, last: INICIO.toISOString() }; };
 
 const ENSAYOS = {
@@ -100,10 +103,82 @@ const ENSAYOS = {
   'borrar uno a medias no lo resucita': async o => {
     let suelta; o.modo = c => c === 'trabajo' ? new Promise(s => { suelta = () => s(null); }) : null; const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); delete o.col('tasks')[o.tareas()[0].id]; await o.reparte('tasks'); suelta(); await o.pasa(2); pide(!o.tareas().length, 'ha vuelto');
   },
+  // Repaso R5 (29/12): lo que se cruza entre pedir, preguntar, corregir y borrar.
+  'corregir y cerrar enseguida no pierde la corrección': async o => {
+    const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); o.modo = c => c === 'tipo' && o.cuenta('tipo') === 1 ? 'cuelga' : null; await abreFicha(p, o.tareas()[0].id); await p.fill('#rev', 'Ponlo más corto, por favor'); await p.click('#bRev'); await pausa(300); await o.cierra(p);
+    await o.abre(); await o.pasa(5); const [t] = o.tareas(); pide(t.status === 'hecha' && t.version === 2, 'versión ' + t.version); pide(/más corto/.test(o.llamadas.filter(x => x.clase === 'trabajo').at(-1).p), 'perdió la corrección');
+  },
+  'contestar al CEO: lo programado espera a su hora': async o => {
+    o.modo = c => c === 'ceo' ? { v: PREGUNTA } : null; const p = await o.abre(); await p.evaluate(() => 0); o.col('tasks').luego = { id: 'luego', de: 'juan', status: 'preg', question: '¿Para quién?', decision: 'PREGUNTAR', when: '2027-01-12T12:00:00Z', title: 'Luego', text: TXT, agent: 'pmo', format: 'docx', created: '2027-01-12T08:00:00Z', log: [] }; await o.reparte('tasks');
+    await abreFicha(p, 'luego'); await p.fill('#ans', 'Para el gestor'); await p.click('#bAns'); await o.pasa(2); const t = o.col('tasks').luego; pide(t.status === 'prog' && !o.cuenta('trabajo'), t.status + ' ' + o.cuenta('trabajo'));
+  },
+  'contestar al CEO: un vídeo sigue siendo un vídeo': async o => {
+    o.modo = c => c === 'ceo' ? { v: PREGUNTA } : null; const p = await o.abre(); await o.encarga(p, 'Hazme un vídeo inventado para la web'); await o.pasa(1); pide(o.tareas()[0].status === 'preg', o.tareas()[0].status);
+    await abreFicha(p, o.tareas()[0].id); await p.fill('#ans', 'De un minuto'); await p.click('#bAns'); await o.pasa(1); const [t] = o.tareas(); pide(t.ext === 'produccion' && t.tipo === 'media' && t.status === 'cola' && !o.cuenta('trabajo'), JSON.stringify([t.ext, t.status, t.log, o.errores]));
+  },
+  'contestar al CEO: se hace con la respuesta': async o => {
+    o.modo = c => c === 'ceo' ? { v: PREGUNTA } : null; const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); await abreFicha(p, o.tareas()[0].id); await p.fill('#ans', 'Para el gestor'); await p.click('#bAns'); await o.pasa(1); const [t] = o.tareas();
+    pide(t.status === 'hecha' && t.deliv && /Para el gestor/.test(o.llamadas.find(x => x.clase === 'trabajo').p), t.status);
+  },
+  'contestar al CEO cuando lo tiene otra página: la respuesta sigue escrita': async o => {
+    o.modo = c => c === 'ceo' ? { v: PREGUNTA } : null; const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); const id = o.tareas()[0].id; o.turnos['turnos/' + id] = { h: 'otra', hasta: +o.ahora + 18e4 };
+    await abreFicha(p, id); await p.fill('#ans', 'Para el gestor'); await p.click('#bAns'); await o.pasa(1); pide(o.tareas()[0].status === 'preg' && await p.inputValue('#ans') === 'Para el gestor', 'se pierde lo escrito'); await o.pasa(3); await p.click('#bAns'); await o.pasa(1); const [t] = o.tareas(); pide(t.status === 'hecha' && /Para el gestor/.test(o.llamadas.find(x => x.clase === 'trabajo').p), t.status + ' «' + t.question + '»');
+  },
+  ...Object.fromEntries(['ceo', 'calidad', 'archivo'].map(f => ['borrar mientras trabaja (' + f + ') no lo resucita', async o => {
+    let suelta; o.modo = c => c === f ? new Promise(s => { suelta = () => s(null); }) : null; const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); pide(suelta, 'no llegó'); delete o.col('tasks')[o.tareas()[0].id]; await o.reparte('tasks'); suelta(); await o.pasa(2);
+    pide(!o.tareas().length, 'ha vuelto: ' + JSON.stringify(o.tareas()).slice(0, 300)); pide(!Object.keys(o.col('deliverables')).length, 'deja un archivo');
+  }])),
+  'borrar un encargo en equipo no deja restos': async o => {
+    let suelta; o.modo = (c, n, p) => c === 'trabajo' && /Pieza dos/.test(p) ? new Promise(s => { suelta = () => s(null); }) : null; const p = await o.abre(); await o.encarga(p, TXT, true); await o.pasa(1); await abreFicha(p, o.tareas()[0].id); await o.foto(p, 'encargo-en-marcha'); await p.click('#bDel'); pide(o.tareas().length === 1, 'borra sin preguntar'); await p.click('#bDel'); await o.calma(); suelta(); await o.pasa(2);
+    pide(!Object.keys(o.col('tasks')).length, 'quedan: ' + JSON.stringify(o.col('tasks')).slice(0, 300));
+  },
+  'un equipo que se para no deja a nadie «trabajando»': async o => {
+    o.modo = (c, n, p) => c === 'trabajo' && /Pieza dos/.test(p) ? 'unavailable' : null; const p = await o.abre(); await o.encarga(p, TXT, true); await o.pasa(16); pide(o.tareas()[0].status === 'preg', o.tareas()[0].status);
+    await p.evaluate(() => document.getElementById('bEq').click()); await o.pasa(1); const v = await p.innerText('#full'); pide(!/Trabajando/i.test(v), v.match(/.{0,80}Trabajando.{0,80}/is)?.[0]);
+  },
+  'plan de un proyecto: si se corrige el primero, el segundo se pone al día una vez': async o => {
+    let suelta; o.modo = (c, n, p) => c === 'trabajo' && o.cuenta('trabajo') === 2 ? new Promise(s => { suelta = () => s(null); }) : null; o.col('projects').py = plan(); const p = await o.abre(); await o.pasa(2);
+    const de = x => o.tareas().find(t => t.text.includes(x)); pide(de('primero').status === 'hecha' && de('después').status === 'marcha', JSON.stringify(o.tareas().map(t => t.status)));
+    await abreFicha(p, de('primero').id); await p.fill('#rev', 'Más corto'); await p.click('#bRev'); await o.pasa(1); pide(de('primero').version === 2, 'no se corrige'); suelta(); await o.pasa(4);
+    pide(de('después').version === 2 && de('después').status === 'hecha', JSON.stringify(o.tareas().map(t => [t.version, t.status]))); pide(o.cuenta('trabajo') === 4, 'veces: ' + o.cuenta('trabajo')); pide(o.col('projects').py.plan.terminado, 'no se cierra');
+  },
+  'plan de un proyecto: cortado a mitad, sigue y no repite': async o => {
+    o.col('projects').py = plan(); o.modo = (c, n, p) => c === 'trabajo' && o.cuenta('trabajo') === 2 ? 'cuelga' : null; const p = await o.abre(); await o.pasa(2); await o.cierra(p); await o.abre(); await o.abre(); await o.pasa(6);
+    pide(o.tareas().length === 2 && o.tareas().every(t => t.status === 'hecha'), JSON.stringify(o.tareas().map(t => t.status))); pide(o.cuenta('trabajo') === 3, 'veces: ' + o.cuenta('trabajo')); pide(o.col('projects').py.plan.terminado, 'el plan no se cierra');
+  },
+  'reunión cortada: se retoma y deja el acta': async o => {
+    o.modo = c => c === 'trabajo' && o.cuenta('trabajo') === 2 ? 'cuelga' : null; const p = await o.abre(); await p.evaluate(() => { document.getElementById('bMeet').click(); document.getElementById('mT').value = 'Tema inventado'; document.getElementById('mGo').click(); }); await o.pasa(1); await o.cierra(p); await o.abre(); await o.pasa(5);
+    const [t] = o.tareas(); pide(o.tareas().length === 1 && t.status === 'hecha' && /Lo que dijo cada uno/.test(t.result), t && t.status);
+  },
+  'dos correcciones seguidas desde dos páginas: no se pierde ninguna entrega': async o => {
+    const a = await o.abre(), b = await o.abre('alvaro'); await o.encarga(a, TXT); await o.pasa(1); const id = o.tareas()[0].id; await abreFicha(a, id); await abreFicha(b, id); await a.fill('#rev', 'Más corto'); await b.fill('#rev', 'Con una tabla'); await a.click('#bRev'); await b.click('#bRev'); await o.pasa(2); pide(o.tareas()[0].version === 2 && await b.inputValue('#rev') === 'Con una tabla', 'se pierde lo escrito'); await b.click('#bRev'); await o.pasa(2);
+    const [t] = o.tareas(); pide(t.status === 'hecha' && t.version === 3, JSON.stringify([t.status, t.version])); const T = o.llamadas.filter(x => x.clase === 'trabajo').map(x => x.p).join(); pide(/Más corto/.test(T) && /Con una tabla/.test(T), 'se pierde una: ' + JSON.stringify(t.log.map(l => l.m)));
+  },
+  'pedir un cambio mientras se guarda la lección no lo deshace': async o => {
+    let suelta; o.modo = c => c === 'leccion' && !suelta ? new Promise(s => { suelta = () => s(null); }) : c === 'trabajo' && suelta ? 'cuelga' : null; const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); const id = o.tareas()[0].id; await abreFicha(p, id); await p.fill('#rev', 'Más corto'); await p.click('#bRev'); await o.pasa(1); suelta(); await o.pasa(1);
+    pide(o.tareas()[0].status === 'marcha', 'vuelve a ' + o.tareas()[0].status); await o.cierra(p); o.modo = () => null; await o.abre(); await o.pasa(5); pide(o.tareas()[0].version === 2 && o.tareas()[0].status === 'hecha', JSON.stringify([o.tareas()[0].version, o.tareas()[0].status]));
+  },
+  'borrar mientras se guarda la lección no lo resucita': async o => {
+    let suelta; o.modo = c => c === 'leccion' ? new Promise(s => { suelta = () => s(null); }) : null; const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); delete o.col('tasks')[o.tareas()[0].id]; await o.reparte('tasks'); suelta(); await o.pasa(1); pide(!o.tareas().length, 'ha vuelto');
+  },
+  'cambiar un archivo: ni una respuesta rota lo sustituye ni te cambia de pantalla': async o => {
+    let suelta; const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); const D = () => Object.values(o.col('deliverables')), id = D()[0].id, bueno = { v: { titulo: 'Informe cambiado', resumen: 'Está hecho y se puede usar tal cual.', secciones: [{ titulo: 'Conclusión', bloques: [{ tipo: 'parrafo', texto: 'Está hecho y se puede usar.' }] }], fuentes: [] } };
+    const ficha = async () => { await abreFicha(p, o.tareas()[0].id); await p.click('#drawer [data-dv]'); await p.fill('#dvRev', 'Más corto'); await p.click('#dvGo'); };
+    for (const v of ['no es un archivo', {}, null]) { o.modo = c => c === 'trabajo' ? { v } : null; await ficha(); await o.pasa(1); pide(D().length === 1 && o.tareas()[0].deliv === id, 'guarda una versión rota: ' + JSON.stringify(v)); pide(await p.inputValue('#dvRev') === 'Más corto', 'pierde lo escrito'); }
+    o.modo = c => c === 'trabajo' ? new Promise(s => { suelta = () => s(bueno); }) : null; await ficha(); await o.calma(); await p.evaluate(() => document.getElementById('bCal').click()); suelta(); await o.pasa(1); pide(D().length === 2 && o.tareas()[0].deliv !== id, 'no guarda la buena'); pide(/Agenda/.test(await p.innerText('#full')), 'cambia de pantalla');
+  },
+  'dos decisiones propuestas a la vez no se llevan el mismo número': async o => {
+    const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); const S = []; o.modo = c => c === 'trabajo' ? new Promise(s => S.push(() => s({ v: { titulo: 'Propuesta ' + S.length, decision: 'x', motivo: 'y', impacto: 'z' } }))) : null;
+    for (let i = 0; i < 2; i++) { await abreFicha(p, o.tareas()[0].id); await p.click('#drawer button:has-text("Proponer como decisión")'); await o.calma(); } S.forEach(f => f()); await o.pasa(1); const n = Object.keys(o.col('decisions')).length; pide(n === 2, 'quedan ' + n); await p.evaluate(() => document.getElementById('bDec').click()); await o.calma(); pide(/^Decisiones/.test((await p.innerText('#full')).trim()) && Object.keys(o.col('decisions')).length === 2, 'el menú no abre Decisiones');
+  },
+  'un apunte en la memoria se guarda': async o => {
+    const p = await o.abre(); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('m'); await p.click('#full summary:has-text("Añadir un apunte")'); await p.fill('#full details textarea', 'El precio, siempre aparte'); await o.foto(p, 'memoria-apunte'); await p.click('#mAdd'); await o.calma();
+    pide(Object.values(o.col('memory')).some(m => m.kind === 'manual' && /aparte/.test(m.text)), 'no se guarda'); pide(/siempre aparte/.test(await p.innerText('#full')), 'no se ve');
+  },
 };
 let mal = 0;
 for (const [n, f] of Object.entries(ENSAYOS)) {
-  if (SOLO && !n.includes(SOLO)) continue;
+  if (SOLO && !SOLO.test(n)) continue;
   const o = new Oficina(); if (!/rutina|programado/.test(n)) rutinasHechas(o);
   try { await f(o); if (o.errores.length) throw new Error('errores en la página: ' + o.errores.slice(0, 3).join(' | ')); console.log('bien  ' + n); }
   catch (e) { mal++; console.log('MAL   ' + n + '\n      ' + String(e.message).slice(0, 900)); }

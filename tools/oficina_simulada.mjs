@@ -43,7 +43,7 @@ export class Oficina {
     const O = this, cuenta = f => async (...a) => { O.vuelo++; try { return await f(...a); } finally { O.vuelo--; } };
     await p.exposeFunction('__claude', q => O.claude(q, persona));
     await p.exposeFunction('__lee', cuenta(c => Object.entries(O.col(c))));
-    await p.exposeFunction('__pon', cuenta(async (c, id, d) => { if (O.fallaGuardar && O.fallaGuardar(c, id)) return false; if (d === null) delete O.col(c)[id]; else O.col(c)[id] = d; await O.reparte(c); return true; }));
+    await p.exposeFunction('__pon', cuenta(async (c, id, d) => { if (O.tarda) await pausa(O.tarda); if (O.fallaGuardar && O.fallaGuardar(c, id)) return false; if (d === null) delete O.col(c)[id]; else O.col(c)[id] = d; await O.reparte(c); return true; }));
     await p.exposeFunction('__turno', cuenta((id, h, ttl, ahora) => { const t = O.turnos[id]; if (t && t.h !== h && t.hasta > ahora) return { acquired: false }; O.turnos[id] = { h, hasta: ahora + ttl }; return { acquired: true }; }));
     await p.addInitScript(([persona, conClaude]) => {
       const oyen = {}, doc = ([id, d]) => ({ id, exists: true, data: () => d }), foto = d => ({ docs: d.map(doc), metadata: { fromCache: false } });

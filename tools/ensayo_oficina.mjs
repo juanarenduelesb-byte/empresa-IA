@@ -9,6 +9,7 @@ const TXT = 'Haz un informe inventado de prueba';
 const PREGUNTA = { titulo: 'Con pregunta', objetivo: '', confirmado: [], inferido: [], desconocido: [], proceso: '', riesgo: 'bajo', decision: 'PREGUNTAR', motivo: 'Falta un dato', pregunta: '¿Para quién es?', agente: 'pmo', criterio: '', formato: 'docx', sector: '', reutiliza: '' };
 const abreFicha = async (p, id) => { await p.evaluate(() => document.getElementById('bBoard').click()); await p.click(`#full [data-t="${id}"]`); };
 const plan = () => ({ id: 'py', name: 'Proyecto inventado', objective: 'Probar', status: 'abierto', risk: 'bajo', created: '2027-01-12T08:00:00Z', plan: { auto: true, created: '2027-01-12T08:00:00Z', resumen: '', fases: [], preguntas: [], riesgos: [], encargos: [{ titulo: 'Uno', encargo: 'Haz un informe primero', agente: 'pmo', formato: 'docx', depende: [], prioridad: 1 }, { titulo: 'Dos', encargo: 'Haz un informe después', agente: 'bib', formato: 'docx', depende: [0], prioridad: 2 }] } });
+const abreAgente = async (p, id) => { await p.evaluate(() => { document.getElementById('bProj').click(); }); await p.click('#full [data-ce=dir]'); await p.click('#full [data-cs=equipo]'); await p.click(`#full [data-ag="${id}"]`); };
 const rutinasHechas = o => { for (const r of ['r1', 'r2', 'r3', 'r4']) o.col('routines')[r] = { id: r, last: INICIO.toISOString() }; };
 
 const ENSAYOS = {
@@ -174,6 +175,30 @@ const ENSAYOS = {
   'un apunte en la memoria se guarda': async o => {
     const p = await o.abre(); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('m'); await p.click('#full summary:has-text("Añadir un apunte")'); await p.fill('#full details textarea', 'El precio, siempre aparte'); await o.foto(p, 'memoria-apunte'); await p.click('#mAdd'); await o.calma();
     pide(Object.values(o.col('memory')).some(m => m.kind === 'manual' && /aparte/.test(m.text)), 'no se guarda'); pide(/siempre aparte/.test(await p.innerText('#full')), 'no se ve');
+  },
+  // Repaso R7 (29/12): los centros de mando y la conversación con los agentes.
+  'hablar con un agente: la respuesta no te cambia de pestaña ni borra lo que escribes': async o => {
+    let suelta; const p = await o.abre(), habla = async v => { await p.fill('#cin', v); await p.click('#csend'); await o.calma(); }; o.modo = c => c === 'trabajo' ? new Promise(s => { suelta = () => s(null); }) : null; await abreAgente(p, 'pmo'); await habla('¿Qué toca?'); pide(/Escribiendo/.test(await p.innerText('#drawer')), 'no dice que escribe');
+    await p.click('[data-tab=ficha]'); await p.fill('#fB', 'Nota a medias'); suelta(); await o.pasa(1); pide(await p.locator('#fB').count() && await p.inputValue('#fB') === 'Nota a medias', 'te saca de la ficha');
+    await p.click('[data-tab=chat]'); pide(/Texto inventado/.test(await p.innerText('#drawer')), 'no está la respuesta'); await habla('¿Y mañana?'); await p.fill('#cin', 'Estoy escribiendo'); suelta(); await o.pasa(1); pide(await p.inputValue('#cin') === 'Estoy escribiendo', 'borra lo escrito');
+  },
+  '«revisa:» a un agente no toca lo hecho fuera de la oficina': async o => {
+    const v = { id: 'ext-9', ext: 'programada', status: 'hecha', title: 'De fuera', text: 'x', result: 'Hecho', agent: 'pmo', created: '2027-01-12T08:00:00Z', done: '2027-01-12T08:30:00Z', log: [] }; o.col('tasks')['ext-9'] = { ...v }; const p = await o.abre(); await abreAgente(p, 'pmo'); await p.fill('#cin', 'revisa: más corto'); await p.click('#csend'); await o.pasa(1);
+    pide(JSON.stringify(o.col('tasks')['ext-9']) === JSON.stringify(v), 'lo cambia: ' + JSON.stringify(o.col('tasks')['ext-9'])); pide(/No tengo ninguna entrega/.test(await p.innerText('#drawer')), 'no lo dice: ' + (await p.innerText('#drawer')).slice(-300));
+  },
+  'un aviso de la base no deshace lo que aún se está guardando': async o => {
+    let suelta; o.modo = c => c === 'trabajo' && !suelta ? new Promise(s => { suelta = () => s(null); }) : null; const p = await o.abre(); await abreAgente(p, 'pmo'); o.tarda = 900; await p.fill('#cin', 'Mi pregunta'); await p.click('#csend'); await pausa(200); await o.reparte('chats'); suelta(); await pausa(2500); await o.calma();
+    const L = o.col('chats').pmo.list.map(m => m.content).join(' | '); pide(/Mi pregunta/.test(L) && /Texto inventado/.test(L), 'queda: ' + L);
+    await p.evaluate(() => document.getElementById('bBoard').click()); o.tarda = 0; await o.encarga(p, TXT); await o.pasa(1); const id = o.tareas()[0].id; o.tarda = 600; await abreFicha(p, id); await p.fill('#rev', 'Más corto'); await p.click('#bRev'); await pausa(100); await o.reparte('tasks'); await pausa(1500); await o.pasa(1); await pausa(3000); await o.pasa(1); await pausa(3000); await o.pasa(1);
+    pide(o.tareas()[0].version === 2 && o.tareas()[0].log.some(l => /Más corto/.test(l.m)), JSON.stringify([o.tareas()[0].version, o.tareas()[0].status]));
+  },
+  'entrevista: si Claude falla, las respuestas no se pierden': async o => {
+    const p = await o.abre(), habla = async v => { await p.fill('#cin', v); await p.click('#csend'); await o.pasa(.1); }; o.modo = c => c === 'trabajo' ? 'unavailable' : null; await abreAgente(p, 'ceo'); await p.click('#cSet'); await o.pasa(.1); for (let i = 1; i <= 5; i++) await habla('Respuesta ' + i);
+    pide(/respuestas siguen aquí/.test(await p.innerText('#drawer')), 'no lo dice'); o.modo = c => c === 'trabajo' ? { v: { briefs: [{ id: 'pmo', brief: 'Corto y claro' }], skill: { nombre: 'como', cuando: 'x', cuerpo: 'Pasos' }, prueba: '' } } : null; await habla('listo'); pide(/Respuesta 5/.test(o.llamadas.at(-1).p), 'pierde respuestas'); pide(o.col('agents').pmo?.brief === 'Corto y claro' && Object.keys(o.col('skills')).length === 1, 'no lo escribe');
+  },
+  'lo que estás escribiendo no se borra cuando llega algo de fuera': async o => {
+    const p = await o.abre(); await p.evaluate(() => document.getElementById('bProj').click()); await p.click('#full [data-ce=com]'); await p.fill('#ceTxt', 'Tres ideas para'); await p.evaluate(() => document.activeElement.blur()); await o.reparte('tasks'); await o.calma(); pide(await p.inputValue('#ceTxt') === 'Tres ideas para', 'se borra');
+    await p.click('#ceForm button'); await o.pasa(1); pide(o.tareas().length === 1 && /ideas para/.test(o.tareas()[0].text), 'no se encarga'); pide(await p.inputValue('#ceTxt') === '', 'no se vacía');
   },
 };
 let mal = 0;

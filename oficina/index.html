@@ -640,6 +640,11 @@ function applyAgents(){A.forEach(function(a){var o=S.agents[a.id]||{},b=BASE[a.i
 function lsLoad(){try{var o=JSON.parse(localStorage.getItem(LS)||'{}');COLS.forEach(function(c){var m={};Object.keys(o[c]||{}).forEach(function(k){var x=sanear(c,k,o[c][k]);if(x)m[k]=x});S[c]=m})}catch(e){}applyAgents()}
 function lsSave(){if(S.db)return;try{var o={};COLS.forEach(function(c){o[c]=S[c]});localStorage.setItem(LS,JSON.stringify(o))}catch(e){toast('No se ha podido guardar en este navegador.')}}
 var writing={};
+// Lo que esta página está guardando o borrando en este momento: un aviso de la base con lo de antes no lo deshace (R7).
+var PEND={},BORRA={};
+function conLoMio(c,m){
+  Object.keys(S[c]||{}).forEach(function(id){var y=S[c][id];if(PEND[c+'/'+id]&&y&&(!m[id]||String(y._ts||'')>String(m[id]._ts||'')))m[id]=y});
+  Object.keys(m).forEach(function(id){if(BORRA[c+'/'+id])delete m[id]});return m}
 function clone(o){return JSON.parse(JSON.stringify(o||{}))}
 async function put(col,id,obj){
   if(col==='tasks'&&!obj.id)return false; // lo han borrado mientras se trabajaba en él: escribirlo lo resucitaría vacío (R5)
@@ -651,18 +656,20 @@ async function put(col,id,obj){
   render();
   if(window.VariosAPI)VariosAPI.guardar(col,obj);
   if(!S.db){lsSave();return true}
-  var key=col+'/'+id,bien=true;
+  var key=col+'/'+id,bien=true;PEND[key]=(PEND[key]||0)+1;
   while(writing[key])await writing[key];
   // Un fallo pasajero de la base se repite una vez: sin esto, el trabajo terminado se perdía al llegar el siguiente aviso (R3).
   var D_=S.db.collection(col).doc(id),fijo=clone(obj);
   var p=D_.set(fijo).catch(function(e){if(!e||!/^(unavailable|resource_exhausted)$/.test(e.code))throw e;return new Promise(function(si){setTimeout(si,900+Math.random()*900)}).then(function(){return D_.set(fijo)})}).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied'))toast('No se ha podido guardar ese cambio.');});
-  writing[key]=p;await p;delete writing[key];return bien;
+  writing[key]=p;await p;delete writing[key];if(!--PEND[key])delete PEND[key];return bien;
 }
 async function del(col,id){
   if(col==='tasks')Object.values(S.tasks).forEach(function(x){if(x.piece&&x.parent===id)del('tasks',x.id)}); // las piezas del equipo se van con su encargo
   delete S[col][id];render();
   if(!S.db){lsSave();return}
+  var key=col+'/'+id;BORRA[key]=1;
   try{await S.db.collection(col).doc(id).delete()}catch(e){}
+  delete BORRA[key];
 }
 // ======================= LO QUE LLEGA DE LA BASE =======================
 // En la base compartida puede escribir cualquiera con permiso en la oficina, también un invitado de fuera, y las tareas
@@ -731,7 +738,7 @@ function subscribe(){
     S.db.collection(c).onSnapshot(function(snap){
       got++;if(!snap.metadata.fromCache){clearTimeout(timer);LLEGO[c]=1}
       var m={};snap.docs.forEach(function(d){var x=sanear(c,d.id,d.data());if(x)m[d.id]=x});
-      S[c]=m;if(c==='convs')extConvs(m);if(c==='agents'){applyAgents();refreshLabels()}render();
+      m=conLoMio(c,m);S[c]=m;if(c==='convs')extConvs(m);if(c==='agents'){applyAgents();refreshLabels()}render();
     },function(){clearTimeout(timer)});
   });
 }
@@ -1277,7 +1284,7 @@ async function meetingWork(t,brain){
   return acta+'\n\n---\n\n## Lo que dijo cada uno\n\n### '+a.n+'\n'+va+'\n\n### '+b.n+'\n'+vb;
 }
 async function revise(id,txt){
-  var t=clone(S.tasks[id]),a=ag(t.agent),kind={tipo:'puntual'};if(!t.id||CORRE[id]){if(!CORRE[id])dejaTurno(id);return}
+  var t=clone(S.tasks[id]),a=ag(t.agent),kind={tipo:'puntual'};if(!t.id||t.ext||CORRE[id]){if(!CORRE[id])dejaTurno(id);return}
   var extra='BORRADOR ANTERIOR:\n'+(t.result||'').slice(0,14000)+'\n\nCORRECCIÓN DEL SOCIO: '+txt+'\nRehaz el entregable aplicando la corrección.';
   lg(t,'Revisión pedida: '+txt);await aMedias(t,extra);
   if(S.sample){try{kind=await conTope(S.sample.json('Un socio ha pedido esta corrección a '+a.n+' ('+a.r+') sobre una entrega: "'+txt+'". ¿Es una corrección puntual de esta entrega o una regla que debería aplicar siempre en su trabajo? Responde SOLO JSON: {"tipo":"regla"|"puntual","regla":"si es regla, redáctala como instrucción breve y general"}',{modelTier:'quick'}),3e4)||kind}catch(e){}}
@@ -1605,7 +1612,9 @@ var API_OPS={toast:function(m){toast(m)},estado:function(){setStatus()},tareas:f
   actualizar:function(id,c,m){var x=clone(S.tasks[id]);if(!x.id)return;var dif=Object.keys(c).some(function(k){return c[k]===null?k in x:JSON.stringify(x[k])!==JSON.stringify(c[k])});if(!dif)return;Object.keys(c).forEach(function(k){if(c[k]===null)delete x[k];else x[k]=c[k]});if(m)lg(x,m);put('tasks',id,x)},
   importarPieza:function(pid,padre,e,st){var x=S.tasks[pid];if(x&&x.status===st)return;var o=x?clone(x):{id:pid,parent:padre,piece:1,apiLectura:1,agent:A.some(function(a){return a.id===e.responsable})?e.responsable:'ceo',title:e.titulo,text:e.titulo,created:now(),log:[{t:now(),m:'Pieza que llega de la API'}]};o.status=st;o.api={id:e.id,estado:e.estado,tarea:1};put('tasks',pid,o)},
   importar:function(e,st){var id='api-'+e.id;if(S.tasks[id])return id;put('tasks',id,{id:id,title:e.titulo,text:e.descripcion||e.titulo,status:st,agent:'ceo',risk:e.riesgo,created:e.creado_en,apiLectura:1,api:{id:e.id,estado:e.estado,version:e.version},question:st==='preg'?'Este encargo se creó fuera de esta oficina (API). Revísalo antes de seguir.':'',log:[{t:now(),m:'Llega de la API en estado '+e.estado}]});return id}};
-function render(){renderFloor();renderFeed();fillProjSel();renderDeptMetrics();if(O3)O3.sync();document.getElementById('nApr').textContent=cnt(function(t){return !t.piece&&(t.status==='aprob'||t.status==='preg')&&!pospuesta(t)})||'';document.getElementById('nDec').textContent=Object.values(S.decisions).filter(function(d){return d.estado==='propuesta'}).length||'';var ae=document.activeElement;if(cur.view&&!(ae&&q('full').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))cur.view()}
+function render(){renderFloor();renderFeed();fillProjSel();renderDeptMetrics();if(O3)O3.sync();document.getElementById('nApr').textContent=cnt(function(t){return !t.piece&&(t.status==='aprob'||t.status==='preg')&&!pospuesta(t)})||'';document.getElementById('nDec').textContent=Object.values(S.decisions).filter(function(d){return d.estado==='propuesta'}).length||'';var ae=document.activeElement;if(cur.view&&!(ae&&q('full').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!aMedioEscribir())cur.view()}
+// Lo que llega de la base repinta la pantalla: si hay un texto sin enviar, espera (R7).
+function aMedioEscribir(){return [].some.call(q('full').querySelectorAll('textarea,input[type=text],input:not([type])'),function(e){return e.value.trim()&&e.value!==e.defaultValue})}
 // Trabajo hecho fuera de esta página (t.ext = 'chat' o 'programada'): lo escribe Claude en la base de datos y aquí solo se enseña, nunca se ejecuta.
 // Mientras dura, cada paso renueva t.lat; sin noticias en 2 h deja de contar como «trabajando».
 var EXTN={chat:'Desde un chat con Claude',programada:'Tarea programada',produccion:'Lo construye Claude fuera de esta página'},EXT_MS=72e5;
@@ -1709,7 +1718,7 @@ function editApprove(id,texto,w){var t=S.tasks[id];if(!t||t.status!=='aprob')ret
 function escrito(id){var e=q(id),v=e.value.trim();if(!v){toast('Escríbelo primero');e.focus()}return v}
 function approveTask(id,w){var t=S.tasks[id];if(!t||t.status!=='aprob')return;var x=clone(t);x.status='hecha';x.approvedVersion=x.version||1;lg(x,'Aprobado por un socio (versión '+(x.version||1)+')'+(w?': '+w:''));put('tasks',id,x);if(x.deliv&&S.deliverables[x.deliv]){var dd=clone(S.deliverables[x.deliv]);dd.status='aprobado';put('deliverables',dd.id,dd)}remember({kind:'decision',title:'Aprobado: '+t.title,text:'Un socio aprobó la entrega'+(w?'. Motivo: '+w:'.'),task:id,project:t.project,agent:t.agent})}
 function openTask(id){
-  cur.task=id;var t=S.tasks[id];if(!t)return;var a=t.agent?ag(t.agent):null,d=a?dep(a.dep):null,c=t.ceo||{};
+  cur.task=id;var t=S.tasks[id];if(!t)return;cur.agent=null;var a=t.agent?ag(t.agent):null,d=a?dep(a.dep):null,c=t.ceo||{};
   var h='<div class="dh"><span class="av" style="background:'+(d?d.c:'#585867')+';display:none"></span>'+cara(a?a.id:'ceo',46)+'<div><h2>'+esc(t.title||'Encargo')+'</h2><small>'+(a?esc(firma(a))+' · '+esc(d.n):'Pendiente de asignar')+' · '+ST[t.status][0]+'</small></div><button class="btn x" type="button" id="cx">Cerrar</button></div><div class="db">';
   if(t.status==='preg')h+='<div class="callout w"><b>'+(t.parado?'No se ha podido terminar':t.externo?'Cambiado fuera de esta oficina':t.qaBlocked?'Atascado en Calidad':'El CEO pregunta')+'</b><p style="white-space:pre-wrap">'+esc(t.question||'Necesita más información.')+'</p>'+(t.parado?'<div class="row" style="margin-top:8px"><button class="btn p" id="bRetoma" type="button">Volver a intentarlo</button><button class="btn" id="bDel" type="button">Borrar</button></div></div>':'<textarea id="ans" placeholder="Tu respuesta"></textarea><div class="row" style="margin-top:8px"><button class="btn p" id="bAns" type="button">Responder y seguir</button><button class="btn" id="bDel" type="button">Descartar</button></div></div>');
   var nc=!t.ext&&!t.parado&&!t.piece&&notaCola(t);
@@ -1783,8 +1792,8 @@ function openAgent(id,tab){
   var h='<div class="dh">'+retrato(id,'rt')+'<div><h2>'+esc(a.p||a.n)+'</h2><small>'+(a.p?esc(a.n)+' · ':'')+(a.r===d.n?'':esc(a.r)+' · ')+esc(d.n)+(a.lead?' · jefe':'')+(audTxt(id)?' · '+esc(audTxt(id)):'')+(S.working[id]?' · trabajando':'')+'</small></div><div class="spacer"></div><button class="btn x" type="button" id="cx">Cerrar</button></div><div class="tabs" role="tablist">'+T.map(function(x){return '<button type="button" role="tab" aria-selected="'+(tab===x[0])+'" data-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="db" id="adb">';
   if(tab==='chat'){
     var L=chatList(id),iv=S.interview[id];
-    h+='<div id="chat"><div class="msg a"><div class="md">'+md(greet(a))+'</div></div>'+L.map(function(m){return '<div class="msg '+(m.role==='user'?'u':'a')+'">'+(m.role==='user'?esc(m.content):'<div class="md">'+md(m.content)+'</div>'+(m.task&&S.tasks[m.task]?'<button class="btn sm" type="button" data-t="'+esc(m.task)+'">Abrir el encargo</button>':''))+'</div>'}).join('')+(S.typing===id?'<div class="msg a typing">Escribiendo…</div>':'')+'</div>';
-    h+='</div><div class="df">'+(iv?'<p class="hint" style="margin:0 0 6px">Entrevista: pregunta '+(iv.step+1)+' de 5 · "saltar", "listo" o "cancelar"</p>':'')+'<div class="row"><input type="text" id="cin" placeholder="'+(iv?'Tu respuesta…':'Habla con '+esc(a.p?a.p.split(' ')[0]:a.n)+'…')+'" style="flex:1"><button class="btn p" type="button" id="csend">Enviar</button></div><div class="row" style="margin-top:6px"><button class="btn sm" type="button" id="cAsk">Encargarle una tarea</button>'+(a.lead&&!iv?'<button class="btn sm" type="button" id="cSet">Preparar el departamento</button>':'')+'</div></div>';
+    h+='<div id="chat"><div class="msg a"><div class="md">'+md(greet(a))+'</div></div>'+L.map(function(m){return '<div class="msg '+(m.role==='user'?'u':'a')+'">'+(m.role==='user'?esc(m.content):'<div class="md">'+md(m.content)+'</div>'+(m.task&&S.tasks[m.task]?'<button class="btn sm" type="button" data-t="'+esc(m.task)+'">Abrir el encargo</button>':''))+'</div>'}).join('')+(ESCRIBE[id]?'<div class="msg a typing">Escribiendo…</div>':'')+'</div>';
+    h+='</div><div class="df">'+(iv?'<p class="hint" style="margin:0 0 6px">Entrevista: '+(iv.step<5?'pregunta '+(iv.step+1)+' de 5':'falta escribirla')+' · "saltar", "listo" o "cancelar"</p>':'')+'<div class="row"><input type="text" id="cin" placeholder="'+(iv?'Tu respuesta…':'Habla con '+esc(a.p?a.p.split(' ')[0]:a.n)+'…')+'" style="flex:1"><button class="btn p" type="button" id="csend">Enviar</button></div><div class="row" style="margin-top:6px"><button class="btn sm" type="button" id="cAsk">Encargarle una tarea</button>'+(a.lead&&!iv?'<button class="btn sm" type="button" id="cSet">Preparar el departamento</button>':'')+'</div></div>';
   }else if(tab==='ficha'){
     var o=S.agents[id]||{},F=fichaOf(id);
     if(F){var Ls=function(t,x){return x&&x.length?'<p class="sec">'+t+'</p><ul class="fx">'+x.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ul>':''};
@@ -1811,7 +1820,7 @@ function openAgent(id,tab){
   if(tab==='chat'){
     q('cAsk').onclick=function(){closeAll();q('tDep').value=a.dep;nuevoEncargo()};
     if(q('cSet'))q('cSet').onclick=function(){startInterview(a)};
-    var send=function(){var inp=q('cin'),v=inp.value.trim();if(!v)return;inp.value='';chatSend(a,v)};
+    var send=function(){var inp=q('cin'),v=escrito('cin');if(!v)return;inp.value='';chatSend(a,v)};
     q('csend').onclick=send;q('cin').onkeydown=function(e){if(e.key==='Enter')send()};
     var ch=q('chat');if(ch&&ch.lastElementChild)ch.lastElementChild.scrollIntoView({block:'nearest'});
     setTimeout(function(){if(q('cin'))q('cin').focus()},50);
@@ -1824,7 +1833,7 @@ function openAgent(id,tab){
     var saveR=function(list,o2){var x=clone(S.rules[id]||{agent:id});x.agent=id;x.list=list;if(o2)x.once=o2;x.updated=now();return put('rules',id,x).then(function(){openAgent(id,'aprende')})};
     dr.querySelectorAll('[data-unr]').forEach(function(b){b.onclick=function(){var l=rules.slice();l.splice(+b.dataset.unr,1);saveR(l)}});
     dr.querySelectorAll('[data-rr]').forEach(function(inp){inp.onchange=function(){var l=rules.slice();var v=inp.value.trim();if(v)l[+inp.dataset.rr]=v;else l.splice(+inp.dataset.rr,1);saveR(l)}});
-    q('aRule').onclick=function(){var v=q('nRule').value.trim();if(v)saveR(rules.concat([v]))};
+    q('aRule').onclick=function(){var v=escrito('nRule');if(v)saveR(rules.concat([v]))};
     dr.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){var i=+b.dataset.up,o2=once.slice(),x=o2.splice(i,1)[0];saveR(rules.concat([x.txt]),o2)}});
     dr.querySelectorAll('[data-skdel]').forEach(function(b){b.onclick=function(){del('skills',b.dataset.skdel).then(function(){openAgent(id,'aprende')})}});
     q('kSave').onclick=function(){var n=q('kN').value.trim(),dd=q('kD').value.trim(),bb=q('kB').value.trim();if(!n||!bb){toast('Pon al menos el nombre y los pasos');return}
@@ -1832,13 +1841,15 @@ function openAgent(id,tab){
       put('skills',k.id,k).then(function(){toast('Habilidad guardada');openAgent(id,'aprende')})};
   }
 }
+var ESCRIBE={};
 async function chatSend(a,v){
   var id=a.id,iv=S.interview[id];
   chatPush(id,{role:'user',content:v});
   if(iv)return interviewStep(a,v);
   var n=norm(v),m;
-  if(m=v.match(/^\s*revisa:\s*([\s\S]+)/i)){var last=Object.values(S.tasks).filter(function(t){return t.agent===id&&t.result&&!t.piece}).sort(function(x,y){return (y.done||'').localeCompare(x.done||'')})[0];
+  if(m=v.match(/^\s*revisa:\s*([\s\S]+)/i)){var last=Object.values(S.tasks).filter(function(t){return t.agent===id&&t.result&&!t.piece&&!t.ext&&!t.apiLectura&&/^(hecha|aprob)$/.test(t.status)}).sort(function(x,y){return (y.done||'').localeCompare(x.done||'')})[0]; // lo hecho fuera de la oficina no lo rehace un agente (R7)
     if(!last){chatPush(id,{role:'assistant',content:'No tengo ninguna entrega tuya que revisar todavía.'});return reopen(id)}
+    if(await pideTurno(last.id)===false){chatPush(id,{role:'assistant',content:'Alguien está con «'+last.title+'» ahora mismo. Vuelve a pedírmelo cuando termine.'});return reopen(id)}
     chatPush(id,{role:'assistant',content:'Rehago «'+last.title+'» con tu corrección.',task:last.id});revise(last.id,m[1].trim());return reopen(id)}
   if(a.lead&&/^(prepara|preparar|configura|set ?up)\b/.test(n))return startInterview(a);
   if(a.lead&&/^rutinas?\b/.test(n)){var rr=routines().filter(function(r){return ag(r.ag).dep===a.dep});chatPush(id,{role:'assistant',content:rr.length?rr.map(function(r){var nx=nextDue(r);return '- **'+r.name+'** · '+ag(r.ag).n+' · '+diasTxt(r.days).toLowerCase()+' a las '+r.h+(r.active?(nx?' · próxima en '+inTxt(nx-new Date()):''):' · en pausa')}).join('\n')+'\n\nPuedes decir **pausa**, **reanuda**, **ejecuta** o **borra** y unas palabras del nombre.':'Este departamento no tiene rutinas. Escribe en la barra de encargos, por ejemplo, "cada lunes a las 9, …".'});return reopen(id)}
@@ -1847,16 +1858,17 @@ async function chatSend(a,v){
     else{if(m[1]==='pausa')setRoutine(rt,{active:false});if(m[1]==='reanuda')setRoutine(rt,{active:true});if(m[1]==='ejecuta')runRoutine(rt,false);if(m[1]==='borra')setRoutine(rt,{deleted:true});chatPush(id,{role:'assistant',content:'Hecho: '+{pausa:'pausada',reanuda:'reanudada',ejecuta:'en marcha',borra:'borrada'}[m[1]]+' «'+rt.name+'».'})}
     return reopen(id)}
   if(!S.sample){chatPush(id,{role:'assistant',content:'Modo demostración: sin Claude no puedo responder. Si me lo preguntaras de verdad, leería: '+(BRN?search(v,3).map(function(i){return '`'+refLabel(i)+'`'}).join(', '):'el resumen del repositorio')+'.'});return reopen(id)}
-  S.typing=id;reopen(id);
+  ESCRIBE[id]=1;reopen(id);
   try{
     var br=BRN?brainFor(v,4,6000):null,hist=chatList(id).slice(-12).map(function(x){return {role:x.role,content:x.content}});
     var msgs=[{role:'user',content:agentContext(a,br)+'\n\nVas a conversar con uno de los socios (Juan o Álvaro). Responde corto, en tu papel, y cita la ruta del documento cuando uses el cerebro.'},{role:'assistant',content:'Entendido.'}].concat(hist);
     var r=await S.sample(msgs,{modelTier:'default',cache:false});
     chatPush(id,{role:'assistant',content:r.text});
   }catch(e){chatPush(id,{role:'assistant',content:'No he podido responder ahora mismo.'})}
-  S.typing=null;reopen(id);
+  delete ESCRIBE[id];reopen(id);
 }
-function reopen(id){if(cur.agent===id)setTimeout(function(){openAgent(id,'chat')},0)}
+// La respuesta llega cuando llega: no saca al socio de otra pestaña ni borra lo que esté escribiendo (R7).
+function reopen(id){setTimeout(function(){if(cur.agent!==id||S.tab[id]!=='chat')return;var v=q('cin')?q('cin').value:'';openAgent(id,'chat');if(v&&q('cin'))q('cin').value=v},0)}
 function startInterview(a){S.interview[a.id]={step:0,ans:[]};S.tab[a.id]='chat';chatPush(a.id,{role:'assistant',content:'Te hago cinco preguntas, una a una. Con las respuestas escribo la forma de trabajar de cada agente de '+dep(a.dep).n+' y una habilidad. No escribo nada hasta la última.\n\n**1.** '+IQ[0]});reopen(a.id);if(cur.agent!==a.id)openAgent(a.id,'chat')}
 async function interviewStep(a,v){
   var iv=S.interview[a.id],n=norm(v).trim();
@@ -1866,10 +1878,10 @@ async function interviewStep(a,v){
   delete S.interview[a.id];
   var team=A.filter(function(x){return x.dep===a.dep&&asignable(x.id)}),qa_=IQ.map(function(x,i){return x+'\n'+(iv.ans[i]||'(sin respuesta)')}).join('\n\n'),out;
   if(!S.sample){out={briefs:[],skill:{nombre:'como-trabaja-'+norm(dep(a.dep).n).replace(/[^a-z]+/g,'-'),cuando:'Trabajo habitual de '+dep(a.dep).n,cuerpo:qa_},prueba:''}}
-  else{S.typing=a.id;reopen(a.id);
-    try{out=await S.sample.json(agentContext(a)+'\n\nHas entrevistado a un socio sobre tu departamento. Con sus respuestas escribe: una forma de trabajar (2 a 4 frases: tono, límites, a quién escala) para cada agente del equipo, y una habilidad para el trabajo más frecuente (cuándo se usa, pasos, forma del resultado, reglas). No inventes nada que no salga de las respuestas o del contexto.\n\nEQUIPO:\n'+team.map(function(x){return x.id+' | '+x.n+' | '+x.does}).join('\n')+'\n\nRESPUESTAS:\n'+qa_+'\n\nResponde SOLO JSON: {"briefs":[{"id":id,"brief":texto}],"skill":{"nombre":"en-minusculas-con-guiones","cuando":"…","cuerpo":"…"},"prueba":"un encargo para probarlo"}',{modelTier:'default'})}
-    catch(e){S.typing=null;chatPush(a.id,{role:'assistant',content:'No he podido escribirlo ahora. Repite la entrevista más tarde.'});return reopen(a.id)}
-    S.typing=null;}
+  else{ESCRIBE[a.id]=1;reopen(a.id);
+    try{out=await S.sample.json(agentContext(a)+'\n\nHas entrevistado a un socio sobre tu departamento. Con sus respuestas escribe: una forma de trabajar (2 a 4 frases: tono, límites, a quién escala) para cada agente del equipo, y una habilidad para el trabajo más frecuente (cuándo se usa, pasos, forma del resultado, reglas). No inventes nada que no salga de las respuestas o del contexto.\n\nEQUIPO:\n'+team.map(function(x){return x.id+' | '+x.n+' | '+x.does}).join('\n')+'\n\nRESPUESTAS:\n'+qa_+'\n\nResponde SOLO JSON: {"briefs":[{"id":id,"brief":texto}],"skill":{"nombre":"en-minusculas-con-guiones","cuando":"…","cuerpo":"…"},"prueba":"un encargo para probarlo"}',{modelTier:'default'});if(!out||typeof out!=='object')throw 0;if(!Array.isArray(out.briefs))out.briefs=[]}
+    catch(e){delete ESCRIBE[a.id];S.interview[a.id]=iv;chatPush(a.id,{role:'assistant',content:'No he podido escribirlo ahora. Tus respuestas siguen aquí: escribe **listo** para volver a intentarlo.'});return reopen(a.id)}
+    delete ESCRIBE[a.id];}
   var wrote=[];
   for(var i=0;i<(out.briefs||[]).length;i++){var b=out.briefs[i];if(ag(b.id)&&ag(b.id).dep===a.dep&&b.brief){var o=clone(S.agents[b.id]||{id:b.id});o.id=b.id;o.brief=b.brief;await put('agents',b.id,o);wrote.push('- Forma de trabajar de **'+ag(b.id).n+'**: '+b.brief)}}
   if(out.skill&&out.skill.cuerpo){var k={id:'k'+uid(),name:out.skill.nombre||'habilidad-'+a.dep,desc:out.skill.cuando||'',body:out.skill.cuerpo,agents:[],deps:[a.dep],created:now(),from:'entrevista'};await put('skills',k.id,k);wrote.push('- Habilidad **'+k.name+'** para todo '+dep(a.dep).n)}
@@ -2597,7 +2609,7 @@ function openClients(){
 }
 
 // Centros de mando por departamento (centros.js, D-064)
-var CE=window.Centros({S:S,A:A,DEP:DEP,q:q,esc:esc,ag:ag,norm:norm,cara:cara,firma:firma,puesto:puesto,pill:pill,dia:dia,plural:plural,clipT:clipT,asignable:asignable,enCurso:enCurso,parado:parado,curTask:curTask,series:series,projList:projList,decAll:decAll,put:put,toast:toast,addTask:addTask,confirmInline:confirmInline,openDrawer:openDrawer,closeDrawer:closeDrawer,openTask:openTask,openAgent:openAgent,openDecisions:function(i){openDecisions(i)},openProject:function(i){openProject(i)},openProjects:function(){openProjects()},openFull:openFull,setNav:setNav,bindDv:bindDv,tipoDv:function(d){return VE.KINDS[d.kind].n},retrato:function(a){return '<img src="retratos/'+a.id+'.webp" alt="" loading="lazy">'}});
+var CE=window.Centros({S:S,A:A,DEP:DEP,q:q,esc:esc,ag:ag,norm:norm,cara:cara,firma:firma,puesto:puesto,pill:pill,dia:dia,plural:plural,clipT:clipT,escrito:escrito,asignable:asignable,enCurso:enCurso,parado:parado,curTask:curTask,series:series,projList:projList,decAll:decAll,put:put,toast:toast,addTask:addTask,confirmInline:confirmInline,openDrawer:openDrawer,closeDrawer:closeDrawer,openTask:openTask,openAgent:openAgent,openDecisions:function(i){openDecisions(i)},openProject:function(i){openProject(i)},openProjects:function(){openProjects()},openFull:openFull,setNav:setNav,bindDv:bindDv,tipoDv:function(d){return VE.KINDS[d.kind].n},retrato:function(a){return '<img src="retratos/'+a.id+'.webp" alt="" loading="lazy">'}});
 
 // ======================= ARRANQUE =======================
 q('bcard').onclick=function(){openBrain()};

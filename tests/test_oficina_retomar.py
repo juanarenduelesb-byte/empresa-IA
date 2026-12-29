@@ -110,3 +110,18 @@ def test_ningun_boton_comparte_identificador_con_la_pagina():
     fijos = ids(fija)
     assert len(fijos) > 50 and len(fijos) == len(set(fijos))
     assert not set(fijos) & set(ids(codigo))
+
+
+@con_node
+def test_un_aviso_de_la_base_no_deshace_lo_que_se_esta_guardando():
+    """Repaso R7: con la conexión lenta llegaba la lista de antes y lo último que se había escrito se perdía."""
+    funcion = re.search(r"^var PEND=.*?^function conLoMio\(.*?return m\}$", HTML, re.S | re.M)[0]
+    guion = funcion + """
+    var S = {tasks: {a: {v: 'mio', _ts: '2'}, b: {v: 'mio', _ts: '1'},
+                     c: {v: 'mio', _ts: '9'}, d: {v: 'mio', _ts: '1'}}};
+    PEND = {'tasks/a': 1, 'tasks/b': 1, 'tasks/d': 1}; BORRA = {'tasks/e': 1};
+    var llega = {a: {v: 'base', _ts: '1'}, b: {v: 'base', _ts: '2'}, c: {v: 'base', _ts: '1'}, e: {v: 'base'}};
+    var m = conLoMio('tasks', llega); console.log(JSON.stringify(Object.keys(m).sort().map(k => k + m[k].v)));"""
+    r = subprocess.run(["node", "-e", guion], capture_output=True, text=True, check=True, timeout=60)
+    # a: lo mío es posterior; b: lo de la base es posterior; c: ya guardado, manda la base; d: aún no ha llegado.
+    assert json.loads(r.stdout) == ["amio", "bbase", "cbase", "dmio"]

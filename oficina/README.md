@@ -63,6 +63,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
   - **Solo se retoma solo lo que pidió quien tiene la oficina abierta** (`de`): lo de otra persona gastaría su Claude. Eso, y lo que lleve más de siete días, sale en Inicio, en «Parados», con un botón. No es una barrera de seguridad: quien puede escribir en la base puede escribir también ese campo.
   - **Lo que pide un socio se guarda antes de llamar a Claude (R5):** una corrección o una respuesta no se pierde al cerrar la página (`aMedias`). Si dos personas escriben a la vez sobre el mismo encargo, la segunda recibe un aviso y conserva su texto (`siLibre`).
   - **Contestar una pregunta no se salta el camino (R5):** lo programado espera a su hora, y los vídeos y lo que hay que construir van a su tarea (`destino`).
+  - **Un aviso de la base no deshace lo que se está guardando (R7):** cada aviso trae la lista entera y puede ser anterior a lo último; `conLoMio` conserva lo que esta página tiene a medio guardar o borrar.
   - **«Parar y borrar» (R5):** quien pidió un encargo puede pararlo mientras se hace. Borrar pide confirmación, se lleva las piezas del equipo y lo que llegue después no lo resucita. Los encargos de un plan se paran pausando el plan.
   - Lo de fuera (`ext`) no se toca. Sin permiso para usar Claude, el encargo espera; ya no se entrega el texto de demostración como si estuviera hecho.
   - Pruebas: `node tools/ensayo_oficina.mjs` (Claude simulado que se corta, falla y llega al límite, con varias páginas a la vez) y `tests/test_oficina_retomar.py`.

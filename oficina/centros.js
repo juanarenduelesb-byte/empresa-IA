@@ -63,7 +63,7 @@ window.Centros = function (X) {
       f.querySelectorAll('[data-dd]').forEach(function (n) { n.onclick = function () { X.openDecisions(n.dataset.dd) } });
       var W = f.querySelector('.ce-w'); if (W && W.scrollWidth > W.clientWidth) { var H = W.querySelector('.hoy') || W.querySelector('.d:not(.nil)'); if (H) W.scrollLeft = H.offsetLeft - W.offsetLeft - 16 }
       if (q('ceQ')) { q('ceQ').oninput = function () { busca = this.value; draw() }; if (foco) { q('ceQ').focus(); q('ceQ').setSelectionRange(busca.length, busca.length) } }
-      if (q('ceForm')) q('ceForm').onsubmit = function (e) { e.preventDefault(); var v = q('ceTxt').value.trim(); if (!v) return; q('ceTxt').value = ''; X.addTask(v, { dep: dep }); X.toast('Encargado. Lo verás en Trabajo.') };
+      if (q('ceForm')) q('ceForm').onsubmit = function (e) { e.preventDefault(); var v = X.escrito('ceTxt'); if (!v) return; q('ceTxt').value = ''; X.addTask(v, { dep: dep }); X.toast('Encargado. Lo verás en Trabajo.') };
       X.bindDv(f);
     };
     X.openFull('', draw); draw(); X.setNav('bProj');

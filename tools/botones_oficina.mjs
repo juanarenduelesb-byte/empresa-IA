@@ -21,6 +21,7 @@ const PANTALLAS = { ...Object.fromEntries(Object.entries(abre).map(([k, s]) => [
 const centro = (d, s) => async () => { await clic('#bProj'); await clic(`#full [data-ce="${d}"]`); await clic(`#full [data-cs="${s}"]`); };
 for (const s of ['inicio', 'redes', 'youtube', 'estadisticas', 'trabajo', 'equipo', 'archivos', 'decisiones']) PANTALLAS['centro-com-' + s] = centro('com', s);
 for (const s of ['inicio', 'trabajo', 'equipo', 'archivos', 'decisiones']) PANTALLAS['centro-dir-' + s] = centro('dir', s);
+for (const s of ['chat', 'ficha', 'aprende', 'encargos']) PANTALLAS['agente-' + s] = async () => { await centro('dir', 'equipo')(); await clic('#full [data-ag="pmo"]'); await clic(`#drawer [data-tab="${s}"]`); };
 PANTALLAS.pieza = async () => { await centro('com', 'redes')(); await clic('#full [data-pz]'); };
 if (process.env.SOLO) for (const k of Object.keys(PANTALLAS)) if (!k.includes(process.env.SOLO)) delete PANTALLAS[k];
 const capa = () => document.querySelector('dialog[open]') || document.querySelector('#drawer.on') || document.querySelector('#full.on') || document.body;

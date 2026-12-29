@@ -71,6 +71,18 @@ const ENSAYOS = {
     const id = Object.keys(o.col('deliverables'))[0]; await clic(p, '#bBoard'); await clic(p, `#full [data-t="${o.tareas()[0].id}"]`); await clic(p, `#drawer [data-dv="${id}"]`); await pon(p, '#dvRev', 'Más corto'); await clic(p, '#dvGo'); await pausa(100); await clic(p, '#bDec'); da(); await pausa(300);
     pide(await p.evaluate(() => !!document.getElementById('dTxt')), 'cambia de pantalla'); pide(Object.values(o.col('deliverables')).some(d => d.version === 2), 'no la guarda');
   },
+  'cambio en un archivo: si se cierra la página o falla, sale en Parados y se termina': async o => {
+    let p = await o.abre(); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(1); const id = Object.keys(o.col('deliverables'))[0]; let modo = 'cuelga';
+    o.responde = q => !/pide este cambio en un entregable/.test(q) ? undefined : modo === 'cuelga' ? new Promise(() => {}) : modo === 'mal' ? 'esto no es un archivo' : { titulo: 'Con cambio', resumen: 'Más corto.', secciones: [{ titulo: 'Uno', bloques: [{ tipo: 'parrafo', texto: 'Texto inventado, completo y más corto.' }] }], fuentes: [] };
+    const abre = async () => { await clic(p, '#bApr'); await clic(p, `#full [data-dv="${id}"]`); }, inicio = async () => { await clic(p, '#bApr'); return p.innerText('#full'); };
+    await clic(p, '#bBoard'); await clic(p, `#full [data-t="${o.tareas()[0].id}"]`); await clic(p, `#drawer [data-dv="${id}"]`); await pon(p, '#dvRev', 'Más corto, por favor'); await clic(p, '#dvGo'); await pausa(150); pide(!/Más corto/.test(await inicio()), 'lo da por parado mientras se hace'); await o.cierra(p);
+    p = await o.abre(); pide(/Más corto, por favor/.test(await inicio()) && /1 encargo parado/.test(await p.innerText('#full')), 'no sale en Parados'); await abre(); pide(await vale(p, '#dvRev') === 'Más corto, por favor', 'no conserva lo pedido'); modo = 'mal'; await clic(p, '#dvGo'); await pausa(200); pide(/Más corto/.test(await inicio()), 'si falla, se pierde');
+    modo = 'bien'; await abre(); await clic(p, '#dvGo'); await pausa(300); pide(Object.values(o.col('deliverables')).filter(d => d.version === 2 && /Más corto/.test(d.change)).length === 1, 'no se hace'); pide(!/Parados/.test(await inicio()), 'sigue en Parados'); pide(!o.col('deliverables')[id].pide, 'queda apuntado');
+  },
+  'cambio en un archivo: se puede olvidar, y lo de otra persona espera': async o => {
+    const p = await o.abre(); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(1); const id = Object.keys(o.col('deliverables'))[0], ahora = await p.evaluate(() => new Date().toISOString()); Object.assign(o.col('deliverables')[id], { pide: 'Otra cosa', pideT: ahora, pideDe: 'alvaro' }); await o.reparte('deliverables'); await clic(p, '#bApr'); pide(!/Otra cosa/.test(await p.innerText('#full')), 'lo está haciendo otra persona'); await o.pasa(7); await clic(p, '#bApr'); pide(/Otra cosa/.test(await p.innerText('#full')), 'no sale nunca');
+    await clic(p, `#full [data-dv="${id}"]`); await clic(p, '#dvNo'); await pausa(150); pide(!o.col('deliverables')[id].pide && !await vale(p, '#dvRev'), 'no se olvida');
+  },
   'móvil: con la memoria abierta, «Nuevo encargo» sigue abriendo su hoja': async o => {
     const p = await o.abre('juan', { ancho: 390, alto: 844 }); await p.keyboard.press('m'); await pausa(100); pide(/Memoria de la oficina/.test(await p.innerText('#full')), 'no abre la memoria'); await clic(p, '#mtNew'); await pausa(100);
     pide(await p.evaluate(() => document.querySelector('.msheet#mNew').classList.contains('on')), 'el botón no hace nada');

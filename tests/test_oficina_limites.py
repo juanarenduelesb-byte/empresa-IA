@@ -60,3 +60,33 @@ def test_un_texto_largo_se_parte_sin_perder_nada_y_un_cambio_deja_lo_demas_igual
     # Una respuesta que no se entiende no cambia nada: el documento bueno se queda.
     assert titulos == [["a", "B", "c"], ["b", "c"], ["0", "a", "b", "c", "d"], ["a", "b", "c"], None, None, None, None]
     assert sale["c"][3]["titulo"] == "Otro"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="hace falta node para el código de la página")
+def test_una_tabla_partida_lleva_su_cabecera_y_al_corregir_no_se_corta_la_entrega():
+    """R15: una fila partida no se puede leer, y una tabla ancha en vertical partía hasta las palabras."""
+    codigo = re.search(r"// <largo>\n(.*?)// </largo>", HTML, re.S).group(1)
+    cabe = re.search(r"// <cabe>\n(.*?)// </cabe>", HTML, re.S).group(1)
+    entregables = (Path(__file__).resolve().parents[1] / "oficina/entregables.js").read_text(encoding="utf-8")
+    en_dos = re.search(r"    function enDos\(b\) \{\n.*?\n    \}\n", entregables, re.S).group(0)
+    guion = codigo + cabe + en_dos + """
+    var tabla = '| Código | Dato |\\n|---|---|\\n', filas = [];
+    for (var i = 0; i < 300; i++) filas.push('| F' + i + ' | dato inventado |');
+    var o = { extra: 'BORRADOR ANTERIOR:\\n' + 'ñ'.repeat(6e4) + '\\n\\nCORRECCIÓN DEL SOCIO: más corto',
+      result: 'ñ'.repeat(8e4) };
+    var cabia = cabe('tasks', o), ancha = { cabecera: ['a','b','c','d','e','f','g'],
+      filas: [['1','2','3','4','5','6','7']] };
+    console.log(JSON.stringify({ partes: trozos('## Lista\\n\\n' + tabla + filas.join('\\n'), 1000), cabia: cabia,
+      entrega: o.result.length, extra: o.extra.slice(-40), dos: enDos(ancha),
+      una: enDos({ cabecera: ['a'], filas: [['1']] }) }));"""
+    r = subprocess.run(["node", "-e", guion], capture_output=True, text=True, check=True, timeout=60)
+    sale = json.loads(r.stdout)
+    con_filas = [p for p in sale["partes"] if "| F" in p]
+    assert len(con_filas) > 5 and all("| Código | Dato |\n|---|---|\n" in p for p in con_filas)
+    lineas = [x for p in con_filas for x in p.split("\n") if x.startswith("| F")]
+    assert lineas == [f"| F{i} | dato inventado |" for i in range(300)]
+    assert max(map(len, sale["partes"])) <= 1000
+    assert sale["cabia"] and sale["entrega"] == 80000 and sale["extra"].endswith("CORRECCIÓN DEL SOCIO: más corto")
+    assert sale["dos"] == [[["a", "b", "c", "d"], [["1", "2", "3", "4"]]],
+                           [["a", "e", "f", "g"], [["1", "5", "6", "7"]]]]
+    assert sale["una"] == [[["a"], [["1"]]]]

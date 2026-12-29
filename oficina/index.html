@@ -663,7 +663,9 @@ function avisa(){var e=document.getElementById('aviso');if(!e)return;
 var TOPE=25e4;function pesa(o){return new Blob([JSON.stringify(o)]).size}
 function cabe(col,o){if(pesa(o)<=TOPE)return true;
   if(col==='chats')while(o.list.length>1&&pesa(o)>TOPE)o.list.shift();
-  if(col==='tasks'&&o.result){var c='\n\n[La entrega no cabía entera y se ha cortado aquí. Pídela en dos encargos.]',sin=o.result;o.log=(o.log||[]).slice(-40);
+  // Al corregir, el borrador anterior va también en «extra»: se acorta ese, no la entrega, que es la buena (R15).
+  if(col==='tasks'&&o.extra&&o.result){var de=pesa(o)-TOPE,x=o.extra;if(x.length>de+6e3)o.extra=x.slice(0,x.length-de-5e3)+'\n[Sigue, pero no cabe aquí. No des por perdido lo que falta.]\n'+x.slice(-4e3)}
+  if(pesa(o)>TOPE&&col==='tasks'&&o.result){var c='\n\n[La entrega no cabía entera y se ha cortado aquí. Pídela en dos encargos.]',sin=o.result;o.log=(o.log||[]).slice(-40);
     while(pesa(o)>TOPE&&sin.length>2e4){sin=sin.slice(0,Math.floor(sin.length*.85));o.result=sin+c}}
   return pesa(o)<=TOPE}
 // </cabe>
@@ -1260,10 +1262,10 @@ async function run(id,extra,retomado){
           // D-065: repaso fijo del archivo; si algo no cuadra (fórmulas, secciones vacías), se arregla antes de entregarlo.
           var fallos=VE.revisa(kind,VE.norm(kind,clone(spec)));
           if(fallos.length){var tf=clone(S.tasks[id]);lg(tf,'Repaso del archivo: '+plural(fallos.length,'cosa','cosas')+' por arreglar');await put('tasks',id,tf);
-            try{var s2=await arreglaSpec(tm,kind,spec,fallos,a);if(s2&&typeof s2==='object'){var f2=VE.revisa(kind,VE.norm(kind,clone(s2)));if(f2.length<=fallos.length){spec=s2;fallos=f2}}}catch(e){if(motivoDe(e)!=='fallo'&&n<INTENTOS_MAX)throw e}
+            try{var s2=await arreglaSpec(tm,kind,spec,fallos,a);if(s2&&typeof s2==='object'&&pesa(s2)>pesa(spec)*.6){var f2=VE.revisa(kind,VE.norm(kind,clone(s2)));if(f2.length<=fallos.length){spec=s2;fallos=f2}}}catch(e){if(motivoDe(e)!=='fallo'&&n<INTENTOS_MAX)throw e}
             if(fallos.length){var tg=clone(S.tasks[id]);lg(tg,'Quedan avisos en el archivo: '+fallos.join(' ').slice(0,500));await put('tasks',id,tg)}}
           await sigue(id,n);dv=await saveDeliv(tm,kind,spec,a)}}
-      catch(e){if(e&&(e.code==='cedido'||n<INTENTOS_MAX))throw e;var te=clone(S.tasks[id]);lg(te,'No se pudo maquetar: '+((e&&e.code)||'error')+'. Queda la entrega en texto.');await put('tasks',id,te)}
+      catch(e){if(e&&e.code!=='no_cabe'&&(e.code==='cedido'||n<INTENTOS_MAX))throw e;var te=clone(S.tasks[id]);lg(te,'No se pudo maquetar: '+((e&&e.code)||'error')+'. Queda la entrega en texto.');await put('tasks',id,te)}
       finally{delete S.working[a.id]}
     }
     await sigue(id,n);
@@ -2275,9 +2277,12 @@ async function sectorNotes(t,sa,brain){
 // salía sin el final, Calidad leía media y una corrección rehacía solo el principio, sin decirlo (R13).
 var ENTERA=9e4;
 function entera(x){x=String(x||'');return x.length<=ENTERA?x:x.slice(0,ENTERA)+'\n[Sigue, pero no cabe aquí. No des por perdido ni critiques lo que falta.]'}
-// Trozos de como mucho `max` caracteres, cortando por títulos; si un apartado es más largo, por párrafos.
-function trozos(x,max){var P=[],une=function(L,sep){var o=[],b='';L.forEach(function(y){if(b&&(b+sep+y).length>max){o.push(b);b=y}else b=b?b+sep+y:y});if(b)o.push(b);return o};
-  String(x).split(/\n(?=#{1,3} )/).forEach(function(y){if(y.length<=max){P.push(y);return}une(y.split(/\n\s*\n/),'\n\n').forEach(function(z){for(;z.length>max;z=z.slice(max))P.push(z.slice(0,max));P.push(z)})});
+// Trozos de como mucho `max` caracteres, cortando por títulos; si un apartado es más largo, por párrafos, y si un párrafo
+// lo es, por líneas. Una tabla partida lleva su cabecera en cada trozo (R15).
+function trozos(x,max){var P=[],une=function(L,sep,m){var o=[],b='';m=m||max;L.forEach(function(y){if(b&&(b+sep+y).length>m){o.push(b);b=y}else b=b?b+sep+y:y});if(b)o.push(b);return o};
+  String(x).split(/\n(?=#{1,3} )/).forEach(function(y){if(y.length<=max){P.push(y);return}une(y.split(/\n\s*\n/),'\n\n').forEach(function(z){if(z.length<=max){P.push(z);return}
+    var c=(z.match(/^(?:[^|\n].*\n)?(\|.*\n\|[ :|-]+\n)/)||[])[1]||'';if(c.length>max/4)c='';
+    une(z.split('\n'),'\n',max-c.length).forEach(function(l,i){var h=i&&l[0]==='|'?c:'';for(;l.length+h.length>max;l=l.slice(max-h.length))P.push(h+l.slice(0,max-h.length));P.push(h+l)})})});
   return une(P,'\n')}
 // Un cambio en un documento largo: Claude devuelve solo lo que cambia y el resto se queda como estaba.
 function aplicaCambios(d,c){if(!c||typeof c!=='object'||!(Array.isArray(c.cambian)||Array.isArray(c.nuevas)||c.titulo||c.subtitulo||c.resumen||Array.isArray(c.fuentes)))return null;
@@ -2291,19 +2296,33 @@ async function maquetaEntera(t,out,kind,a,mejoras){
   // Un documento largo se maqueta por partes y se une: en una sola respuesta no cabe.
   var T=kind==='docx'&&String(out).length>2e4?trozos(out,16e3):[out];if(T.length<2)return layoutSpec(t,out,kind,a,mejoras,'');
   var idx=(String(out).match(/^#{1,3} .+$/gm)||[]).slice(0,80).join('\n'),R=null;
-  for(var i=0;i<T.length;i++){var x=await layoutSpec(t,T[i],kind,a,mejoras,'\n\nEs un documento largo y va por partes: esta es la '+(i+1)+' de '+T.length+'. Maqueta TODO lo que hay en esta parte y nada más, sin resumirlo ni acortarlo.'+(i?' El título y el resumen ya están: déjalos vacíos.':' El título y el resumen son los del documento entero.')+(idx?'\nÍNDICE DEL DOCUMENTO ENTERO:\n'+idx:''));
-    if(!x||typeof x!=='object'||!Array.isArray(x.secciones)||!x.secciones.length)throw {code:'invalid_json'};
-    if(!R)R=x;else R.secciones=R.secciones.concat(x.secciones);if(i&&Array.isArray(x.fuentes))R.fuentes=(R.fuentes||[]).concat(x.fuentes.filter(function(f){return (R.fuentes||[]).indexOf(f)<0}))}
+  var ti=function(x){return String(x||'').replace(/^#+\s*|\*\*|\(continuaci[oó]n\)|\(cont\.?\)/gi,'').trim()},ult='';
+  for(var i=0;i<T.length;i++){
+    await sigue(t.id,t.intentos||0); // si lo han borrado a mitad, no se gasta más
+    // Un trozo que no empieza por título es la segunda mitad de un apartado: vuelve a su sitio al unir (R15).
+    var sigue_=i&&!/^\s*#{1,3} /.test(T[i])?ult:'',x=null;(T[i].match(/^#{1,3} .+$/gm)||[]).forEach(function(y){ult=ti(y)});
+    var pide='\n\nEs un documento largo y va por partes: esta es la '+(i+1)+' de '+T.length+'. Maqueta TODO lo que hay en esta parte y nada más, sin resumirlo ni acortarlo.'+(mejoras?' De las mejoras de Calidad, aplica solo las que toquen a lo que hay en esta parte.':'')+(sigue_?' El principio continúa el apartado «'+sigue_+'»: ponlo en una sección con ese mismo título.':'')+(i?' El título y el resumen ya están: déjalos vacíos.':' El título y el resumen son los del documento entero.')+(idx?'\nÍNDICE DEL DOCUMENTO ENTERO:\n'+idx:'');
+    // Una parte que solo trae las fuentes no tiene secciones, y está bien. Si una sale mal, se repite esa, no el documento.
+    for(var v=0;v<2&&!x;v++){try{x=await layoutSpec(t,T[i],kind,a,mejoras,pide)}catch(e){if(v||motivoDe(e)!=='fallo')throw e;continue}
+      if(!x||typeof x!=='object'||!Array.isArray(x.secciones)||!(x.secciones.length||(Array.isArray(x.fuentes)&&x.fuentes.length)||T[i].length<400))x=null}
+    if(!x)throw {code:'invalid_json'};
+    if(!R){R=x;continue}
+    var u=R.secciones[R.secciones.length-1],pr=x.secciones[0];
+    if(sigue_&&u&&pr&&Array.isArray(u.bloques)&&Array.isArray(pr.bloques)&&ti(pr.titulo)===ti(u.titulo)){u.bloques=u.bloques.concat(pr.bloques);x.secciones.shift()}
+    R.secciones=R.secciones.concat(x.secciones);if(Array.isArray(x.fuentes))R.fuentes=(R.fuentes||[]).concat(x.fuentes.filter(function(f){return (R.fuentes||[]).indexOf(f)<0}))}
+  if(!R.secciones.length)throw {code:'invalid_json'};
   return R}
 async function layoutSpec(t,out,kind,a,mejoras,parte){
   var p=proj(t.project);
   return await S.sample.json('Eres '+a.n+' de Esclusa. Vas a convertir tu entrega en el archivo final que usará el socio: '+VE.KINDS[kind].n.toLowerCase()+'. La plantilla de Esclusa pone colores, logotipo y tipografía: tú solo das el contenido.\n'+hoyTxt()+'\n'+VE.GUIA[kind]+'\nNo inventes datos: usa solo lo que hay en la entrega; lo que falte, [POR CONFIRMAR]. Español de España.\n\nENCARGO: '+t.text.slice(0,3000)+(p?'\nPROYECTO: '+p.name+(p.client?' · cliente: '+p.client:''):'')+(mejoras?'\nCALIDAD PIDE ESTAS MEJORAS (aplica las que puedas con lo que ya dice la entrega): '+mejoras:'')+(parte||'')+'\n\nENTREGA EN TEXTO:\n"""'+entera(out)+'"""\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
 async function arreglaSpec(t,kind,spec,fallos,a){
+  // Uno largo no cabe entero en una respuesta: volvía acortado y sustituía al bueno (R15).
+  if(largoDoc({kind:kind,spec:spec}))return cambiaLargo({spec:spec},'- '+fallos.join('\n- '),a,'Has preparado este documento largo y al comprobarlo han salido fallos. Arréglalos sin quitar contenido; una sección vacía de la que no haya nada que decir se quita.\n\nFALLOS:\n');
   return await S.sample.json('Eres '+a.n+' de Esclusa. Has preparado este archivo ('+VE.KINDS[kind].n+') y al comprobarlo han salido fallos. Arréglalos todos y devuelve el archivo COMPLETO con la misma forma JSON, sin quitar contenido.\n'+VE.GUIA[kind]+'\n\nFALLOS:\n- '+fallos.join('\n- ')+'\n\nARCHIVO:\n'+JSON.stringify(spec)+'\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
 async function saveDeliv(t,kind,spec,a,prev){
   prev=prev||(t.deliv&&S.deliverables[t.deliv]);var id=uid(),sp=VE.norm(kind,spec);
   var d={id:id,serie:prev?(prev.serie||prev.id):id,version:prev?versions(prev)[0].version+1:1,kind:kind,title:sp.titulo||t.title,spec:sp,task:t.id||'',project:t.project||'',agent:a.id,created:now(),status:'final'};
-  await put('deliverables',id,d);return d}
+  if(!await put('deliverables',id,d)){delete S.deliverables[id];throw {code:pesa(d)>TOPE?'no_cabe':'no_guardado'}}return d}
 async function remember(m){var id=m.id||('m'+uid());var e=Object.assign({id:id,created:now(),by:S.uid||''},m);e.text=String(e.text||'').slice(0,4000);await put('memory',id,e);return e}
 async function learn(id){
   var t=S.tasks[id];if(!t||t.piece||t.learned===(t.version||1))return;var a=ag(t.agent),dv=t.deliv&&S.deliverables[t.deliv];
@@ -2335,8 +2354,8 @@ function sinHacer(d){return !!d.pide&&!d.deleted&&!CAMBIA[d.id]&&(d.pideDe===yo(
 function cambiosParados(){return Object.values(S.deliverables).filter(sinHacer).sort(function(a,b){return String(a.pideT).localeCompare(String(b.pideT))})}
 async function olvidaCambio(id){var x=clone(S.deliverables[id]);if(!x.id||!x.pide)return;delete x.pide;delete x.pideT;delete x.pideDe;await put('deliverables',id,x)}
 function largoDoc(d){return d.kind==='docx'&&Array.isArray(d.spec.secciones)&&JSON.stringify(d.spec).length>3e4}
-async function cambiaLargo(d,v,a){
-  var c=await S.sample.json('Eres '+(a?a.n:'un agente')+' de Esclusa. Un socio pide este cambio en un documento largo: "'+v+'".\nDevuelve SOLO lo que cambia; lo demás se queda como está. No inventes datos; lo que falte, [POR CONFIRMAR]. Las secciones se numeran desde 0.\n\nDOCUMENTO ACTUAL:\n'+JSON.stringify(Object.assign({},d.spec,{secciones:d.spec.secciones.map(function(x,i){return Object.assign({n:i},x)})}))+'\n\nResponde SOLO JSON, sin las claves que no cambien: {"titulo": str, "subtitulo": str, "resumen": str, "fuentes": [str], "cambian": [{"n": número, "seccion": la sección COMPLETA ya cambiada, o null para quitarla}], "nuevas": [{"despues_de": número, o -1 para el principio, "seccion": sección}]}. Forma del documento, con la de cada sección: '+VE.SCHEMA.docx,{modelTier:'default'});
+async function cambiaLargo(d,v,a,intro){
+  var c=await S.sample.json('Eres '+(a?a.n:'un agente')+' de Esclusa. '+(intro?intro+v:'Un socio pide este cambio en un documento largo: "'+v+'".')+'\nDevuelve SOLO lo que cambia; lo demás se queda como está. No inventes datos; lo que falte, [POR CONFIRMAR]. Las secciones se numeran desde 0.\n\nDOCUMENTO ACTUAL:\n'+JSON.stringify(Object.assign({},d.spec,{secciones:d.spec.secciones.map(function(x,i){return Object.assign({n:i},x)})}))+'\n\nResponde SOLO JSON, sin las claves que no cambien: {"titulo": str, "subtitulo": str, "resumen": str, "fuentes": [str], "cambian": [{"n": número, "seccion": la sección COMPLETA ya cambiada, o null para quitarla}], "nuevas": [{"despues_de": número, o -1 para el principio, "seccion": sección}]}. Forma del documento, con la de cada sección: '+VE.SCHEMA.docx,{modelTier:'default'});
   var o=aplicaCambios(d.spec,c);if(!o)throw {code:'malo'};return o}
 function openDeliverable(id){
   var d=S.deliverables[id];if(!d)return;var p=proj(d.project),a=ag(d.agent),V=versions(d),busy=false,vista=function(){};

@@ -95,6 +95,27 @@ const ENSAYOS = {
     o.fallaGuardar = () => true; await borra('t1'); await o.pasa(.2); o.fallaGuardar = null; await o.pasa(1); pide(!o.col('tasks').t1, 'vuelve');
     o.fallaGuardar = () => true; await borra('t2'); await o.pasa(2); await clic(p, '#bBoard'); pide(o.col('tasks').t2 && await p.evaluate(() => !!document.querySelector('#full [data-t="t2"]')), 'lo da por borrado');
   },
+  'un documento largo que acaba en las fuentes, o con un apartado vacío, llega igual al archivo': async o => {
+    const relleno = i => `## Apartado ${i}\n\n${`Texto inventado del apartado ${i}. `.repeat(60)}\n\nMARCA-${i}.\n`, marcas = x => new Set([...String(x).matchAll(/MARCA-(\d+)\./g)].map(m => +m[1])).size, tabla = '## Inventario\n\n| Código | Dato |\n|---|---|\n' + Array.from({ length: 500 }, (_, i) => `| F${i} | ${'dato '.repeat(8)}fin${i} |`).join('\n') + '\n\n';
+    const partes = [], maqueta = q => {
+      const e = q.split('ENTREGA EN TEXTO:\n"""')[1].split('"""\n\nResponde')[0]; partes.push(e);
+      const S = e.split(/\n(?=## )/).filter(x => !/^## Fuentes/.test(x)).map(x => { const m = x.match(/^## (.+)\n?([\s\S]*)$/), c = (m ? m[2] : x).trim(); return { titulo: m ? m[1] : (q.match(/continúa el apartado «(.+?)»/) || [])[1] || 'Sin título', bloques: /^\|/.test(c) ? [{ tipo: 'tabla', cabecera: ['Código', 'Dato'], filas: c.split('\n').filter(l => /fin\d/.test(l)).map(l => l.split('|').slice(1, 3).map(y => y.trim())) }] : c ? [{ tipo: 'parrafo', texto: c }] : [] }; });
+      return { titulo: 'Informe inventado', resumen: 'Está hecho y se puede usar.', secciones: S, fuentes: /Norma inventada/.test(e) ? ['Norma inventada'] : [] };
+    };
+    o.modo = (c, n, q) => c === 'trabajo' ? { v: [1, 2, 3, 4, 5, 6].map(relleno).join('\n') + '\n' + tabla + '## Hueco\n\n' + [7, 8, 9, 10, 11, 12, 13].map(relleno).join('\n') + '\n## Fuentes\n\n- Norma inventada\n' + '- [Sin nombre]\n'.repeat(200) + '\nUsado del cerebro: nada\nNecesita aprobación: nada' }
+      : c !== 'archivo' ? null : !/han salido fallos/.test(q) ? { v: maqueta(q) }
+        : { v: /archivo COMPLETO/.test(q) ? { titulo: 'Informe inventado', resumen: 'Acortado.', secciones: [{ titulo: 'Todo', bloques: [{ tipo: 'parrafo', texto: 'Acortado.' }] }], fuentes: [] } : { cambian: [...q.matchAll(/"n":(\d+),"titulo":"Hueco"/g)].map(m => ({ n: +m[1], seccion: null })) } };
+    const claude = o.claude.bind(o); o.claude = async (q, quien) => /han salido fallos/.test(q) ? o.modo('archivo', 0, q) : claude(q, quien);
+    const p = await abre(o, 'tope'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(20); const [t] = o.tareas(), [d] = Object.values(o.col('deliverables')), j = JSON.stringify(d && d.spec);
+    pide(t.status === 'hecha' && d, 'no hay archivo: ' + t.status + ' ' + JSON.stringify(t.log.slice(-2))); pide(marcas(j) === 13 && (j.match(/fin\d+/g) || []).length === 500, 'apartados que llegan: ' + marcas(j) + ', filas: ' + (j.match(/fin\d+/g) || []).length); pide(d.spec.fuentes.length === 1, 'sin fuentes');
+    pide(!d.spec.secciones.some(x => x.titulo === 'Hueco' || x.titulo === 'Sin título') && d.spec.secciones.filter(x => x.titulo === 'Inventario').length === 1, 'títulos: ' + d.spec.secciones.map(x => x.titulo));
+    pide(partes.filter(x => /fin\d/.test(x)).every(x => /\| Código \| Dato \|\n\|---/.test(x)) && partes.every(x => x.split('\n').every(l => !/fin\d/.test(l) || /^\| F\d+ .*\|$/.test(l))), 'parte una fila o deja la tabla sin cabecera');
+  },
+  'corregir una entrega muy larga no corta la que ya estaba': async o => {
+    const L = largo(17e4); o.col('tasks').t1 = { ...hecha(1, 10), result: L, format: 'texto', version: 1 }; o.modo = c => c === 'trabajo' ? 'cuelga' : null;
+    const p = await abre(o, 'tope'); await clic(p, '#bBoard'); await clic(p, '#full [data-t="t1"]'); await p.fill('#rev', 'Más directo'); await clic(p, '#bRev'); await o.pasa(1); const t = o.col('tasks').t1;
+    pide(t.status === 'marcha' && /Más directo/.test(t.extra), 'no guarda la corrección'); pide(t.result === L, 'corta la entrega que ya estaba bien: ' + t.result.length);
+  },
   'con 1.500 encargos se puede trabajar': async o => {
     for (let i = 0; i < 1500; i++) o.col('tasks')['t' + i] = hecha(i, 6000);
     const p = await abre(o, 'normal'), mide = f => p.evaluate(async f => { const t = performance.now(); eval(f); document.body.offsetHeight; return performance.now() - t; }, f); const T = {};

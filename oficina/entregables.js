@@ -464,6 +464,12 @@
     var hairB = { style: D.BorderStyle.SINGLE, size: 4, color: T.hair }, none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" };
     function logoRun(h) { return new D.ImageRun({ type: "png", data: logoBytes, transformation: { width: Math.round(h * lg.w / lg.h), height: h } }); }
     function para(text, o) { o = o || {}; return new D.Paragraph({ spacing: { after: o.after == null ? 120 : o.after, before: o.before || 0 }, alignment: o.align, children: runs(D, text, { font: F, size: o.size || 21, color: o.color || T.ink, bold: o.bold, italics: o.italics, characterSpacing: o.cs }) }); }
+    // Con más de seis columnas, en una hoja vertical se partían hasta las palabras: van en dos tablas, con la primera columna en ambas (R15).
+    function enDos(b) {
+      var n = Math.max.apply(null, [b.cabecera.length].concat(b.filas.map(function (r) { return r.length; }))); if (n <= 6) return [[b.cabecera, b.filas]];
+      var m = Math.ceil((n + 1) / 2), t = function (r) { return r.length ? [r.slice(0, m), [r[0]].concat(r.slice(m))] : [[], []]; }, F_ = b.filas.map(t), c = t(b.cabecera);
+      return [0, 1].map(function (i) { return [c[i], F_.map(function (r) { return r[i] || []; })]; });
+    }
     function table(cab, filas) {
       var n = cab.length || (filas[0] || []).length || 1, peso = [], suma = 0;
       // Cada columna ocupa según lo que lleva: «Día» no necesita lo mismo que «Qué decir».
@@ -472,7 +478,7 @@
       var mk = function (txt, head, i, k) { return new D.TableCell({ width: { size: ancho[k], type: D.WidthType.DXA }, margins: { top: 60, bottom: 60, left: 90, right: 90 }, shading: head ? { type: D.ShadingType.CLEAR, color: "auto", fill: T.wine } : (i % 2 ? { type: D.ShadingType.CLEAR, color: "auto", fill: T.card } : undefined), borders: { top: none, left: none, right: none, bottom: head ? { style: D.BorderStyle.SINGLE, size: 6, color: T.wine } : hairB }, children: [new D.Paragraph({ children: runs(D, txt, { font: F, size: head ? 18 : 19, bold: head, color: head ? "FFFFFF" : T.ink }) })] }); };
       var rows = [];
       if (cab.length) rows.push(new D.TableRow({ tableHeader: true, cantSplit: true, children: cab.map(function (c, k) { return mk(c, true, 0, k); }) }));
-      filas.forEach(function (r, i) { var cells = []; for (var k = 0; k < n; k++) cells.push(mk(str(r[k]), false, i, k)); rows.push(new D.TableRow({ cantSplit: true, children: cells })); });
+      filas.forEach(function (r, i) { var cells = []; for (var k = 0; k < n; k++) cells.push(mk(str(r[k]), false, i, k)); rows.push(new D.TableRow({ cantSplit: r.join(" ").length < 900, children: cells })); });
       return new D.Table({ width: { size: 9070, type: D.WidthType.DXA }, columnWidths: ancho, layout: D.TableLayoutType.FIXED, rows: rows, borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: hairB, insideVertical: none } });
     }
     function nota(t, x) { return new D.Paragraph({ shading: { type: D.ShadingType.CLEAR, color: "auto", fill: T.champT }, border: { left: { style: D.BorderStyle.SINGLE, size: 18, color: T.acc, space: 8 } }, indent: { left: 240, right: 200 }, spacing: { before: 120, after: 160 }, children: [new D.TextRun({ text: (t || "Nota").replace(/[.:]$/, "") + ". ", font: F, size: 20, bold: true, color: T.wine })].concat(runs(D, x, { font: F, size: 20, color: T.ink })) }); }
@@ -496,7 +502,7 @@
       body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: corto ? 220 : 360, after: corto ? 90 : 140 }, children: [new D.TextRun({ text: sec.titulo, font: F, size: corto ? 26 : 32, bold: true, color: T.wine })] }));
       sec.bloques.forEach(function (b) {
         if (b.tipo === "lista") b.items.forEach(function (it) { body.push(new D.Paragraph({ numbering: { reference: "vpunto", level: 0 }, spacing: { after: 80 }, children: runs(D, it, { font: F, size: 21, color: T.ink }) })); });
-        else if (b.tipo === "tabla") { body.push(table(b.cabecera, b.filas)); body.push(para("", { after: 120 })); }
+        else if (b.tipo === "tabla") { enDos(b).forEach(function (x) { body.push(table(x[0], x[1])); body.push(para("", { after: 120 })); }); }
         else if (b.tipo === "nota") body.push(nota(b.titulo, b.texto));
         else str(b.texto).split(/\n{2,}/).forEach(function (p) { if (p.trim()) body.push(para(p.trim())); });
       });

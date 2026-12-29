@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 ## Resumen
 
 - 7562 nodos: seccion 6594, documento 549, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 12036 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 12041 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -60,7 +60,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-Cohesión 0.12 · 119 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 111 más)
+Cohesión 0.12 · 116 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 108 más)
 
 ### 1 · claude/habilidades · Habilidades de los agentes y Jefe comercial
 
@@ -72,7 +72,7 @@ Cohesión 0.06 · 105 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan ma
 
 ### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.06 · 96 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 88 más)
+Cohesión 0.06 · 98 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 90 más)
 
 ### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -80,11 +80,11 @@ Cohesión 0.09 · 80 nodos: Legal y privacidad; Arquitecto de procesos; Jefe com
 
 ### 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-Cohesión 0.17 · 74 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Catálogo de procesos P01–P38; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; P31 · Calificación de oportunidad; Procesos y estados (y 66 más)
+Cohesión 0.17 · 74 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Catálogo de procesos P01–P38; Mapa de autonomía por proceso, A0–A4 (M-045); Dependencias entre procesos; P32 · Descubrimiento de procesos; P31 · Calificación de oportunidad; Procesos y estados (y 66 más)
 
 ### 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027
 
-Cohesión 0.16 · 60 nodos: Propuesta de proceso de referencia: siniestros en corredurías; D-011 · Construir primero, clientes desde el 15/02/2027; Conversaciones con Coordinación sectorial · Seguros; Conversaciones con Arquitecto de procesos; Guion de validación semanal: apertura de siniestros; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 52 más)
+Cohesión 0.16 · 60 nodos: Propuesta de proceso de referencia: siniestros en corredurías; D-011 · Construir primero, clientes desde el 15/02/2027; Conversaciones con Coordinación sectorial · Seguros; Guion de validación semanal: apertura de siniestros; Conversaciones con Arquitecto de procesos; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 52 más)
 
 ### 7 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos
 
@@ -100,7 +100,7 @@ Cohesión 0.12 · 49 nodos: Estudios; Objeciones: qué hay detrás y cómo respo
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-Cohesión 0.23 · 45 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Esclusa · empresa-IA, repositorio maestro; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; 12 · Ciclo de vida de un proyecto con cliente (y 37 más)
+Cohesión 0.22 · 46 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Esclusa · empresa-IA, repositorio maestro; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; 12 · Ciclo de vida de un proyecto con cliente (y 38 más)
 
 ### 11 · knowledge/sectores · Coordinación sectorial y seguros y Legal y privacidad
 

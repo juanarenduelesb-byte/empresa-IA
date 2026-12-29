@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 119
+miembros: 116
 cohesion: 0.12
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-119 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+116 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -57,8 +57,8 @@ tags:
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/oficios/concesionario/normativa|Normativa del Concesionario: IVA de los coches usados, factura, libro y garantía]]
@@ -73,7 +73,7 @@ tags:
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
-- … y 34 más
+- … y 33 más
 
 ## Decisiones
 
@@ -87,12 +87,10 @@ tags:
 - [[knowledge/grafo/decisiones/D-054|D-054 · Hostelería como familia nueva y su lugar en el orden]]
 - [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
 - [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
-- [[knowledge/grafo/decisiones/D-053|D-053 · Servicios a medida como familia propia]]
-- [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
 - [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
 - [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
-- [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
+- [[knowledge/grafo/decisiones/D-063|D-063 · Lo que se pide se entrega hecho: Calidad mejora, no frena]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
 - [[knowledge/grafo/decisiones/D-068|D-068 · El paquete instalable: una carpeta con su propio Python]]
 

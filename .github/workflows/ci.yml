@@ -26,6 +26,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
+      - name: Cliente de PostgreSQL de la misma versión que la base (copias)
+        run: |
+          test -x /usr/lib/postgresql/16/bin/pg_dump || {
+            sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-client-16
+          }
+          /usr/lib/postgresql/16/bin/pg_dump --version
       - name: Estilo (Ruff) del código nuevo
         run: ruff check src migrations tests tools/pg_local.py servicios/clinicas-y-centros/programa
       - name: Migraciones al día con los modelos

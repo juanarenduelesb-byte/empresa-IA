@@ -1,6 +1,7 @@
 """Q16: la copia del sistema de referencia se restaura de verdad, en otra base, y se comprueba. Datos inventados."""
 
 import json
+import shutil
 
 import copia_bd
 import pytest
@@ -169,7 +170,7 @@ def test_no_deja_copias_a_medias_ni_dentro_del_repositorio(base, srv, tmp_path, 
     with pytest.raises(Fallo):
         hacer(srv, tmp_path)
     assert list(tmp_path.iterdir()) == []
-    assert main(["--url", _url(base[0]).rsplit("/", 1)[0] + "/postgres", "hacer", str(tmp_path)]) == 1
+    assert main(["--url", _url(base[0]).rsplit("/", 1)[0] + "/template1", "hacer", str(tmp_path)]) == 1
     assert "no es la del sistema" in capsys.readouterr().err
 
 
@@ -220,3 +221,25 @@ def test_si_no_queda_igual_tambien_esta_parada(base, srv, tmp_path, dos_clientes
                        "c.id AND p.capacidad IS NULL AND p.quitada_en IS NULL)", "mal_y_parada") == "0"
     finally:
         srv.sql("DROP DATABASE IF EXISTS mal_y_parada", "postgres")
+
+
+def test_un_pg_dump_mas_nuevo_que_la_base_no_hace_copias_que_no_se_restauran(base, tmp_path, monkeypatch):
+    """GitHub, 29/12/2026: cliente 18 y base 16. La copia salía bien y al restaurarla no entraba."""
+    for p in ("pg_dump", "pg_restore"):
+        (tmp_path / p).write_text('#!/bin/sh\necho "pg_dump (PostgreSQL) 99.1"\n')
+        (tmp_path / p).chmod(0o755)
+    srv = Servidor(_url(base[0]))
+    bueno = srv.entorno["PATH"]
+    srv.entorno["PATH"] = f"{tmp_path}:{bueno}"
+    monkeypatch.setattr(copia_bd, "CLIENTES", ("/no/existe/{}",))
+    with pytest.raises(Fallo, match="no se podría restaurar"):
+        hacer(srv, tmp_path / "copias")
+    assert not list((tmp_path / "copias").glob("*"))
+    # Si el de su versión está en el ordenador, lo encuentra solo
+    casa = tmp_path / "suyo"
+    casa.mkdir()
+    for p in ("pg_dump", "pg_restore"):
+        (casa / p).symlink_to(shutil.which(p, path=bueno))
+    monkeypatch.setattr(copia_bd, "CLIENTES", ("/no/existe/{}", str(casa)))
+    srv.casar()
+    assert srv.entorno["PATH"].startswith(str(casa))

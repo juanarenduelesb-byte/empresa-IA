@@ -1,0 +1,81 @@
+// Ensaya la oficina en sus límites (R11): quien solo puede ver, quien entra sin sesión, la base que deja de contestar,
+// un documento que no cabe y cientos de encargos. Que diga la verdad, que no gaste Claude para nada y que no pierda lo hecho.
+//   node tools/ensayo_limites.mjs [texto del ensayo que se quiere pasar]
+import { Oficina, INICIO, cierra, nav, pausa } from './oficina_simulada.mjs';
+const SOLO = process.argv[2], pide = (ok, m) => { if (!ok) throw new Error(m); };
+// Un contexto que cambia lo que la página recibe de `claude.use`, como lo hace la plataforma: sin permiso, leer da vacío
+// y escribir da `invalid_argument` (nunca «permiso denegado»), y quien no ha iniciado sesión no tiene ni base ni Claude.
+const contexto = async (o, modo, ancho = 1440, alto = 900) => {
+  const c = await nav.newContext({ viewport: { width: ancho, height: alto }, serviceWorkers: 'block' }); await c.clock.install({ time: o.ahora || INICIO });
+  await c.addInitScript(modo => {
+    let real; const foto = { docs: [], metadata: { fromCache: false } }, no = async () => { window.__negados = (window.__negados || 0) + 1; throw { code: 'invalid_argument' }; };
+    const ver = { collection: () => ({ onSnapshot(f) { setTimeout(() => f(foto), 5); return () => {}; }, doc: id => ({ get: async () => ({ id, exists: false, data: () => undefined }), set: no, delete: no, acquire: no }) }) };
+    const conecta = modo === 'lenta' && new Promise(s => { window.__conecta = s; });
+    const use = async n => {
+      if (conecta) await conecta;
+      if (modo === 'sin-sesion') return n === 'user' ? { id: async () => null, can: () => false } : null;
+      if (modo === 'ver') { if (n === 'db') return ver; if (n === 'user') return { id: async () => 'invitado', can: x => x === 'data.write' ? false : null }; }
+      const r = await real.use(n);
+      if (n === 'user' && r) return { ...r, can: () => true };
+      if (modo === 'muere' && n === 'db') return { collection: c => { const k = r.collection(c); return { ...k, onSnapshot(f, mal) { (window.__matar ||= []).push(() => mal && mal({ code: 'unavailable' })); let vivo = true; window.__matar.push(() => { vivo = false; }); return k.onSnapshot(s => vivo && f(s)); } }; } };
+      if (modo === 'tope' && n === 'db') return { collection: c => { const k = r.collection(c); return { ...k, doc: id => { const d = k.doc(id); return { ...d, set: async x => { if (new Blob([JSON.stringify(x)]).size > 262144) return no(); return d.set(x); } }; } }; } };
+      return r;
+    };
+    Object.defineProperty(window, 'claude', { get: () => real && { use }, set: v => { real = v; } });
+  }, modo); return c;
+};
+const texto = (p, s = 'body') => p.evaluate(s => document.querySelector(s).innerText, s);
+const clic = (p, s) => p.evaluate(s => { const b = document.querySelector(s); if (!b) throw new Error('no hay ' + s); b.click(); }, s);
+const aviso = p => p.evaluate(() => { const e = document.getElementById('aviso'); return !e || e.hidden ? '' : e.firstElementChild.textContent; });
+const abre = async (o, modo, op = {}) => o.abre('juan', { contexto: await contexto(o, modo, op.ancho, op.alto), ...op });
+const largo = n => 'Cláusula inventada número uno, con acentos y «comillas».\n'.repeat(Math.ceil(n / 57)).slice(0, n);
+const hecha = (i, n) => ({ id: 't' + i, de: 'juan', agent: 'pmo', dep: 'dir', project: '', title: 'Encargo inventado ' + i, text: 'Haz el informe ' + i, status: 'hecha', created: new Date(INICIO - i * 36e5).toISOString(), done: new Date(INICIO - i * 36e5 + 6e5).toISOString(), result: largo(n), log: [{ t: INICIO.toISOString(), m: 'Entregado' }], format: 'docx' });
+
+const ENSAYOS = {
+  'quien solo puede ver: se le dice, no gasta Claude y no pierde lo que escribe': async o => {
+    const p = await abre(o, 'ver'); await o.pasa(20); await clic(p, '#bApr'); await pausa(100); const t = await texto(p, '#full');
+    pide(/solo ver/.test(await aviso(p)) && /solo ver/.test(t), 'no lo dice'); pide(!/No tienes nada pendiente|no salió/.test(t), 'da la oficina por parada'); pide(/Solo mirar/.test(await p.evaluate(() => document.getElementById('status').textContent)), 'dice «en vivo»');
+    await o.encarga(p, 'Haz un informe inventado'); await o.pasa(2); pide(await p.evaluate(() => document.getElementById('tTxt').value) === 'Haz un informe inventado', 'pierde el texto'); pide(!o.llamadas.length, 'gasta Claude'); pide(!await p.evaluate(() => window.__negados), 'intenta guardar');
+    await o.foto(p, 'limites-ver'); await clic(p, '#aviso button:last-child'); pide(!await aviso(p), 'no se puede cerrar');
+  },
+  'sin sesión o sin base: nada de trabajo de demostración ni guardado a escondidas': async o => {
+    const p = await abre(o, 'sin-sesion'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(2);
+    pide(/No se ha podido abrir/.test(await aviso(p)), 'no lo dice'); pide(!/ha entregado/.test(await texto(p, '#toast')) && !/Modo demostración/.test(await texto(p)), 'entrega de mentira'); pide(await p.evaluate(() => document.getElementById('tTxt').value) === 'Haz un informe inventado', 'pierde el texto');
+    pide(!await p.evaluate(() => Object.keys(localStorage).some(k => /Haz un informe/.test(localStorage.getItem(k)))), 'lo guarda solo en este navegador');
+  },
+  'con permiso, todo igual y sin avisos': async o => { const p = await abre(o, 'normal'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(2); pide(!await aviso(p), await aviso(p)); pide(o.tareas()[0].status === 'hecha', o.tareas()[0].status); },
+  'lo que se pide mientras la oficina se conecta no desaparece': async o => {
+    const p = await abre(o, 'lenta'); await o.encarga(p, 'Haz un informe inventado'); pide(!o.tareas().length, 'el ensayo no llega a tiempo'); await p.evaluate(() => window.__conecta()); await o.pasa(2); pide(o.tareas().length === 1 && o.tareas()[0].status === 'hecha', 'se pierde');
+  },
+  'si la base deja de mandar cambios, lo dice y no hace nada solo': async o => {
+    o.col('routines').r9 = { id: 'r9', custom: true, name: 'Inventada', ag: 'pmo', days: [0, 1, 2, 3, 4, 5, 6], h: '10:01', task: 'Haz algo inventado', active: true, last: '', created: INICIO.toISOString() };
+    const p = await abre(o, 'muere'); await p.evaluate(() => window.__matar.forEach(f => f())); await pausa(50); pide(/dejado de recibir/.test(await aviso(p)), 'se calla'); await o.pasa(5); pide(!o.tareas().length && !o.llamadas.length, 'trabaja con una lista vieja');
+  },
+  'un encargo que no cabe se dice y vuelve a la caja': async o => {
+    const p = await abre(o, 'tope'), v = largo(27e4).trim(); await o.encarga(p, v); await pausa(200); pide(/demasiado largo/.test(await texto(p, '#toast')), await texto(p, '#toast')); pide(await p.evaluate(() => document.getElementById('tTxt').value.length) === v.length, 'pierde el texto'); await o.pasa(1); pide(!o.tareas().length && !o.llamadas.length, 'sigue como si estuviera'); pide(!/Encargo recibido|En cola/.test(await texto(p, '#feed').catch(() => '')), 'sale en la lista');
+  },
+  'el chat de un agente que entrega mucho no deja de guardarse': async o => {
+    o.col('chats').pmo = { list: Array.from({ length: 30 }, (_, i) => ({ role: 'assistant', content: largo(8000).replace(/inventada/g, '1.200 € —'), task: 't' + i, t: INICIO.toISOString() })) };
+    const p = await abre(o, 'tope'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(2); const L = o.col('chats').pmo.list; pide(/Entrega: Informe inventado/.test(L[L.length - 1].content), 'la última entrega no llega'); pide(L.length > 20, 'borra de más: ' + L.length);
+  },
+  'una entrega que no cabe llega cortada y lo dice, sin repetirse tres veces': async o => {
+    o.modo = c => c === 'trabajo' ? { v: largo(3e5) + '\n\nUsado del cerebro: nada\nNecesita aprobación: nada' } : null; const p = await abre(o, 'tope'); await o.encarga(p, 'Haz un informe inventado'); await o.pasa(3);
+    const [t] = o.tareas(); pide(t.status === 'hecha', t.status + ' ' + (t.fallo || '')); pide(/no cabía entera/.test(t.result) && t.result.length > 15e4, 'no lo dice'); pide(o.cuenta('trabajo') === 1, 'la repite ' + o.cuenta('trabajo'));
+  },
+  'con 1.500 encargos se puede trabajar': async o => {
+    for (let i = 0; i < 1500; i++) o.col('tasks')['t' + i] = hecha(i, 6000);
+    const p = await abre(o, 'normal'), mide = f => p.evaluate(async f => { const t = performance.now(); eval(f); document.body.offsetHeight; return performance.now() - t; }, f); const T = {};
+    for (const [n, f] of [['Inicio', "document.getElementById('bApr').click()"], ['Encargos', "document.getElementById('bBoard').click()"], ['Agenda', "document.getElementById('bCal').click()"], ['Agentes', "document.getElementById('bEq').click()"], ['un cambio de otro', "window.__llega('tasks', window.__D ||= [])"]]) {
+      if (n === 'un cambio de otro') { await clic(p, '#bBoard'); await p.evaluate(async () => { window.__D = await window.__lee('tasks'); }); } T[n] = Math.round(await mide(f)); }
+    console.log('      milisegundos: ' + JSON.stringify(T)); pide(Math.max(...Object.values(T)) < 1500, 'demasiado lento');
+  },
+};
+let mal = 0;
+for (const [n, f] of Object.entries(ENSAYOS)) {
+  if (SOLO && !n.includes(SOLO)) continue;
+  const o = new Oficina(); for (const r of ['r1', 'r2', 'r3', 'r4']) o.col('routines')[r] = { id: r, last: INICIO.toISOString() };
+  try { await f(o); if (o.errores.length) throw new Error('errores en la página: ' + o.errores.slice(0, 3).join(' | ')); console.log('bien  ' + n); }
+  catch (e) { mal++; console.log('MAL   ' + n + '\n      ' + String(e.message).slice(0, 700)); }
+  for (const c of new Set(o.paginas.map(p => p.context()))) await c.close().catch(() => {});
+}
+await cierra(); console.log(mal ? mal + ' ensayos mal' : 'Todos bien'); process.exit(mal ? 1 : 0);

@@ -499,6 +499,7 @@ nav.mtab{display:block;position:fixed;left:0;right:0;bottom:0;z-index:78;padding
 <section class="msheet" id="mNew" role="dialog" aria-modal="true" aria-label="Nuevo encargo"><div class="grab"></div><h3>Nuevo encargo</h3><div id="mNewSlot"></div><button class="mclose" type="button" data-mclose>Cerrar</button></section>
 <section class="msheet" id="mMore" role="dialog" aria-modal="true" aria-label="Más secciones"><div class="grab"></div><h3>Más</h3><div class="mlist"><button type="button" data-go="bAg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8.5" r="2.4"/><circle cx="16" cy="8.5" r="2.4"/><path d="M3.5 18c.5-2.6 2.2-4 4.5-4s4 1.4 4.5 4M11.5 18c.5-2.6 2.2-4 4.5-4s4 1.4 4.5 4"/></svg><span>Oficina<small>El edificio y quién habla con quién</small></span></button><button type="button" data-go="bEq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="4"/><path d="M12 7V4M9.500 12v1.500M14.500 12v1.500"/></svg><span>Agentes<small>Los 34, con su ficha</small></span></button><button type="button" data-go="bOrg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="5" rx="1.5"/><rect x="3" y="15.500" width="6" height="5" rx="1.500"/><rect x="15" y="15.500" width="6" height="5" rx="1.500"/><path d="M12 8.500V12M6 15.500V12h12v3.500"/></svg><span>Organigrama<small>Quién es quién y quién depende de quién</small></span></button><button type="button" data-go="bDec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Decisiones<small>Lo que decidís y cuándo</small></span><i id="mlDec"></i></button><button type="button" data-go="bCal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Agenda<small>Plan, rutinas y fechas</small></span></button><button type="button" data-go="bCli"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M16 6.2a3 3 0 010 5.6M17.5 14.6c1.6.6 2.6 2 3 4.4"/></svg><span>Clientes</span></button><button type="button" data-go="bSin" id="mSin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-3 8 3v5c0 4.5-3.4 7.3-8 8.5C7.4 19.300 4 16.500 4 12z"/><path d="M12 8.500v4M12 15.500v.1"/></svg><span>Siniestros<small>La bandeja del tramitador</small></span></button><button type="button" data-go="bBrain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="19" cy="18" r="1.6"/><path d="M6.3 7l3.8 3.4M17.7 7l-3.8 3.4M6.3 17l3.8-3.4M17.7 17l-3.8-3.4"/></svg><span>Cerebro<small>Los documentos que comparten los agentes</small></span></button><button type="button" data-go="bNewP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 012-2h4l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg><span>Nuevo proyecto</span></button><button type="button" data-go="bMeet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14a1.5 1.5 0 011.5 1.5v8a1.5 1.5 0 01-1.5 1.5H10l-4.5 3v-3H5A1.5 1.5 0 013.5 16V8A1.5 1.5 0 015 6.5z"/></svg><span>Reunión</span></button></div><button class="mclose" type="button" data-mclose>Cerrar</button></section>
 
+<div class="aviso" id="aviso" role="status" hidden><span></span><button class="btn sm" type="button">Recargar</button><button class="btn sm q" type="button">Cerrar</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -646,7 +647,29 @@ function conLoMio(c,m){
   Object.keys(S[c]||{}).forEach(function(id){var y=S[c][id];if(PEND[c+'/'+id]&&y&&(!m[id]||String(y._ts||'')>String(m[id]._ts||'')))m[id]=y});
   Object.keys(m).forEach(function(id){if(BORRA[c+'/'+id])delete m[id]});return m}
 function clone(o){return JSON.parse(JSON.stringify(o||{}))}
+// ---------- Quien solo mira, y lo que no cabe (R11) ----------
+// Quien solo puede ver no recibe un «no»: la base le contesta vacía y rechaza lo que guarde. Sin decirlo, la oficina
+// parecía parada («no tienes nada pendiente», «la rutina no salió») y lo que pedía se perdía o salía de demostración.
+function dentro(){return !!(window.claude&&claude.use)}
+function miraTxt(){return S.mira==='base'?'No se ha podido abrir lo guardado en la oficina: no se ven los encargos ni se puede guardar nada. Entra con tu cuenta de Claude o recarga la página.':
+  Object.keys(S.tasks).length?'Puedes mirar la oficina, pero no encargar ni cambiar nada: tu permiso es de solo ver.':'Tu permiso es de solo ver: no se te enseñan los encargos ni se guarda lo que pidas. Pide a Juan o a Álvaro que te lo amplíen.'}
+function soloMira(por){S.mira=por;S.sample=null;setStatus();avisa();render()}
+// Un aviso que se queda mientras sea verdad; lo pasajero va en toast().
+function avisa(){var e=document.getElementById('aviso');if(!e)return;
+  var m=S.mira?miraTxt():S.corte?'La oficina ha dejado de recibir cambios: lo que ves puede no estar al día.':S.lenta?'Aún no llegan los datos guardados: lo que ves puede no estar al día.':'';
+  e.hidden=!m||m===S.avisoVisto;e.firstElementChild.textContent=m;e.children[1].hidden=S.mira!=='base'&&!S.corte}
+// <cabe>
+// Un documento de la base no puede pasar de 256 KB. Lo que crece solo se recorta por lo más viejo; lo demás se dice.
+var TOPE=25e4;function pesa(o){return new Blob([JSON.stringify(o)]).size}
+function cabe(col,o){if(pesa(o)<=TOPE)return true;
+  if(col==='chats')while(o.list.length>1&&pesa(o)>TOPE)o.list.shift();
+  if(col==='tasks'&&o.result){var c='\n\n[La entrega no cabía entera y se ha cortado aquí. Pídela en dos encargos.]',sin=o.result;o.log=(o.log||[]).slice(-40);
+    while(pesa(o)>TOPE&&sin.length>2e4){sin=sin.slice(0,Math.floor(sin.length*.85));o.result=sin+c}}
+  return pesa(o)<=TOPE}
+// </cabe>
+var CONECTA=null;
 async function put(col,id,obj){
+  if(S.mira){toast(miraTxt());return false}
   if(col==='tasks'&&!obj.id)return false; // lo han borrado mientras se trabajaba en él: escribirlo lo resucitaría vacío (R5)
   if(col==='tasks'&&S.tasks[id]&&S.tasks[id].api&&!obj.api)obj.api=S.tasks[id].api;
   if(col==='tasks'&&!obj.piece){var prev=S.tasks[id];
@@ -655,15 +678,20 @@ async function put(col,id,obj){
   obj._ts=now();S[col][id]=obj;if(col==='agents'){applyAgents();refreshLabels()}
   render();
   if(window.VariosAPI)VariosAPI.guardar(col,obj);
+  var key=col+'/'+id,bien=true;
+  // Lo pedido mientras la oficina se conecta espera a la base: guardado solo aquí, desaparecía al llegar la lista (R11).
+  if(!S.db&&dentro()&&!S.arrancada){PEND[key]=(PEND[key]||0)+1;await CONECTA;if(!--PEND[key])delete PEND[key];if(S.mira){if(S[col][id]===obj)delete S[col][id];render();toast(miraTxt());return false}}
   if(!S.db){lsSave();return true}
-  var key=col+'/'+id,bien=true;PEND[key]=(PEND[key]||0)+1;
+  if(!cabe(col,obj)){toast('Es demasiado largo para guardarlo. Pártelo o súbelo como documento a un proyecto.');return false}
+  PEND[key]=(PEND[key]||0)+1;
   while(writing[key])await writing[key];
   // Un fallo pasajero de la base se repite una vez: sin esto, el trabajo terminado se perdía al llegar el siguiente aviso (R3).
   var D_=S.db.collection(col).doc(id),fijo=clone(obj);
-  var p=D_.set(fijo).catch(function(e){if(!e||!/^(unavailable|resource_exhausted)$/.test(e.code))throw e;return new Promise(function(si){setTimeout(si,900+Math.random()*900)}).then(function(){return D_.set(fijo)})}).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied'))toast('No se ha podido guardar ese cambio.');});
+  var p=D_.set(fijo).catch(function(e){if(!e||!/^(unavailable|resource_exhausted)$/.test(e.code))throw e;return new Promise(function(si){setTimeout(si,900+Math.random()*900)}).then(function(){return D_.set(fijo)})}).catch(function(e){bien=false;if(e&&e.code==='quota_exceeded')toast('La base de datos está llena: borra encargos antiguos.');else if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){if(S.escribe==null&&!Object.keys(LLEGO).some(function(c){return Object.keys(S[c]).some(function(k){return !PEND[c+'/'+k]})}))soloMira('ver');toast(S.mira?miraTxt():'No se ha podido guardar ese cambio.')}});
   writing[key]=p;await p;delete writing[key];if(!--PEND[key])delete PEND[key];return bien;
 }
 async function del(col,id){
+  if(S.mira){toast(miraTxt());return}
   if(col==='tasks')Object.values(S.tasks).forEach(function(x){if(x.piece&&x.parent===id)del('tasks',x.id)}); // las piezas del equipo se van con su encargo
   var fue=S[col][id];delete S[col][id];render();
   if(col==='tasks'&&window.VariosAPI)VariosAPI.borrar(fue); // si no, la API lo devolvía como encargo de fuera (R9)
@@ -729,18 +757,18 @@ function sano(col,id,dato,K){
 // </sano>
 // Hasta que no llega lo guardado de verdad (no la copia del navegador) no se lanza ni se retoma nada solo: con la lista
 // vacía, las rutinas ya hechas parecían pendientes.
-var LLEGO={};function listo(){return S.arrancada&&(!S.db||['tasks','routines','projects'].every(function(c){return LLEGO[c]}))}
+var LLEGO={};function listo(){return S.arrancada&&!S.mira&&(!S.db||['tasks','routines','projects'].every(function(c){return LLEGO[c]}))}
 var SANO_AVISO=0;
 function sanear(col,id,dato){var d=null;try{d=sano(col,id,dato,{agente:function(x){return A.some(function(a){return a.id===x})},estados:ST,formatos:VE.KINDS})}catch(e){}
   if(!d&&!SANO_AVISO++)toast('Hay datos guardados con un formato que la oficina no entiende: no se enseñan.');return d}
 function subscribe(){
-  var got=0,timer=setTimeout(function(){if(!got)toast('Aún no llegan los datos guardados; puede que no estén al día.')},10000);
+  setTimeout(function(){S.lenta=COLS.some(function(c){return !LLEGO[c]});avisa()},10000);
   COLS.forEach(function(c){
     S.db.collection(c).onSnapshot(function(snap){
-      got++;if(!snap.metadata.fromCache){clearTimeout(timer);LLEGO[c]=1}
+      if(!snap.metadata.fromCache){LLEGO[c]=1;if(S.lenta&&COLS.every(function(k){return LLEGO[k]})){S.lenta=0;avisa()}}
       var m={};snap.docs.forEach(function(d){var x=sanear(c,d.id,d.data());if(x)m[d.id]=x});
       m=conLoMio(c,m);S[c]=m;if(c==='convs')extConvs(m);if(c==='agents'){applyAgents();refreshLabels()}render();
-    },function(){clearTimeout(timer)});
+    },function(){delete LLEGO[c];S.corte=1;avisa()}); // esa lista ya no vuelve sola: ni se lanza ni se retoma nada con ella
   });
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -1102,17 +1130,19 @@ function pideObra(t){t=norm(t);return /\b(automatiza(cion|ciones|r)?|automatices
 // Todo trabajo acaba en un archivo final; solo se queda en texto lo que es una pregunta o algo para pegar en un mensaje.
 function pideArchivo(t){t=norm(t).trim();return !/^(¿|que |quien |cuando |cuanto |cual |como |por que |donde |me puedes decir|dime |explicame )/.test(t)&&!/\b(correo|email|mensaje|whatsapp|post|respuesta corta|una frase|titular(es)?|pie de foto)\b/.test(t)&&/\b(haz|hazme|hagas|crea|creame|crees|prepara|preparame|redacta|redactame|escribe|escribeme|elabora|genera|monta|montame|analiza|compara|investiga|quiero|necesito|lista|plan|informe|documento|guia|manual)\b/.test(t)}
 function wantsTeam(t){return /\ben equipo\b|que lo haga el equipo|todo el equipo/i.test(t)}
+// Un encargo que no se ha podido guardar no se queda en la lista como si estuviera: vuelve a la caja, para no escribirlo otra vez (R11).
+function sinGuardar(id,text){delete INFLIGHT[id];dejaTurno(id);delete S.tasks[id];render();var c=document.getElementById('tTxt');if(text&&c&&!c.value.trim()){c.value=text;hint()}return ''}
 async function addTask(text,opts){
   opts=opts||{};text=(text||'').trim();if(!text)return;
   var id=opts.id||uid(),pj=proj(opts.project),t={id:id,de:yo(),para:opts.agent||'',rutina:opts.rutina||'',project:pj?pj.id:'',formatReq:opts.format||'auto',text:text,title:corta(text,70),dep:opts.dep||'',tier:opts.tier||'default',team:!!opts.team||wantsTeam(text),forceOk:!!opts.ok,routine:opts.routine||'',late:!!opts.late,status:'cola',created:now(),when:opts.when||'',log:[{t:now(),m:'Encargo recibido'+(opts.routine?' de la rutina «'+opts.routine+'»':'')+(opts.late?' (con retraso)':'')}]};
-  if(opts.meeting){opts.meeting={a:vivo(opts.meeting.a),b:vivo(opts.meeting.b)};t.meeting=opts.meeting;t.agent=opts.meeting.a;t.decision='CONTINUAR';t.risk='bajo';t.title='Reunión: '+ag(opts.meeting.a).n+' y '+ag(opts.meeting.b).n;t.ceo={objetivo:'Acta de la reunión sobre: '+text,criterio:'Acta con asistentes, acuerdos, decisiones y siguientes pasos con responsable',confirmado:[],inferido:[],desconocido:[],proceso:''};lg(t,'Reunión convocada en el cerebro');INFLIGHT[id]=Date.now();await put('tasks',id,t);goBrain(opts.meeting.a);goBrain(opts.meeting.b);run(id);return id}
+  if(opts.meeting){opts.meeting={a:vivo(opts.meeting.a),b:vivo(opts.meeting.b)};t.meeting=opts.meeting;t.agent=opts.meeting.a;t.decision='CONTINUAR';t.risk='bajo';t.title='Reunión: '+ag(opts.meeting.a).n+' y '+ag(opts.meeting.b).n;t.ceo={objetivo:'Acta de la reunión sobre: '+text,criterio:'Acta con asistentes, acuerdos, decisiones y siguientes pasos con responsable',confirmado:[],inferido:[],desconocido:[],proceso:''};lg(t,'Reunión convocada en el cerebro');INFLIGHT[id]=Date.now();if(!await put('tasks',id,t))return sinGuardar(id,text);goBrain(opts.meeting.a);goBrain(opts.meeting.b);run(id);return id}
   var H=histFor(text+(pj?' '+pj.name+' '+(pj.objective||''):''),t.project,id);
   t.hist=H.map(function(h){return {k:h.k,id:h.id,title:h.title}});
   lg(t,H.length?'Histórico: '+H.length+' antecedentes parecidos ('+H.map(function(h){return h.title}).join('; ').slice(0,160)+')':'Histórico: no hay nada parecido todavía');
   INFLIGHT[id]=Date.now();
   var guardado=await put('tasks',id,t);
   if(opts.alGuardar)await opts.alGuardar(guardado);
-  if(!guardado){delete INFLIGHT[id];dejaTurno(id);return id}
+  if(!guardado){if(opts.alGuardar){delete INFLIGHT[id];dejaTurno(id);return id}return sinGuardar(id,opts.id?'':text)}
   await pideTurno(id);
   return encamina(id);
 }
@@ -1616,7 +1646,7 @@ function layout(W,H,pad){
   P.__g=K;P.__z=z;return P;
 }
 // ======================= PANEL =======================
-function setStatus(){var s=document.getElementById('status');if(S.sample){s.className='status live';s.textContent='En vivo · Claude'}else{s.className='status demo';s.textContent='Demostración · sin Claude'};s.title=S.db?'Los encargos se guardan y se comparten con quien tenga acceso a esta oficina.':'Los encargos se guardan solo en este navegador.';
+function setStatus(){var s=document.getElementById('status');if(S.mira){s.className='status demo';s.textContent=S.mira==='base'?'Sin conexión con lo guardado':'Solo mirar'}else if(S.sample){s.className='status live';s.textContent='En vivo · Claude'}else{s.className='status demo';s.textContent='Demostración · sin Claude'};s.title=S.mira?miraTxt():S.db?'Los encargos se guardan y se comparten con quien tenga acceso a esta oficina.':'Los encargos se guardan solo en este navegador.';
   var V=window.VariosAPI,b=document.getElementById('bApi');if(!V||!b)return;b.hidden=!V.disponible();
   var w=document.getElementById('quien'),x=document.getElementById('bSalir'),yo=V.activa()&&V.quien?V.quien():null;
   if(w){w.hidden=!yo;w.textContent=yo?yo.nombre:'';w.title=yo?('Has entrado como '+yo.nombre+' · '+yo.cliente+(yo.roles&&yo.roles.length?' · '+yo.roles.join(', '):'')+'. Lo dice la API, no la oficina.'):''}
@@ -1738,7 +1768,7 @@ function editApprove(id,texto,w){var t=S.tasks[id];if(!t||t.status!=='aprob')ret
   remember({kind:'correccion',title:'Editado antes de aprobar: '+t.title,text:'Un socio corrigió la entrega antes de aprobarla. Original:\n'+String(t.result||'').slice(0,1800)+'\n---\nVersión del socio:\n'+texto.slice(0,1800),task:id,project:t.project,agent:t.agent});
   approveTask(id,(w?w+' · ':'')+'con cambios del socio')}
 // Un botón que no hace nada parece roto: si falta el texto, se dice y se lleva el cursor a su sitio (R5).
-function escrito(id){var e=q(id),v=e.value.trim();if(!v){toast('Escríbelo primero');e.focus()}return v}
+function escrito(id){if(S.mira){toast(miraTxt());return ''}var e=q(id),v=e.value.trim();if(!v){toast('Escríbelo primero');e.focus()}return v}
 function approveTask(id,w){var t=S.tasks[id];if(!t||t.status!=='aprob')return;var x=clone(t);x.status='hecha';x.approvedVersion=x.version||1;lg(x,'Aprobado por un socio (versión '+(x.version||1)+')'+(w?': '+w:''));put('tasks',id,x);if(x.deliv&&S.deliverables[x.deliv]){var dd=clone(S.deliverables[x.deliv]);dd.status='aprobado';put('deliverables',dd.id,dd)}remember({kind:'decision',title:'Aprobado: '+t.title,text:'Un socio aprobó la entrega'+(w?'. Motivo: '+w:'.'),task:id,project:t.project,agent:t.agent})}
 function openTask(id){
   cur.task=id;var t=S.tasks[id];if(!t)return;cur.agent=null;var a=t.agent?ag(t.agent):null,d=a?dep(a.dep):null,c=t.ceo||{};
@@ -2627,11 +2657,11 @@ function openHome(){
     var pend=(BRN?BRN.pending:[]).map(function(p){var dd=pendDate(p[2]);return {t:p[0],who:p[1],days:dd?Math.round((dd-today)/864e5):null}}).filter(function(p){return p.days!=null}).sort(function(a,b){return a.days-b.days});
     var quien=function(t){var a=ag(t.agent);return a?esc(firma(a)):'El CEO lo está leyendo'};
     var fila=function(t,x,nota,paso){return '<button type="button" data-ht="'+esc(t.id)+'">'+cara(t.agent||'ceo',36)+'<span class="x1"><b>'+esc(clipT(t.title||t.text,120))+'</b><small>'+quien(t)+(nota?' · <em>'+esc(nota)+'</em>':paso?' · '+esc(paso):'')+'</small></span><span class="x2">'+x+'</span></button>'};
-    var h='<div class="dh"><div><h2>'+(hh<6||hh>20?'Buenas noches':hh<14?'Buenos días':'Buenas tardes')+'</h2><small>'+esc(new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,function(c){return c.toUpperCase()}))+'. '+esc(resumenHoy(wait.length,par.length+cam.length,run_.length,hoyN))+'</small></div></div><div class="ini">'+PIDE+'<div class="g"><div>';
+    var h='<div class="dh"><div><h2>'+(hh<6||hh>20?'Buenas noches':hh<14?'Buenos días':'Buenas tardes')+'</h2><small>'+esc(new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,function(c){return c.toUpperCase()}))+'. '+esc(S.mira&&!T.length?miraTxt():(S.db&&!LLEGO.tasks||dentro()&&!S.arrancada)&&!T.length?'Cargando lo guardado…':resumenHoy(wait.length,par.length+cam.length,run_.length,hoyN))+'</small></div></div><div class="ini">'+PIDE+'<div class="g"><div>';
     if(wait.length)h+='<section><h3>Te esperan</h3><div class="es">'+wait.slice(0,4).map(function(t){return '<article class="esp">'+cara(t.agent||'ceo',52)+'<b>'+esc(clipT(t.title||t.text,140))+'</b><small>'+quien(t)+' · <em>'+(t.status==='preg'?esc(clipT(t.question||'Tiene una pregunta para ti',160)):'Necesita tu OK, riesgo '+esc(t.risk||'sin clasificar')+(t.caduca?', caduca en '+esc(inTxt(new Date(t.caduca)-new Date())):''))+'</em></small><div class="row">'+(t.status==='aprob'?'<button class="btn p sm" type="button" data-hok="'+esc(t.id)+'">Dar el OK</button>':'')+'<button class="btn sm" type="button" data-ht="'+esc(t.id)+'">'+(t.parado?'Ver':t.status==='preg'?'Responder':'Revisar')+'</button><button class="btn sm q" type="button" data-hpos="'+esc(t.id)+'" title="Vuelve mañana a las 9:00">Mañana</button></div></article>'}).join('')+'</div>'+(wait.length>4?'<div class="row" style="margin-top:12px"><button class="btn sm" type="button" data-bo>Ver las '+wait.length+'</button></div>':'')+(pos.length?'<p class="hint">Para más tarde: '+pos.map(function(t){return esc(clipT(t.title||t.text,50))}).join(' · ')+'</p>':'')+'</section>';
     if(par.length+cam.length)h+='<section><h3>Parados <small>'+(par.length+cam.length)+'</small></h3><p class="hint">Se quedaron a medias o no han dado señal. Ábrelos para retomarlos o borrarlos.</p><div class="fil">'+par.slice(0,6).map(function(t){return '<div>'+cara(t.agent||'ceo',36)+'<span class="x1"><b>'+esc(clipT(t.title||t.text,120))+'</b><small>'+quien(t)+' · <em>'+esc(notaCola(t))+'</em></small></span><button class="btn sm" type="button" data-ht="'+esc(t.id)+'">Abrir</button></div>'}).join('')+cam.slice(0,6).map(function(d){return '<div>'+cara(d.agent||'ceo',36)+'<span class="x1"><b>'+esc(clipT(d.title,120))+'</b><small>Cambio pedido en el archivo · <em>'+esc(clipT(d.pide,90))+'</em></small></span><button class="btn sm" type="button" data-dv="'+esc(d.id)+'">Abrir</button></div>'}).join('')+'</div>'+(par.length>6?'<div class="row" style="margin-top:12px"><button class="btn sm" type="button" data-bo>Ver encargos</button></div>':'')+'</section>';
     if(pr.length)h+='<section><h3>Rutinas sin hacer</h3><div class="fil">'+pr.map(function(r){return '<div>'+cara(r.ag,36)+'<span class="x1"><b>'+esc(r.name)+'</b><small>'+esc(ag(r.ag).n)+(rutinaPerdida(r)?' · <em>no salió el '+esc(fmt(rutinaPerdida(r)))+': nadie tenía la oficina abierta</em>':'')+'</small></span><button class="btn sm" type="button" data-run="'+esc(r.id)+'">Hacerla ahora</button><button class="btn sm q" type="button" data-skip="'+esc(r.id)+'">Saltar</button></div>'}).join('')+'</div></section>';
-    h+='<section><h3>En marcha'+(run_.length?' <small>'+run_.length+'</small>':'')+'<button type="button" data-bo>Ver encargos</button></h3>'+(run_.length?'<div class="fil">'+run_.slice(0,6).map(function(t){return fila(t,pill(t.status),notaCola(t),t.ext&&t.paso)}).join('')+'</div>':'<p class="nada">Nadie está trabajando ahora. Pide algo arriba y el CEO elegirá a quién se lo da.</p>')+'</section>';
+    h+='<section><h3>En marcha'+(run_.length?' <small>'+run_.length+'</small>':'')+'<button type="button" data-bo>Ver encargos</button></h3>'+(run_.length?'<div class="fil">'+run_.slice(0,6).map(function(t){return fila(t,pill(t.status),notaCola(t),t.ext&&t.paso)}).join('')+'</div>':'<p class="nada">'+(S.mira?'Con este acceso no se ve lo que está en marcha.':'Nadie está trabajando ahora. Pide algo arriba y el CEO elegirá a quién se lo da.')+'</p>')+'</section>';
     if(done.length)h+='<section><h3>Últimas entregas</h3><div class="fil">'+done.map(function(t){return fila(t,esc(dia(t.done)))}).join('')+'</div></section>';
     h+='</div><div><section><h3>Lo próximo<button type="button" data-ca>Agenda</button></h3>'+(nu.length?'<div class="fil">'+nu.map(function(x){return '<div>'+cara(x.ag||'ceo',36)+'<span class="x1"><b>'+esc(x.name)+'</b><small>'+esc(ag(x.ag)?ag(x.ag).n:'')+'</small></span><span class="x2">'+esc(x.at.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'}))+'<br>'+esc(x.at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))+'</span></div>'}).join('')+'</div>':'<p class="nada">Nada programado.</p>')+'</section>';
     if(pend.length)h+='<section><h3>Decisiones pendientes<button type="button" data-de>Ver todas</button></h3><div class="fil">'+pend.slice(0,5).map(function(p){return '<button type="button" data-de><span class="x1"><b>'+esc(p.t)+'</b><small>'+esc(p.who)+'</small></span><span class="x2 '+(p.days<0?'late':p.days<=7?'soon':'')+'">'+(p.days<0?'venció hace '+(-p.days)+' d':p.days===0?'hoy':'en '+p.days+' días')+'</span></button>'}).join('')+'</div></section>';
@@ -2675,6 +2705,8 @@ if(window.VariosAPI){VariosAPI.iniciar(API_OPS).then(function(ok){if(ok){var y=V
 clock();setInterval(clock,20000);if(homeWanted())openHome();else setNav('bAg');
 fetch('agentes.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(loadFichas).catch(function(){});
 fetch('brain.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(b){loadBrain(b);buildScene();render()}).catch(function(){toast('No se ha podido cargar el cerebro completo: los agentes usan el resumen.')});
+var conectada;CONECTA=new Promise(function(si){conectada=si});
+q('aviso').children[1].onclick=function(){location.reload()};q('aviso').children[2].onclick=function(){S.avisoVisto=q('aviso').firstElementChild.textContent;avisa()};
 (async function(){
   try{if(window.claude&&claude.use){
     var smp=await claude.use('sample');if(smp){S.sample=smp}
@@ -2682,9 +2714,10 @@ fetch('brain.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(fun
     try{S.assets=await claude.use('assets')}catch(e){}
     try{S.mcp=await claude.use('mcp')}catch(e){}
     var db=await claude.use('db');
-    if(db){S.db=db;try{var u=await claude.use('user');if(u&&u.id)S.uid=await u.id()}catch(e){}subscribe()}
-  }}catch(e){}
-  S.arrancada=true;setStatus();render();start3D();
+    if(db){try{var u=await claude.use('user');if(u){if(u.can)S.escribe=u.can('data.write');if(u.id)S.uid=await u.id()}}catch(e){}S.db=db;subscribe();if(S.escribe===false)soloMira('ver')}
+    else soloMira('base');
+  }}catch(e){if(!S.db)soloMira('base')}
+  S.arrancada=true;conectada();setStatus();render();start3D();
   setTimeout(tick,4000);
 })();
 setInterval(function(){tick();renderFeed()},30000);

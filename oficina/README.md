@@ -72,6 +72,11 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 - **Un cambio pedido en un archivo se guarda antes de hacerlo (R10):** campos `pide`, `pideT` y `pideDe` del entregable. Si no se termina, sale en «Parados»; no se repite solo.
 - **Lo que leyó cada encargo se guarda por su nombre (R8):** campo `leido` (`ruta › apartado`). Antes era la posición en el cerebro, que cambia con cada cerebro nuevo; de los encargos anteriores se dice cuántas secciones fueron, no cuáles.
 - **Lo que se está escribiendo no se pierde y nadie te cambia de pantalla (R6):** cuando llega un plan, una propuesta, una respuesta del chat o una versión nueva, se avisa y se queda donde toca. Se prueba con `node tools/ensayo_secciones.mjs` (proyectos, rutinas, agenda, decisiones, reglas, chat, memoria y reunión) y `tests/test_oficina_secciones.py`, que también comprueba cómo se leen los Word y Excel subidos.
+- **Quien solo puede ver, y lo que no cabe (R11):**
+  - A quien solo puede ver, la base le contesta vacía. La oficina lo dice («Solo mirar»), no usa su Claude y no borra lo que escriba. Igual si la base no se abre o no se ha iniciado sesión (`S.mira`, `soloMira`): dentro de Claude ya no se trabaja en modo de demostración ni se guarda solo en ese navegador.
+  - Si la base deja de mandar cambios, sale un aviso que se queda (`#aviso`) y nada se lanza ni se retoma solo.
+  - Un documento de la base admite 256 KB (`cabe`): el chat pierde lo más antiguo, una entrega enorme se corta y lo dice, y un encargo que no cabe vuelve a la caja.
+  - Pruebas: `node tools/ensayo_limites.mjs` y `tests/test_oficina_limites.py`.
 - **Recorrido de pantallas (OF2):** `node tools/recorrido_oficina.mjs [carpeta]` abre cada sección y cada ficha en 1440, 820 y 390, en claro y oscuro, y avisa de errores, textos rotos y lo que se sale. Con `DATOS` y `CEREBRO` se hace con una copia de los datos de verdad, que no se guarda en el repositorio.
 - **Botón a botón (R5):** `node tools/botones_oficina.mjs [ancho]` pulsa cada botón de cada pantalla y avisa de los que no hacen nada o dan error. Lo que genera la página no puede llevar un `id` que ya exista en ella: lo comprueba `tests/test_oficina_retomar.py`.
 - **Flujo visible** de cada encargo, en los once pasos de `docs/03`.

@@ -15,6 +15,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .face{display:inline-block;flex:none;width:var(--s,28px);height:var(--s,28px);border-radius:50%;background:var(--track) url(caras.webp) calc((var(--i) - 6*round(down,var(--i)/6,1))*20%) calc(round(down,var(--i)/6,1)*20%)/600% 600%}
 .dh{min-height:72px;padding:14px 20px}.dh h2{letter-spacing:-.02em}
 .toast{bottom:28px;box-shadow:0 14px 40px -10px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+.aviso{position:fixed;left:calc(var(--side) + 24px);right:24px;bottom:24px;margin:auto;width:fit-content;max-width:760px;z-index:98;display:flex;align-items:center;gap:10px;padding:12px 14px 12px 18px;border-radius:16px;background:var(--surface);color:var(--ink);border:1px solid var(--warn);box-shadow:0 14px 40px -10px rgba(0,0,0,.45);font-size:14px;line-height:1.4}.aviso[hidden],.aviso [hidden]{display:none}.aviso .btn{flex:none}.aviso:not([hidden])~.toast{bottom:104px}
+@media(max-width:700px){.aviso{bottom:calc(90px + env(safe-area-inset-bottom));flex-wrap:wrap}.aviso span{flex:1 1 100%}.aviso:not([hidden])~.toast{bottom:calc(200px + env(safe-area-inset-bottom))}}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 22%,transparent) transparent}
 
 /* ---- Barra lateral ---- */

@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 54
-cohesion: 0.27
+miembros: 53
+cohesion: 0.28
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos
 
-54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.27.
+53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.28.
 
 ## Documentos
 
@@ -55,7 +55,6 @@ tags:
 - [[processes/runbooks/README|Runbooks]]
 - [[processes/referencia-seguros-apertura-siniestros/INCIDENTES|Si algo va mal · proceso de siniestros]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
 - [[negocio/finanzas/README|Finanzas]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
 - [[negocio/finanzas/modelos/README|Modelos financieros]]

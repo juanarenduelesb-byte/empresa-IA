@@ -13,6 +13,15 @@ const abreAgente = async (p, id) => { await p.evaluate(() => { document.getEleme
 const rutinasHechas = o => { for (const r of ['r1', 'r2', 'r3', 'r4']) o.col('routines')[r] = { id: r, last: INICIO.toISOString() }; };
 
 const ENSAYOS = {
+  'la pregunta de una tarea de fuera no se contesta aquí: ni se pierde ni se queda colgada': async o => {
+    const p = await o.abre(), q = (id, ext) => ({ id, ext, status: 'preg', question: '¿Se puede?', title: 'De fuera', text: TXT, agent: 'pmo', dep: 'dir', created: '2027-01-12T08:00:00Z', lat: '2027-01-12T08:00:00Z', log: [], hist: [] });
+    o.col('tasks').fuera = q('fuera', 'programada'); o.col('tasks').taller = q('taller', 'produccion'); await o.reparte('tasks');
+    await p.evaluate(() => document.getElementById('bApr').click()); pide(await p.evaluate(() => document.querySelector('[data-ht=fuera]').textContent) === 'Ver', 'Inicio ofrece responder');
+    await abreFicha(p, 'fuera'); pide(!await p.$('#ans') && /pídelo en el chat/.test(await p.innerText('#drawer')), 'deja contestar aquí, y nadie lo leería');
+    pide(o.col('tasks').fuera.question, 'pierde la pregunta');
+    await p.evaluate(() => document.getElementById('cx') && document.getElementById('cx').click()); await abreFicha(p, 'taller'); await p.fill('#ans', 'Para el gestor'); await p.click('#bAns'); await o.pasa(1); const t = o.col('tasks').taller;
+    pide(t.status === 'cola' && /Para el gestor/.test(t.text) && !o.llamadas.length, 'no vuelve a la cola del taller: ' + t.status);
+  },
   'lo normal: se entrega con su archivo a la primera': async o => {
     const p = await o.abre(); await o.encarga(p, TXT); await o.pasa(1); const [t] = o.tareas();
     pide(t.status === 'hecha' && t.deliv && !t.avance && !t.extra && t.intentos === 0, JSON.stringify(t)); pide(o.cuenta('trabajo') === 1, 'más de una llamada');

@@ -1,18 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 26
-miembros: 3
-cohesion: 1.0
+miembros: 4
+cohesion: 0.5
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 26 · processes/examenes-puestos · Academias Brañal: correo a Nuria y guion de la sesión del 14 y Academias Brañal: correo a Nuria y guion del 14 de octubre
+# Comunidad 26 · processes/examenes-puestos · Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas) y Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)
 
-3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
+4 nodos agrupados por el algoritmo de Louvain. Cohesión 0.5.
 
 ## Documentos
 
-- [[processes/examenes-puestos/exito/salidas-casa-corta/c2|Academias Brañal: correo a Nuria y guion de la sesión del 14]]
-- [[processes/examenes-puestos/exito/salidas-casa/c2|Academias Brañal: correo a Nuria y guion del 14 de octubre]]
-- [[processes/examenes-puestos/exito/salidas-casa-control/c2|Academias Brañal: correo a Nuria y guion de la sesión del 14]]
+- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
+- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]

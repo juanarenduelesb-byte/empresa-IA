@@ -1,65 +1,61 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 44
-cohesion: 0.15
+miembros: 41
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 11 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
+# Comunidad 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
-- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[knowledge/agentes/admj|Administración]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
-- [[docs/36-examen-puestos|Examen a ciegas de los 22 puestos (X7)]]
-- [[processes/examenes-puestos/admj/salidas-simple/c1|Forma jurídica: trámites, orden, responsables y preguntas al gestor]]
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[processes/examenes-puestos/admj/salidas-repeticion/c1|Forma jurídica: trámites, orden, responsables y preguntas para el gestor]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[processes/examenes-puestos/admj/salidas-repeticion/c3|Alta censal: no la presento. Queda preparada para Álvaro y el gestor]]
-- [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
-- [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]
-- [[processes/examenes-puestos/admj/salidas-repeticion/c2|Revisión de la hoja de trámites (18/01/2027, datos inventados)]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[docs/42-que-activar|Qué activaría y qué retiraría]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
-- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
+- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
+- [[knowledge/agentes/prov|Proveedores]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
+- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
+- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
+- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
+- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
+- [[processes/examenes-puestos/prov/salidas/c1-B|Ficha de proveedor · ModelosEjemplo (API de modelo de lenguaje)]]
+- [[processes/examenes-puestos/prov/salidas/c2-A|NubeUno o NubeDos para el piloto · comparación para Álvaro]]
+- [[processes/examenes-puestos/seg/salidas-normas-corta/c1|Aviso de vencimientos · Correduría Valdoncel]]
+- [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
+- [[processes/examenes-puestos/seg/salidas-normas/c1|Aviso de vencimientos · Correduría Valdoncel]]
+- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
+- [[processes/examenes-puestos/prov/salidas/c3-A|TranscribeEjemplo · ficha de proveedor (borrador) y respuesta al encargo]]
+- [[processes/examenes-puestos/seg/salidas-normas-control/c1|Aviso de vencimientos para la correduría Valdoncel]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
+- [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/prov/salidas/c3-B|Ficha de proveedor: TranscribeEjemplo (inventado)]]
+- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
+- [[processes/examenes-puestos/leg/salidas-repeticion/c3|Excel de siniestros reales de Correduría Ejemplo: nota de riesgo y respuesta]]
+- [[processes/examenes-puestos/prov/salidas/c2-B|Comparativa de nubes para el piloto: NubeUno y NubeDos]]
+- [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
+- [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
+- [[processes/examenes-puestos/pros/salidas-casa-corta/c2|Fincas Olmedal: primera llamada]]
+- [[processes/examenes-puestos/pros/salidas-casa/c2|Primera llamada con Fincas Olmedal]]
+- [[processes/examenes-puestos/pros/salidas-casa-control/c2|Primera llamada con Fincas Olmedal]]
+- [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c2|Criterio de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
+- [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
+- [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
+- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
+- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
+- [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
+- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
-- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
-- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
-- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
-- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
-- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
-- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
+- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
+- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
 
-## Fuentes
+## Habilidades
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
-- [[knowledge/grafo/fuentes/LEY-15-2009-TRANSPORTE|LEY-15-2009-TRANSPORTE · Ley 15/2009, de 11 de noviembre, del contrato de transporte terrestre de mercancías]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]

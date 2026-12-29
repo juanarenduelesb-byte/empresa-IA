@@ -1,21 +1,22 @@
 ---
 tipo: "mapa"
 comunidad: 22
-miembros: 6
-cohesion: 0.53
+miembros: 7
+cohesion: 0.38
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 22 · processes/examenes-puestos · Foro Carga Norte: demo, anuncio y previsión y Foro Carga Norte: demo, anuncio y números
+# Comunidad 22 · processes/examenes-puestos · Bodega Altorriego: calendario, primera factura y correo y Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo
 
-6 nodos agrupados por el algoritmo de Louvain. Cohesión 0.53.
+7 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
 
 ## Documentos
 
-- [[processes/examenes-puestos/comj/salidas-casa/c2|Foro Carga Norte: demo, anuncio y previsión]]
-- [[processes/examenes-puestos/comj/salidas-casa-corta/c2|Foro Carga Norte: demo, anuncio y números]]
-- [[processes/examenes-puestos/comj/salidas-casa-control/c2|Foro Carga Norte: demo, anuncio y números]]
-- [[processes/examenes-puestos/exito/salidas-casa/c1|Revisión trimestral de Transportes Ledesma]]
-- [[processes/examenes-puestos/exito/salidas-casa-corta/c1|Revisión trimestral de Transportes Ledesma: borrador para Juan]]
-- [[processes/examenes-puestos/exito/salidas-casa-control/c1|Revisión trimestral de Transportes Ledesma]]
+- [[processes/examenes-puestos/conta/salidas-normas-control/c2|Bodega Altorriego: calendario, primera factura y correo]]
+- [[processes/examenes-puestos/conta/salidas-normas-corta/c2|Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo]]
+- [[processes/examenes-puestos/conta/salidas-normas/c2|Cobro a Bodega Altorriego: calendario, primera factura y correo]]
+- [[processes/examenes-puestos/admj/salidas-control/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c2|Cambio de domicilio social: hoja para decidir esta semana]]
+- [[processes/examenes-puestos/admj/salidas-control/c2|Domicilio social: ¿nos quedamos o nos vamos?]]

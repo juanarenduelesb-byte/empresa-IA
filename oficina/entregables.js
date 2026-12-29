@@ -132,6 +132,8 @@
       });
     } else if (kind === "docx") {
       if (!s.secciones.length) P.push("El documento no tiene secciones.");
+      // Unos 2.600 caracteres por página, medidos al abrir los archivos (NV2: «tres páginas como mucho» salieron cinco).
+      var hojas = s.paginas ? largoDocx(s) / 2600 : 0; if (hojas > s.paginas) P.push("Ocupa unas " + hojas.toFixed(1).replace(".", ",") + " páginas y se pidieron " + s.paginas + ": recórtalo un " + Math.ceil((1 - s.paginas / hojas) * 100 + 5) + " % quitando lo que se repite y lo menos útil, sin perder ningún hueco, aviso ni responsable.");
       s.secciones.forEach(function (x) { if (!arr(x.bloques).length) P.push("La sección «" + x.titulo + "» está vacía."); });
     } else if (kind === "pptx") s.slides.forEach(function (x, i) {
       if (x.tipo === "puntos" && !x.puntos.length) P.push("La diapositiva " + (i + 1) + " («" + x.titulo + "») no tiene contenido.");
@@ -188,7 +190,7 @@
           return { tipo: t, texto: str(b.texto).slice(0, 12000), titulo: clip(plain(b.titulo), 80), items: arr(b.items).map(function (i) { return str(i).slice(0, 1500); }).slice(0, 80), cabecera: arr(b.cabecera).map(function (c) { return clip(plain(c), 60); }).slice(0, 10), filas: arr(b.filas).slice(0, 300).map(function (r) { return arr(r).map(function (c) { return clip(plain(c), 800); }).slice(0, 10); }) };
         }) };
       });
-      s.fuentes = fuentes(s.fuentes).slice(0, 60);
+      s.fuentes = fuentes(s.fuentes).slice(0, 60); s.paginas = +s.paginas > 0 ? Math.round(+s.paginas) : 0;
     } else if (kind === "proceso") {
       s.descripcion = clip(plain(s.descripcion), 400);
       var lanes = arr(s.carriles).map(function (c) { return clip(plain(c), 28); }).filter(Boolean).slice(0, 6);
@@ -469,7 +471,13 @@
       return new D.TextRun(Object.assign({}, base, { text: b ? part.slice(2, -2) : part.replace(/`/g, ""), bold: b || base.bold }));
     });
   }
-  function NUMERADA(b) { return b.items.length > 0 && b.items.every(function (x) { return /^\s*(\*\*)?\d+[.)]\s/.test(x); }); }
+  function NUMERADA(b) { return b.items.length > 0 && b.items.every(function (x) { return /^\s*(\*\*)?\d+[.)](\*\*)?\s/.test(x); }); }
+  // Cuántas páginas pide el encargo, si lo dice una sola vez y es del documento entero («una hoja de una página» es una parte).
+  function pidePaginas(t) {
+    var N = { una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }, re = /(hoja de )?\b(\d{1,2}|una|dos|tres|cuatro|cinco|seis) p[áa]ginas?(?![a-záéíóúñ])/gi, m, L = [];
+    while (m = re.exec(str(t))) L.push(m[1] ? 0 : N[m[2].toLowerCase()] || +m[2]);
+    return L.length === 1 ? L[0] : 0;
+  }
   function largoDocx(s) { return str(s.resumen).length + s.secciones.reduce(function (n, x) { return n + x.titulo.length + 40 + x.bloques.reduce(function (m, b) { return m + str(b.texto).length + b.items.join(" ").length + b.cabecera.join(" ").length + b.filas.reduce(function (k, r) { return k + r.join(" ").length * 1.3 + 20; }, 0); }, 0); }, 0); }
   async function buildDocx(s, meta) {
     var D = await need("docx"), F = T.font;
@@ -509,7 +517,7 @@
     ];
     var body = [];
     // Un documento de hasta tres páginas no lleva portada: el título va arriba y se lee de una vez. Con ella, «dos páginas» eran tres (NV1).
-    var corto = largoDocx(s) < 7200;
+    var corto = s.paginas > 0 && s.paginas < 6 || largoDocx(s) < 7200;
     if (corto) { body.push(para(s.titulo, { size: 40, bold: true, after: 60 })); body.push(para([s.subtitulo, meta.cliente, /\d de [a-z]+ de 20\d\d/i.test(s.subtitulo) ? "" : meta.fecha || hoy()].filter(Boolean).filter(function (x, i, a) { return !a.slice(0, i).some(function (y) { return y.indexOf(x) >= 0; }); }).join(" · "), { size: 20, color: T.mut, after: conDudas ? 80 : 200 })); if (conDudas) body.push(para("Quedan datos marcados como [POR CONFIRMAR]: falta verificarlos.", { size: 19, bold: true, color: T.acc, after: 200 })); }
     if (s.resumen) { body.push(para("Resumen", { size: 22, bold: true, color: T.acc, after: 80 })); body.push(para(s.resumen, { size: 23, after: 240 })); }
     s.secciones.forEach(function (sec) {
@@ -700,5 +708,5 @@
     return { text: "", nota: "Formato no admitido para leer el texto." };
   }
 
-  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, revisa: revisa, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug, sumable: sumable };
+  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, revisa: revisa, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug, sumable: sumable, pidePaginas: pidePaginas };
 })();

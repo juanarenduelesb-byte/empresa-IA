@@ -52,6 +52,24 @@ Para los entregables al cliente, los descriptores de cada nivel y las listas de 
 - **Cada versión entregada** deja un precedente y una lección.
 - Todo eso se vuelca cada noche al repositorio (D-017) y entra en el cerebro.
 
+## Cuánto lee Claude en cada encargo (NV2, 30/12/2026)
+
+Letras que se mandan a Claude, sumando todos los pasos: CEO, puesto (y claves del sector en `prop`), Calidad, archivo y lección. Los mismos seis encargos inventados, con Claude simulado: `node tools/medir_encargos.mjs`.
+
+| Puesto | Antes de la #27 | Con la #27 y NV1 | Ahora |
+|---|---|---|---|
+| Comercial (`comj`) | 90.700 | 102.695 | 88.432 |
+| Dirección financiera (`cfo`) | 79.478 | 97.345 | 81.256 |
+| Procesos (`proj`) | 87.049 | 100.980 | 86.717 |
+| Legal (`leg`) | 91.590 | 105.907 | 91.644 |
+| Propuestas, con experto (`prop`) | 119.259 | 132.913 | 118.650 |
+| Plan (`pmo`) | 82.790 | 94.835 | 80.572 |
+
+- **Qué se ha quitado:** a Calidad, lo de su ficha que contradecía su encargo (cuatro rondas, vetos, escalados, plantillas de otros trabajos); al CEO, la misión entera de cada puesto: elige con una frase.
+- **Quien hace el trabajo lee lo mismo que antes.** Se probó a quitarle también lo repetido (resumen fijo, claves más cortas, reparto sin ficha, secciones del cerebro limpias). **Se ha deshecho:** en las comparaciones a ciegas perdió.
+- **Las pruebas.** Con todo recortado, dos rondas de dos encargos (`sal` y `fnz`) y dos correctores que no sabían cuál era cuál: 8 de 8 a favor de la versión sin recortar. Con un recorte menor: 2 a favor y 2 en contra. Lo que ha quedado se probó por separado: a Calidad se le dieron tres entregas con tres fallos metidos a propósito en cada una y encontró los nueve, con la ficha entera y con la recortada; el CEO, con la lista corta, eligió un puesto razonable en los siete encargos de NV1, y en dos de ellos al experto del sector, que antes solo salía de apoyo.
+- **Son pocas pruebas,** con subagentes y no con el Claude de la página. La combinación exacta que ha quedado no se ha repetido de principio a fin.
+
 ## Límites conocidos
 - Cada corrección cuesta tokens: un encargo que Calidad devuelve cuesta más o menos el doble.
 - Calidad es otro modelo: es exigente, pero no infalible. Por eso lo que sale de la empresa (publicar, enviar, firmar) lo decide siempre un socio.

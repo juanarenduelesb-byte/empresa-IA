@@ -287,3 +287,44 @@ def test_un_diagrama_que_no_se_lee_se_devuelve():
                    "return window.VE.revisa('proceso',"
                    "window.VE.norm('proceso',{carriles:['A','B'],pasos:p,flujos:f}))})()")
     assert fallos(14, 18) == [] and "no se lee" in fallos(19, 30)[0]
+
+
+# ---- NV2 (30/12): que cada encargo gaste menos sin perder nada, y la ficha corta tal como se examinó.
+AGENTES = json.loads((RAIZ / "oficina" / "agentes.json").read_text(encoding="utf-8"))["agentes"]
+
+
+def _fichas(casos: list) -> list:
+    return _node("function ag(){return null}" + _trozo("ficha") +
+                 "var x=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+                 "console.log(JSON.stringify(x.map(function(c){return fichaTxt(c[0],c[1])})))", casos)
+
+
+def test_una_ficha_corta_llega_como_se_examino():
+    """R1: le añadía el nivel y los entregables, dejaba «Cómo trabajas» vacío y llamaba «criterio» a las normas."""
+    vacia = {k: "" if isinstance(v, str) else [] for k, v in AGENTES["fnz"].items()}
+    corta = vacia | {"nivel": "Largo", "entregables": ["E"], "colabora": [{"id": "leg", "motivo": "m"}], "mision": "M",
+                     "limites": ["L"], "reglas": ["R"], "incertidumbre": ["I"], "criterio": ["Ley 1/2000, art. 1"]}
+    [t] = _fichas([[corta, ""]])
+    assert t == ("\nLímites:\n- L\nReglas del puesto:\n- R\nSi no lo sabe:\n- I"
+                 "\nNormas ya leídas:\n- Ley 1/2000, art. 1")
+
+
+def test_calidad_no_recibe_lo_que_contradice_su_encargo_y_los_demas_su_ficha_entera():
+    calj = AGENTES["calj"]
+    repasa, trabaja, leg = _fichas([[calj, "calidad"], [calj, ""], [AGENTES["leg"], ""]])
+    assert len(repasa) < len(trabaja) / 2
+    assert not any(x in repasa for x in ("cuatro rondas", "Cuándo escalas", "Plantilla de", "sin tu OK"))
+    assert all(x in repasa for c in calj["comprobaciones"] for x in (c["lista"], *(i[1] for i in c["items"])))
+    assert all(x in trabaja for x in calj["reglas"])
+    for campo in ("responsabilidades", "procedimiento", "reglas", "criterio", "errores", "limites", "no_hace"):
+        assert all(x in leg for x in AGENTES["leg"][campo]), campo
+
+
+def test_un_documento_que_pasa_de_las_paginas_pedidas_se_devuelve_y_no_lleva_portada():
+    pide = _ve("['Haz un informe de dos páginas','Tres páginas como mucho.','una hoja de una página para el almacén',"
+               "'de 2 páginas o de 3 páginas','Escribe un plan'].map(window.VE.pidePaginas)")
+    assert pide == [2, 3, 0, 0, 0]
+    bloque = "{tipo:'parrafo',texto:'x'.repeat(7000)}"
+    doc = "window.VE.norm('docx',{paginas:%s,secciones:[{titulo:'A',bloques:[" + bloque + "]}]})"
+    dos, tres, nada = _ve("[" + ",".join(f"window.VE.revisa('docx',{doc % n})" for n in ("2", "3", "0")) + "]")
+    assert "se pidieron 2" in dos[0] and tres == [] and nada == []

@@ -1,7 +1,6 @@
 """Q16: la copia del sistema de referencia se restaura de verdad, en otra base, y se comprueba. Datos inventados."""
 
 import json
-import shutil
 
 import copia_bd
 import pytest
@@ -229,8 +228,7 @@ def test_un_pg_dump_mas_nuevo_que_la_base_no_hace_copias_que_no_se_restauran(bas
         (tmp_path / p).write_text('#!/bin/sh\necho "pg_dump (PostgreSQL) 99.1"\n')
         (tmp_path / p).chmod(0o755)
     srv = Servidor(_url(base[0]))
-    bueno = srv.entorno["PATH"]
-    srv.entorno["PATH"] = f"{tmp_path}:{bueno}"
+    srv.entorno["PATH"] = f"{tmp_path}:{srv.entorno['PATH']}"
     monkeypatch.setattr(copia_bd, "CLIENTES", ("/no/existe/{}",))
     with pytest.raises(Fallo, match="no se podría restaurar"):
         hacer(srv, tmp_path / "copias")
@@ -238,8 +236,10 @@ def test_un_pg_dump_mas_nuevo_que_la_base_no_hace_copias_que_no_se_restauran(bas
     # Si el de su versión está en el ordenador, lo encuentra solo
     casa = tmp_path / "suyo"
     casa.mkdir()
+    version = srv.sql("SHOW server_version").split()[0]
     for p in ("pg_dump", "pg_restore"):
-        (casa / p).symlink_to(shutil.which(p, path=bueno))
+        (casa / p).write_text(f'#!/bin/sh\necho "pg_dump (PostgreSQL) {version}"\n')
+        (casa / p).chmod(0o755)
     monkeypatch.setattr(copia_bd, "CLIENTES", ("/no/existe/{}", str(casa)))
     srv.casar()
     assert srv.entorno["PATH"].startswith(str(casa))

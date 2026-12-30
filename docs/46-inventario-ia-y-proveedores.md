@@ -18,8 +18,8 @@ El riesgo es orientativo, según el uso y el [Reglamento de IA](../knowledge/fue
 | **Claude, dentro de la oficina** | Los encargos de los agentes | El encargo, lo que se suba, el cerebro y, si se elige una carpeta, archivos de Google Drive. Gasta la cuenta de quien la tiene abierta | No consta | Mínimo; uso interno | El agente de Calidad y quien lo pidió | Juan y Álvaro |
 | **Claude por API** | Leerá los siniestros | **Nada todavía:** preparado, sin clave y sin ninguna llamada | Por decidir | No figura como alto riesgo ([borrador, §4](../governance/legal/borradores/04-anexo-uso-ia.md)) | El tramitador, siempre | Juan |
 | **IA simulada** | Hacer de IA en las pruebas y la demo | Casos inventados | En el propio ordenador | No es una IA | — | — |
-| **ElevenLabs** (antes, a través de Picsart) | La voz de los reels | El guion, que es público | No consta | Transparencia: se dice en cada vídeo que la voz es de IA | Juan | Juan |
-| **Picsart** (modelo Nano Banana Pro) | Los retratos de los agentes | Descripciones de personas inventadas | No consta | Transparencia: la página de Agentes lo dice | Juan | Juan |
+| **ElevenLabs** (antes, a través de Picsart) | La voz de los reels | El guion, que es público | No consta | Transparencia: se dice en cada publicación, según el aviso legal | Juan | Juan |
+| **Picsart** (modelo Nano Banana Pro) | Los retratos de los agentes | Encargos de caras inventadas; lo que se le escribió no consta | No consta | Transparencia: la página de Agentes lo dice | Juan | Juan |
 | **Kling** | Animar a Otto en algún vídeo | Un dibujo y la locución | No consta, ni con qué cuenta | Transparencia: etiqueta de IA | Juan | Juan |
 
 **Hecho y apagado:** el lector de facturas y el de presupuestos (D-057 y D-066). El recepcionista contesta con reglas fijas, no con IA, y no está conectado.

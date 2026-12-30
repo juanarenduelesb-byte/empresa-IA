@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 1
 miembros: 119
-cohesion: 0.05
+cohesion: 0.04
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · processes/examenes-puestos · Jefe comercial y Éxito de cliente
 
-119 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+119 nodos agrupados por el algoritmo de Louvain. Cohesión 0.04.
 
 ## Documentos
 
@@ -45,11 +45,11 @@ tags:
 - [[processes/examenes-puestos/pros/salidas-repeticion/c2|Correduría Norte (inventada): ficha para la primera llamada y borrador del primer correo]]
 - [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
 - [[claude/habilidades/business-case|Caso de negocio]]
-- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
-- [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
 - [[processes/examenes-puestos/kpi/salidas/c3-B|Caso de negocio del piloto: no uso los 45 minutos]]
 - [[processes/examenes-puestos/pros/salidas-repeticion/c3|Respuesta a Juan: compra de la base de 5.000 correos y envío de esta noche]]
+- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
+- [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
 - [[processes/examenes-puestos/kpi/salidas/c1-B|Ficha de métrica: tiempo de apertura de siniestro (versión 0, borrador)]]
 - [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
 - [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]

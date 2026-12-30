@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 119
-cohesion: 0.12
+miembros: 117
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-119 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+117 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -73,7 +73,7 @@ tags:
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/instalador/README|El paquete que se instala (N1)]]
 - [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
-- … y 41 más
+- … y 39 más
 
 ## Decisiones
 

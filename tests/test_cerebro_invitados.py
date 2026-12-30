@@ -39,6 +39,13 @@ def test_no_cuenta_como_va_la_empresa_ni_lo_que_deciden_los_socios(hecho):
     assert [f for f in frases if f in hecho] == []  # en lista: comparar con el texto entero cuelga a pytest si falla
 
 
+def test_no_lleva_lo_que_falta_para_febrero(hecho):
+    """Cierre del 30/12: docs/44 dice de cada socio lo que no ha hecho."""
+    b = json.loads(hecho)
+    assert not [d["p"] for d in b["docs"] if d["p"].startswith("docs/44-")]
+    assert [c["h"] for c in b["chunks"] if c["h"] in ("Qué recortaría", "Quién hace qué antes del 08/01")] == []
+
+
 def test_no_nombra_a_ninguna_empresa_del_estudio(hecho):
     reservado = brain_build.nombres_reservados()
     assert reservado.pattern.count("|") > 80  # las 75 empresas y los temas: si el estudio se mueve, esto avisa

@@ -4,6 +4,7 @@ Uno por noche de trabajo, con el formato de [22-plan-hasta-febrero.md](../22-pla
 
 | Fecha | Informe |
 |---|---|
+| 30/12/2026 | [Noche del 29 al 30/12: 5 de 5 tareas (NV1 a NV5), hoja para el Control B y lo que falta para el 12/02](2026-12-30.md) |
 | 30/12/2026 | [NV1 · Los siete puestos nuevos, estrenados: qué falla, qué se ha arreglado y qué no se sabe](2026-12-30-puestos-nuevos.md) |
 | 29/12/2026 | [Noche del 28 al 29/12: la oficina, que nada se quede colgado (OF1 a OF4, EN1 a EN3), `sal` v4 activada en la rama, `fnz` corta no pasa y dieciséis repasos](2026-12-29.md) |
 | 27/12/2026 | [Noche del 26 al 27/12: guiones y hojas para enseñar, paquete para instalar, 50 casos de siniestros, Recepcionista en las demos, agentes W16 y W17 y web v75 a v80](2026-12-27.md) |

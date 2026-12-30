@@ -1,40 +1,39 @@
 ---
 tipo: "mapa"
 comunidad: 19
-miembros: 19
-cohesion: 0.16
+miembros: 22
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 19 · processes/examenes-puestos · IA y evaluación y Datos de prueba
+# Comunidad 19 · processes/examenes-puestos · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
-- [[processes/examenes-puestos/dat/salidas/c1-A|Casos inventados · Riesgo extraordinario (posible vía Consorcio)]]
-- [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
-- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
-- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
-- [[processes/examenes-puestos/dat/salidas/c1-B|Casos de prueba: riesgo extraordinario (posible Consorcio)]]
-- [[processes/examenes-puestos/dat/salidas/c2-A|Resultados del examen de extracción: por qué no suma]]
-- [[processes/examenes-puestos/dat/salidas/c2-B|Examen de extracción: por qué no cuadran las cifras]]
-- [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
-- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
+- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
+- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
+- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
+- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
 
-## Decisiones
+## Fuentes
 
-- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
-
-## Habilidades
-
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

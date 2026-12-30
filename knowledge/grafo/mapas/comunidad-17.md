@@ -1,39 +1,48 @@
 ---
 tipo: "mapa"
 comunidad: 17
-miembros: 22
-cohesion: 0.25
+miembros: 24
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 17 · processes/examenes-puestos · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
+# Comunidad 17 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
+24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
-- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
-- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
-- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
-- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
-- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
-- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
-- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
-- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[knowledge/agentes/ux|Diseño y experiencia]]
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+- [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
+- [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
+- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c3|Copia de la historia clínica: circuito y acuse de recibo]]
+- [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
+- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/examenes-puestos/sal/salidas-control/c3|Clínica Valdemora: circuito de copias de historia clínica y acuse de recibo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
+- [[processes/examenes-puestos/sal/salidas-control/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[tools/panel/README|Página del panel de control]]
+
+## Especialistas
+
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+
+## Habilidades
+
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
+- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
+- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
+- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]

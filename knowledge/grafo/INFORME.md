@@ -5,9 +5,9 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 11547 nodos: seccion 10255, documento 858, fuente 164, decision 70, habilidad 65, especialista 44, proceso 38, agente 34, puerta 12, departamento 7.
-- 17532 relaciones: 47 % EXTRACTADAS (escritas en la fuente), 50 % INFERIDAS (temas compartidos, con puntuación) y 448 AMBIGUAS (para revisar).
-- 33 comunidades de temas.
+- 11548 nodos: seccion 10256, documento 858, fuente 164, decision 70, habilidad 65, especialista 44, proceso 38, agente 34, puerta 12, departamento 7.
+- 17529 relaciones: 47 % EXTRACTADAS (escritas en la fuente), 50 % INFERIDAS (temas compartidos, con puntuación) y 448 AMBIGUAS (para revisar).
+- 34 comunidades de temas.
 
 ## Nodos centrales
 
@@ -19,8 +19,8 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 4. **L2 (puerta técnica)** · 204 conexiones
 5. **D-011 · Construir primero, clientes desde el 15/02/2027** · 138 conexiones
 6. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 137 conexiones
-7. **Esclusa · empresa-IA** (`CLAUDE.md`) · 108 conexiones
-8. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 108 conexiones
+7. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 108 conexiones
+8. **Esclusa · empresa-IA** (`CLAUDE.md`) · 107 conexiones
 9. **Estudios** (`knowledge/estudios/README.md`) · 93 conexiones
 10. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
 11. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 84 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.048 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.041 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.039 · une la comunidad 12 con 0, 1, 2, 3, 4, 6
-- **Registro de decisiones** · intermediación 0.031 · une la comunidad 1 con 0, 2, 3, 4, 6, 7
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
-- **Habilidades de los agentes** · intermediación 0.012 · une la comunidad 6 con 0, 2, 4, 5, 7, 8
+- **Registro de fuentes** · intermediación 0.048 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.041 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.039 · une la comunidad 12 con 0, 1, 2, 3, 5, 6
+- **Registro de decisiones** · intermediación 0.031 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.012 · une la comunidad 7 con 0, 2, 4, 5, 6, 8
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 5 con 0, 1, 2, 3, 6, 7
 - **Legal y privacidad** · intermediación 0.006 · une la comunidad 13 con 0, 1, 3, 4, 5, 6
-- **Índice del conocimiento de Esclusa** · intermediación 0.004 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **Índice del conocimiento de Esclusa** · intermediación 0.004 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
 - **Director financiero** · intermediación 0.004 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.003 · une la comunidad 7 con 0, 1, 2, 4, 8, 11
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.003 · une la comunidad 6 con 0, 1, 2, 5, 8, 11
 
 ## Conexiones sorprendentes
 
@@ -60,7 +60,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-Cohesión 0.12 · 157 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Índice del conocimiento de Esclusa; P22 · Gestión de errores y reintentos; Esclusa · empresa-IA; P28 · Gestión de incidentes; Catálogo de procesos P01–P38; Mapa de autonomía por proceso, A0–A4 (M-045) (y 149 más)
+Cohesión 0.13 · 130 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Índice del conocimiento de Esclusa; P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; Catálogo de procesos P01–P38; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos (y 122 más)
 
 ### 1 · docs · Registro de decisiones y Base de datos (D-023)
 
@@ -72,23 +72,23 @@ Cohesión 0.12 · 115 nodos: Trabajo nocturno de Claude; Programa de Clínicas y
 
 ### 3 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-Cohesión 0.06 · 109 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en asesorías, gestorías y despachos; Catálogo de excepciones al abrir un siniestro; Experto en servicios financieros no bancarios; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Normas para abrir un siniestro en una correduría (y 101 más)
+Cohesión 0.06 · 107 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en asesorías, gestorías y despachos; Catálogo de excepciones al abrir un siniestro; Experto en servicios financieros no bancarios; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Normas para abrir un siniestro en una correduría (y 99 más)
 
-### 4 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
+### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-Cohesión 0.08 · 83 nodos: D-011 · Construir primero, clientes desde el 15/02/2027; Fase 1 · Mejoras y examen a ciegas de los puestos; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Jefe comercial; Examen a ciegas de los 22 puestos (X7); Prospección; Director comercial (y 75 más)
+Cohesión 0.09 · 84 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Seguridad; Director financiero; Separar hecho, hipótesis y propuesta; Coordinación sectorial · Seguros; IA y evaluación (y 76 más)
 
-### 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
+### 5 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
 
-Cohesión 0.1 · 80 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Seguridad; Director financiero; Separar hecho, hipótesis y propuesta; Coordinación sectorial · Seguros; IA y evaluación (y 72 más)
+Cohesión 0.09 · 78 nodos: D-011 · Construir primero, clientes desde el 15/02/2027; Fase 1 · Mejoras y examen a ciegas de los puestos; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Jefe comercial; Examen a ciegas de los 22 puestos (X7); Prospección; Director comercial (y 70 más)
 
-### 6 · claude/habilidades · Éxito de cliente y Habilidades de los agentes
+### 6 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Bibliotecario
 
-Cohesión 0.06 · 73 nodos: Éxito de cliente; Habilidades de los agentes; Plan y seguimiento; CEO digital; Propuestas; Métricas; Especialista en éxito de cliente; Especialista en propuestas y licitaciones (y 65 más)
+Cohesión 0.14 · 64 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Bibliotecario; Esclusa · empresa-IA, repositorio maestro; Bibliotecario / responsable de conocimiento; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16 (y 56 más)
 
-### 7 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Bibliotecario
+### 7 · claude/habilidades · Éxito de cliente y Habilidades de los agentes
 
-Cohesión 0.15 · 60 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Bibliotecario; Esclusa · empresa-IA, repositorio maestro; Bibliotecario / responsable de conocimiento; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16 (y 52 más)
+Cohesión 0.07 · 63 nodos: Éxito de cliente; Habilidades de los agentes; Plan y seguimiento; Propuestas; Métricas; Especialista en éxito de cliente; Especialista en propuestas y licitaciones; Registro de decisiones (y 55 más)
 
 ### 8 · processes/examenes-puestos · Administración y Director financiero
 
@@ -114,79 +114,83 @@ Cohesión 0.12 · 42 nodos: L2 (puerta técnica); Acta de protección de la IA y
 
 Cohesión 0.15 · 32 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Especialista legal y privacidad; ¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.; Encargo de tratamiento con Clínicas Arroval: borrador, obligaciones y preguntas; Cumplimiento normativo; Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO; Clínicas Arroval: borrador del encargo de tratamiento para el asistente de citas (y 24 más)
 
-### 14 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta
+### 14 · knowledge/ingenieria · Esclusa · empresa-IA y CEO digital
+
+Cohesión 0.3 · 31 nodos: Esclusa · empresa-IA; CEO digital; CEO digital; Data Engineer; Biblioteca de precedentes; Especialista backend; Cloud Security Architect; FP&A Analyst (y 23 más)
+
+### 15 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta
 
 Cohesión 0.22 · 31 nodos: Experto en servicios financieros; Cumbral Gestión: propuesta de asistente para revisar expedientes de alta; Propuesta para Cumbral Gestión · borrador para el socio; Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados); Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas; Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas; Fintech Ejemplo: paso de decisión de préstamos y encaje DORA; Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes (y 23 más)
 
-### 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+### 16 · processes/examenes-puestos · IA y evaluación y Arquitecto de datos e IA
 
-Cohesión 0.15 · 25 nodos: Diseño y experiencia; Diseñador de producto y experiencia (UX); Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora; Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo); Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo; Copia de la historia clínica: circuito y acuse de recibo; Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones; Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora» (y 17 más)
+Cohesión 0.13 · 24 nodos: IA y evaluación; Arquitecto de datos e IA; Datos de prueba; D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio; Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados; Arquitecto de datos e IA; Casos inventados · Riesgo extraordinario (posible vía Consorcio); Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato? (y 16 más)
 
-### 16 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
+### 17 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+
+Cohesión 0.16 · 24 nodos: Diseño y experiencia; Diseñador de producto y experiencia (UX); Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora; Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo); Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo; Copia de la historia clínica: circuito y acuse de recibo; Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones; Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora» (y 16 más)
+
+### 18 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
 
 Cohesión 0.25 · 23 nodos: Arquitecto de procesos; Arquitecto de procesos; P33 · Diseño y validación TO-BE; G1 (puerta de cliente); INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue; P32 · Descubrimiento de procesos; G2 (puerta de cliente); P37 · Medición de rendimiento y valor (y 15 más)
 
-### 17 · processes/examenes-puestos · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
+### 19 · processes/examenes-puestos · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
 
 Cohesión 0.25 · 22 nodos: Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · [Cliente]; Rúbrica de calidad de entregables y listas de comprobación (C3); Informe de diagnóstico · [Cliente] · [Proceso]; Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío; Plan de piloto · [Cliente] · [Proceso]; Diseño del proceso nuevo (TO-BE) · [Cliente] · [Proceso] (y 14 más)
 
-### 18 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo
+### 20 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo
 
-Cohesión 0.29 · 22 nodos: Integraciones; L3 (puerta técnica); Conector del portal de la aseguradora: respuesta al encargo; Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes; Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador; Propuesta · Parte en el portal de una aseguradora sin API; Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura; Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP (y 14 más)
-
-### 19 · processes/examenes-puestos · IA y evaluación y Datos de prueba
-
-Cohesión 0.16 · 19 nodos: IA y evaluación; Datos de prueba; D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio; Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados; Casos inventados · Riesgo extraordinario (posible vía Consorcio); Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?; Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior; Respuesta al encargo: demasiados casos «a persona» en la demo (y 11 más)
-
-### 20 · processes/examenes-puestos · Propuesta para Distribuciones Almofre: borrador para Juan y Propuesta para Distribuciones Almofre · borrador para Juan
-
-Cohesión 0.24 · 13 nodos: Propuesta para Distribuciones Almofre: borrador para Juan; Propuesta para Distribuciones Almofre · borrador para Juan; Propuesta para Gestoría Valdemora; Propuesta para Gestoría Valdemora; Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero; Propuesta para Gestoría Valdemora; Tres distribuidoras: orden y correo para Almazor; Tres distribuidoras: orden de interés y correo a Almazor (y 5 más)
+Cohesión 0.38 · 18 nodos: Integraciones; L3 (puerta técnica); Conector del portal de la aseguradora: respuesta al encargo; Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes; Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador; Propuesta · Parte en el portal de una aseguradora sin API; Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura; Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP (y 10 más)
 
 ### 21 · negocio/_texto · Estudios y Negocio: finanzas y comercial
 
-Cohesión 0.29 · 12 nodos: Estudios; Negocio: finanzas y comercial; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Mercado; Comercial; Texto generado; Primeros pasos de Álvaro; hoja-taller.pdf (y 4 más)
+Cohesión 0.22 · 17 nodos: Estudios; Negocio: finanzas y comercial; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Integraciones; Catálogo de integraciones; Mercado; Comercial; Contratos de datos (y 9 más)
 
-### 22 · processes/runbooks · Runbooks y Si algo va mal · proceso de siniestros
+### 22 · processes/examenes-puestos · Propuesta para Distribuciones Almofre: borrador para Juan y Propuesta para Distribuciones Almofre · borrador para Juan
+
+Cohesión 0.24 · 13 nodos: Propuesta para Distribuciones Almofre: borrador para Juan; Propuesta para Distribuciones Almofre · borrador para Juan; Propuesta para Gestoría Valdemora; Propuesta para Gestoría Valdemora; Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero; Propuesta para Gestoría Valdemora; Tres distribuidoras: orden y correo para Almazor; Tres distribuidoras: orden de interés y correo a Almazor (y 5 más)
+
+### 23 · processes/runbooks · Runbooks y Si algo va mal · proceso de siniestros
 
 Cohesión 0.67 · 10 nodos: Runbooks; Si algo va mal · proceso de siniestros; Restauración de copias; Caída del proveedor de IA; Incidente: <título>; Credencial comprometida; Coste anómalo de la IA; Fuga de datos sospechada (y 2 más)
 
-### 23 · processes/examenes-puestos · Bodega Altorriego: calendario, primera factura y correo y Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo
+### 24 · processes/examenes-puestos · Bodega Altorriego: calendario, primera factura y correo y Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo
 
 Cohesión 0.38 · 7 nodos: Bodega Altorriego: calendario, primera factura y correo; Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo; Cobro a Bodega Altorriego: calendario, primera factura y correo; Tarjetas de empresa: papeles para el banco; Tarjetas de empresa: papeles para el banco; Cambio de domicilio social: hoja para decidir esta semana; Domicilio social: ¿nos quedamos o nos vamos?
 
-### 24 · processes/examenes-puestos · Foro Carga Norte: demo, anuncio y previsión y Foro Carga Norte: demo, anuncio y números
+### 25 · processes/examenes-puestos · Foro Carga Norte: demo, anuncio y previsión y Foro Carga Norte: demo, anuncio y números
 
 Cohesión 0.53 · 6 nodos: Foro Carga Norte: demo, anuncio y previsión; Foro Carga Norte: demo, anuncio y números; Foro Carga Norte: demo, anuncio y números; Revisión trimestral de Transportes Ledesma; Revisión trimestral de Transportes Ledesma: borrador para Juan; Revisión trimestral de Transportes Ledesma
 
-### 25 · processes/examenes-puestos · Gestoría Cantil: control de notificaciones electrónicas y Gestoría Cantil: control de notificaciones electrónicas
+### 26 · processes/examenes-puestos · Gestoría Cantil: control de notificaciones electrónicas y Gestoría Cantil: control de notificaciones electrónicas
 
 Cohesión 0.33 · 4 nodos: Gestoría Cantil: control de notificaciones electrónicas; Gestoría Cantil: control de notificaciones electrónicas; Tresvalles: extras sin cobrar en marzo y cómo detectarlos; Tresvalles: extras sin cobrar en marzo de 2027 y cómo detectarlos
 
-### 26 · processes/examenes-puestos · Academias Brañal: correo a Nuria y guion de la sesión del 14 y Academias Brañal: correo a Nuria y guion del 14 de octubre
+### 27 · processes/examenes-puestos · Academias Brañal: correo a Nuria y guion de la sesión del 14 y Academias Brañal: correo a Nuria y guion del 14 de octubre
 
 Cohesión 1.0 · 3 nodos: Academias Brañal: correo a Nuria y guion de la sesión del 14; Academias Brañal: correo a Nuria y guion del 14 de octubre; Academias Brañal: correo a Nuria y guion de la sesión del 14
 
-### 27 · processes/examenes-puestos · Piloto de IA en partes de daños por agua y Nota para el socio (no va al comité)
+### 28 · processes/examenes-puestos · Piloto de IA en partes de daños por agua y Nota para el socio (no va al comité)
 
 Cohesión 1.0 · 3 nodos: Piloto de IA en partes de daños por agua; Nota para el socio (no va al comité); Piloto de IA en partes de daños de agua
 
-### 28 · processes/examenes-puestos · Revisión de conflictos de interés: Despacho Almenara y Revisión de conflictos de interés antes de aceptar un asunto
+### 29 · processes/examenes-puestos · Revisión de conflictos de interés: Despacho Almenara y Revisión de conflictos de interés antes de aceptar un asunto
 
 Cohesión 1.0 · 2 nodos: Revisión de conflictos de interés: Despacho Almenara; Revisión de conflictos de interés antes de aceptar un asunto
 
-### 29 · processes/examenes-puestos · Conservas Valdearce: cámara para detectar tarros mal cerrados y Nota sobre la cámara de tarros · Conservas Valdearce
+### 30 · processes/examenes-puestos · Conservas Valdearce: cámara para detectar tarros mal cerrados y Nota sobre la cámara de tarros · Conservas Valdearce
 
 Cohesión 1.0 · 2 nodos: Conservas Valdearce: cámara para detectar tarros mal cerrados; Nota sobre la cámara de tarros · Conservas Valdearce
 
-### 30 · processes/examenes-puestos · Taquillas Verdolaz: no le propongamos la IA de soldadura y Taquillas Verdolaz: ¿IA para soldadura?
+### 31 · processes/examenes-puestos · Taquillas Verdolaz: no le propongamos la IA de soldadura y Taquillas Verdolaz: ¿IA para soldadura?
 
 Cohesión 1.0 · 2 nodos: Taquillas Verdolaz: no le propongamos la IA de soldadura; Taquillas Verdolaz: ¿IA para soldadura?
 
-### 31 · processes/examenes-puestos · Embalajes Cuadrelo: paradas del paletizador y Embalajes Cuadrelo: prueba con cámara en el paletizador
+### 32 · processes/examenes-puestos · Embalajes Cuadrelo: paradas del paletizador y Embalajes Cuadrelo: prueba con cámara en el paletizador
 
 Cohesión 1.0 · 2 nodos: Embalajes Cuadrelo: paradas del paletizador; Embalajes Cuadrelo: prueba con cámara en el paletizador
 
-### 32 · processes/examenes-puestos · Liquidación de la gestoría por los gastos de constitución y Liquidación de la gestoría: revisión y respuesta
+### 33 · processes/examenes-puestos · Liquidación de la gestoría por los gastos de constitución y Liquidación de la gestoría: revisión y respuesta
 
 Cohesión 1.0 · 2 nodos: Liquidación de la gestoría por los gastos de constitución; Liquidación de la gestoría: revisión y respuesta
 
@@ -213,9 +217,9 @@ Cohesión 1.0 · 2 nodos: Liquidación de la gestoría por los gastos de constit
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
-- **¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
+- **¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
   _Intermediación alta (0.048): es un puente entre temas._
-- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?**
+- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
   _Intermediación alta (0.041): es un puente entre temas._
 - **¿Por qué «L2 (puerta técnica)» conecta la comunidad 12 con las comunidades 0, 1, 2, 3?**
   _Intermediación alta (0.039): es un puente entre temas._

@@ -2,45 +2,51 @@
 tipo: "mapa"
 comunidad: 14
 miembros: 31
-cohesion: 0.22
+cohesion: 0.3
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta
+# Comunidad 14 · knowledge/ingenieria · Esclusa · empresa-IA y CEO digital
 
-31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.3.
 
 ## Documentos
 
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[processes/examenes-puestos/fnz/salidas-normas-corta/c2|Cumbral Gestión: propuesta de asistente para revisar expedientes de alta]]
-- [[processes/examenes-puestos/fnz/salidas-normas/c2|Propuesta para Cumbral Gestión · borrador para el socio]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-normas-control/c2|Propuesta para Cumbral Gestión: asistente de revisión de expedientes de alta]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c3|Ficha de reunión: Aseguradora Brisalta]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c1|Contexto del sector para cualificar a Gestora Ejemplo, SGIIC]]
-- [[processes/examenes-puestos/fnz/salidas-normas/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-normas-corta/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-retoque/c2|Guion para la reunión con Cárabo Gestión]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c2|Guion para la reunión con Cárabo Gestión]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c3|Ficha de preparación · Aseguradora Brisalta (seguros de accidentes)]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y texto sobre DORA]]
-- [[processes/examenes-puestos/fnz/salidas-normas-control/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-control/c2|Valdeoria Fondos: ¿se sostiene el 1 de julio?]]
-- [[processes/examenes-puestos/fnz/salidas-control/c3|Ficha: Aseguradora Brisalta (seguros de accidentes)]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c2|Cuestionario TIC de Entidad de Pago Ejemplo: respuestas en borrador]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-control/c1|Pagos Tresolmos: IA para cerrar alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c2|Guion: reunión con Cárabo Gestión]]
+- [[CLAUDE|Esclusa · empresa-IA]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/ingenieria/data-engineer|Data Engineer]]
+- [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/ingenieria/cloud-security-architect|Cloud Security Architect]]
+- [[knowledge/administracion-finanzas/fpa-analyst|FP&A Analyst]]
+- [[knowledge/seguridad-legal/incident-responder|Incident Responder]]
+- [[knowledge/seguridad-legal/test-automation-engineer|Test Automation Engineer]]
+- [[knowledge/procesos/product-manager|Product Manager]]
+- [[knowledge/procesos/ux-researcher|UX Researcher]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
+- [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]
+- [[knowledge/ingenieria/performance-benchmarker|Performance Benchmarker]]
+- [[docs/34-especificacion-incorporacion-prioridad-alta|Fase 2 — incorporación de capacidades de prioridad alta]]
+- [[knowledge/seguridad-legal/threat-intelligence-analyst|Threat Intelligence Analyst]]
+- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
+- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+
+## Especialistas
+
+- [[knowledge/ingenieria/data-engineer|Data Engineer]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/OWASP-BD|OWASP-BD · Database Security Cheat Sheet]]
+- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
+- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
+- [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]

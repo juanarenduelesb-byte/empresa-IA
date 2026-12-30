@@ -2,7 +2,7 @@
 
 Programa para clubes de pádel, de tenis, de pádel y tenis, y de golf. Lo pidió Juan el 30/12/2026.
 
-**Estado (30/12/2026):** hecha la fase 1, la demo que se toca, en [demo/](demo/LEEME.md) y en privado en un artefacto. **Todavía no guarda nada:** al recargar vuelve al principio. Club, nombres, cifras y curva de afluencia son inventados.
+**Estado (30/12/2026):** hechas las fases 1 y 2: la demo que se toca está en [demo/](demo/LEEME.md) y en esclusa.eu, en Servicios. **Todavía no guarda nada:** al recargar vuelve al principio. Club, nombres, cifras y curva de afluencia son inventados.
 
 ## Qué enseña ya la demo
 
@@ -24,7 +24,7 @@ Programa para clubes de pádel, de tenis, de pádel y tenis, y de golf. Lo pidi�
 | Fase | Qué | Depende de |
 |---|---|---|
 | 1 | La demo que se toca | Hecha |
-| 2 | En esclusa.eu, dentro de Servicios | El visto bueno de Juan |
+| 2 | En esclusa.eu, dentro de Servicios, con contraseña y marcada «En preparación» (v86, 30/12/2026) | Hecha |
 | 3 | El programa para el ordenador del club: reservas, cobros, socios, bonos y clases que se guardan. Es otro perfil del programa de centros | Una conversación con un club |
 | 4 | El club de cada cliente: plano, colores y fotos; en golf, el recorrido sobre la foto aérea | Fotos del club y permiso para usarlas |
 | 5 | Reservas de los jugadores por internet | Un servidor siempre encendido, y decidir quién lo paga |

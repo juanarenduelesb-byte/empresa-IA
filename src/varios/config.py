@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# NX1: propuesta (D-070), la fijan los socios.
+TOPE_PETICION_POR_DEFECTO_EUR = 0.50
 
 
 class Ajustes(BaseSettings):
@@ -39,8 +42,23 @@ class Ajustes(BaseSettings):
     # el adaptador solo miraba la variable de entorno y una clave puesta en .env no se veía). SecretStr: no sale al
     # imprimir los ajustes.
     anthropic_api_key: SecretStr | None = None
+    # NX1: lo más que puede gastar en IA una petición, sumando todas sus llamadas y reintentos. Vacío: el
+    # de por defecto, y se dice. Con 0 no se llama a ninguna IA que cueste.
+    tope_peticion_eur: float | None = Field(None, ge=0, allow_inf_nan=False)
+
+    @field_validator("tope_peticion_eur", mode="before")
+    @classmethod
+    def _tope_escrito(cls, v: object) -> object:
+        """Vacío es «sin poner» (así llega de Docker) y «0,50» vale igual que «0.50»."""
+        return (v.strip().replace(",", ".") or None) if isinstance(v, str) else v
 
 
 @lru_cache
 def ajustes() -> Ajustes:
     return Ajustes()
+
+
+def tope_por_peticion() -> tuple[float, bool]:
+    """El tope en euros y si es el de por defecto porque nadie ha puesto otro."""
+    puesto = ajustes().tope_peticion_eur
+    return (TOPE_PETICION_POR_DEFECTO_EUR, True) if puesto is None else (puesto, False)

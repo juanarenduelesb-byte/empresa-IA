@@ -444,12 +444,15 @@ class Repositorio:
                        "Se pide otra vez la decisión del CEO", solicitud=str(sol.id))
         return True
 
-    def fallo_al_clasificar(self, solicitud_id: uuid.UUID, tipo: str) -> None:
+    def fallo_al_clasificar(self, solicitud_id: uuid.UUID, tipo: str, definitivo: str | None = None) -> None:
         """Q8: queda el intento y, al tercero desde que entró, el encargo pasa a una persona. Antes se repetía en cada
-        vuelta sin que nadie lo viera."""
+        vuelta sin que nadie lo viera. Con `definitivo` (por qué repetirlo no arregla nada), a la primera."""
         sol = self.solicitud(solicitud_id, bloquear=True)
         self.registrar("clasificacion_fallo", f"solicitud:{sol.id}", sol.estado, sol.estado, f"Sin decisión: {tipo}",
                        solicitud=str(sol.id), version=sol.version)
+        if definitivo and sol.estado == "EN_CLASIFICACION":
+            self._cambiar(sol, "ESCALADO", f"{definitivo[:LARGO_ERROR]}. Una persona decide", actor=ACTOR_REINTENTOS)
+            return
         fallos = self._desde_que_entro(sol, "clasificacion_fallo")
         if fallos >= MAX_FALLOS_CLASIFICAR and sol.estado == "EN_CLASIFICACION":
             self._cambiar(sol, "ESCALADO", f"No se ha podido clasificar en {fallos} intentos: una persona decide",

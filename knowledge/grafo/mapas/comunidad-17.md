@@ -1,36 +1,49 @@
 ---
 tipo: "mapa"
 comunidad: 17
-miembros: 22
-cohesion: 0.29
+miembros: 25
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 17 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo
+# Comunidad 17 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.29.
+25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/agentes/int|Integraciones]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c3|Conector del portal de la aseguradora: respuesta al encargo]]
-- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
-- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
-- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c1|Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura]]
-- [[processes/examenes-puestos/int/salidas-casa/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas-casa-corta/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
-- [[processes/examenes-puestos/int/salidas-casa-corta/c2|Fisioterapia Almenara: demo de agenda del martes 18 de mayo de 2027]]
-- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
-- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
-- [[processes/examenes-puestos/int/salidas-casa-control/c1|Suministros Valdecorza: plan de conexión del lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
-- [[processes/examenes-puestos/int/salidas-casa/c2|Demo de agenda para Fisioterapia Almenara · martes 18 de mayo de 2027]]
-- [[processes/examenes-puestos/int/salidas-casa-control/c2|Fisioterapia Almenara: demo del martes 18 de mayo]]
-- [[integrations/README|Integraciones]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[knowledge/agentes/ux|Diseño y experiencia]]
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+- [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
+- [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
+- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c3|Copia de la historia clínica: circuito y acuse de recibo]]
+- [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
+- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/examenes-puestos/sal/salidas-control/c3|Clínica Valdemora: circuito de copias de historia clínica y acuse de recibo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
+- [[processes/examenes-puestos/sal/salidas-control/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[tools/panel/README|Página del panel de control]]
+
+## Especialistas
+
+- [[knowledge/procesos/ux-researcher|UX Researcher]]
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+
+## Habilidades
+
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
+- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
+- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]

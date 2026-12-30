@@ -439,6 +439,8 @@
     if (!st.sel) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-el'}, 'Elige un siniestro de la lista.'), cifras());
     if (!d) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, st.error ? '' : 'Leyendo…'));
     var editar = d.espera.indexOf('paso_humano') >= 0 || d.se_puede_revisar_otra_vez, parada = d.tareas.filter(function (t) { return t.error; })[0], r = d.revision;
+    // NX1: si no se pudo ni clasificar, el porqué solo estaba en la historia.
+    var sinDecidir = !d.tareas.length && !d.decision && d.estado === 'ESCALADO' && d.historia.filter(function (h) { return h.despues === 'ESCALADO'; }).pop();
     // Quien aprueba lo encuentra debajo del mensaje, sin bajar toda la ficha (NV4).
     var yo = O.quien() || {}, primero = d.espera.indexOf('aprobacion') >= 0 && (yo.roles || []).indexOf('aprobador') >= 0 && d.revisores.indexOf(yo.usuario_id) < 0;
     var apertura = d.aprobacion ? seccion('Apertura en la aseguradora', pill('Simulada', 'cola'), aprobar(d)) : null;
@@ -447,6 +449,7 @@
       sigueFuera(d.estado, d.espera[0], r && r.resultado.accion) ? el('p', {class: 'sn-b'}, 'El programa ha acabado su parte y no abre nada. Lo que queda lo hace una persona, fuera de aquí. El motivo está en «Reglas».') : null,
       parada ? el('p', {class: 'sn-err'}, 'Parado en «' + (PASO[parada.paso] || parada.paso) + '»: ' + parada.error) : null,
       !d.tareas.length && d.decision && d.decision.decision !== 'CONTINUAR' ? el('p', {class: 'sn-err'}, 'El CEO no lo deja seguir solo: ' + d.decision.motivo + '.') : null,
+      sinDecidir ? el('p', {class: 'sn-err'}, 'Parado antes de empezar. ' + sinDecidir.motivo + '.') : null,
       plazo(d), parado(d), mensaje(d),
       primero ? apertura : null,
       d.extraccion ? seccion('Hechos', noConstan(d) ? pill(noConstan(d) + (noConstan(d) === 1 ? ' no consta' : ' no constan'), 'aprob') : null, hechos(d, editar)) : null,
@@ -491,7 +494,8 @@
             l.a_mano ? n(l.a_mano, 'se leyó', 'se leyeron') + ' a mano.' : ''] : ['Se sabe cuando una persona los revisa.']),
         cifra('Coste de la IA por siniestro', ia.por_caso_eur === null ? 'No se sabe' : ia.por_caso_eur.toLocaleString('es-ES', eur),
           [ia.por_caso_eur !== null ? 'En total, ' + ia.coste_eur.toLocaleString('es-ES', eur) + ' en ' + n(ia.llamadas, 'lectura', 'lecturas') + '.' :
-            ia.simuladas ? 'La IA es simulada y no cuesta nada. Se sabrá al medir con una de verdad.' : ia.llamadas ? 'Falta poner el precio del modelo.' : 'Todavía no ha leído nada.']),
+            ia.simuladas ? 'La IA es simulada y no cuesta nada. Se sabrá al medir con una de verdad.' : ia.llamadas ? 'Falta poner el precio del modelo.' : 'Todavía no ha leído nada.',
+            !m.tope_ia ? '' : 'Como mucho, ' + m.tope_ia.eur.toLocaleString('es-ES', {style: 'currency', currency: 'EUR'}) + ' por siniestro' + (m.tope_ia.por_defecto ? ': es el tope que trae el programa, nadie ha puesto otro.' : '.') + ' Si no basta, sigue una persona.']),
         cifra('Los lleva una persona', p.casos + ' de ' + m.siniestros, [p.motivos.length ? el('ul', {class: 'sn-e'}, p.motivos.map(function (x) {
           return el('li', {}, x.motivo + ': ' + x.casos);
         })) : 'Ninguno por ahora.', p.motivos.length > 1 ? 'Un caso puede tener más de un motivo.' : ''])));

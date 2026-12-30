@@ -18,6 +18,7 @@ from sqlalchemy import Engine, select
 from varios.ceo.decision import Modelo, Senales
 from varios.ceo.servicio import clasificar
 from varios.db.ejecutor import Ejecutor, Paso, Trabajo
+from varios.db.gasto import GastoDePeticion
 from varios.db.modelos import Documento, Plan, Solicitud, Tarea
 from varios.db.puerta import IMPLEMENTACIONES
 from varios.db.repositorio import NoEncontrado, Repositorio
@@ -68,7 +69,8 @@ class ProcesoSiniestro:
             if p["texto"] != _texto(doc) or doc.estado != "aceptado":
                 raise ErrorClasificado("politica", "Solo se extrae del mensaje del encargo, fuera de la cuarentena")
             # Un adaptador por llamada: su registro no se mezcla con el de otra tarea que vaya a la vez.
-            adaptador = replace(self.adaptador, registro=[])
+            adaptador = replace(self.adaptador, registro=[], gasto=GastoDePeticion(
+                repo.sesion.get_bind(), repo.cliente_id, tarea.solicitud_id))
             resultado = "error"
             try:
                 r = adaptador.completar(extraccion.peticion(p["texto"], doc.recibido_el, doc.canal,

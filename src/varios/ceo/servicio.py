@@ -8,20 +8,25 @@ encargo mientras tanto):
 3. se guarda la decisión y el encargo va a donde lleva, en una sola transacción (`Repositorio.registrar_decision`).
 
 Si el proceso cae entre medias, el encargo sigue en EN_CLASIFICACION y se vuelve a llamar. Si dos clasifican a la vez,
-la segunda decisión se rechaza. Si el modelo falla, no se decide nada y queda en la auditoría.
+la segunda decisión se rechaza. Si el modelo falla, no se decide nada y queda en la auditoría. Si otra llamada no cabe
+en el tope de gasto de la petición (NX1), pasa a una persona a la primera: repetirlo daría lo mismo.
 """
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import uuid
+from dataclasses import replace
 
 from sqlalchemy import Engine
 
+from varios.db.gasto import GastoDePeticion
 from varios.db.modelos import DecisionCeo
 from varios.db.repositorio import Repositorio
 from varios.db.sesion import sesion_de_cliente
+from varios.modelos.adaptador import TopeSuperado
 from varios.procesos.reglas import Identidad, TransicionInvalida
 
 from .decision import Campo, Encargo, Modelo, Resultado, evaluar
@@ -61,6 +66,7 @@ def clasificar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo
     if not sigue:
         raise TransicionInvalida("Ya se intentó clasificar varias veces sin acabar: una persona decide")
     ficha: dict = {}
+    modelo = _con_tope(engine, quien, modelo, solicitud_id)
     try:
         r, ficha = evaluar(Encargo(id=str(solicitud_id), texto=texto, documento=documento), quien, modelo,
                            clientes or {})
@@ -78,8 +84,21 @@ def clasificar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo
         if not ficha:  # falló la propia llamada: también queda
             _anotar_llamadas(engine, quien, modelo, solicitud_id, {})
         with sesion_de_cliente(engine, quien.tenant) as s:  # solo el tipo: el texto del error podría repetir el encargo
-            Repositorio(s, quien).fallo_al_clasificar(solicitud_id, type(e).__name__)
+            Repositorio(s, quien).fallo_al_clasificar(solicitud_id, type(e).__name__,
+                                                       str(e) if isinstance(e, TopeSuperado) else None)
         raise
+
+
+def _con_tope(engine: Engine, quien: Identidad, modelo: Modelo, solicitud_id: uuid.UUID) -> Modelo:
+    """El mismo modelo, con sus llamadas a cuenta de este encargo y su propio registro: así tampoco se mezclan con las
+    de otro que se clasifique a la vez. Si no habla por el adaptador, no gasta y se queda igual."""
+    adaptador = getattr(modelo, "adaptador", None)
+    if adaptador is None:
+        return modelo
+    modelo = copy.copy(modelo)
+    modelo.adaptador = replace(adaptador, registro=[], gasto=GastoDePeticion(
+        engine, uuid.UUID(quien.tenant), solicitud_id))
+    return modelo
 
 
 def _sin_texto_del_modelo(r: Resultado, ficha: dict[str, Campo]) -> tuple[Resultado, dict[str, Campo]]:
@@ -102,10 +121,8 @@ def _anotar_llamadas(engine: Engine, quien: Identidad, modelo: Modelo, solicitud
     adaptador = getattr(modelo, "adaptador", None)
     if adaptador is None:
         return
-    # La última de este encargo: las anteriores se anotaron en su momento.
-    mias = [x for x in adaptador.registro if x.proposito == f"ceo:senales:{solicitud_id}"][-1:]
     no_vale = any(c.certeza == "desconocido" for c in ficha.values())
     with sesion_de_cliente(engine, quien.tenant) as s:
-        for x in mias:
+        for x in adaptador.registro:
             Repositorio(s, quien).anotar_llamada(
                 x, VERSION_SISTEMA, "error" if x.resultado != "ok" else "rechazado" if no_vale else "ok", solicitud_id)

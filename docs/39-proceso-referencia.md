@@ -330,6 +330,15 @@ Siempre va el recuento al lado del porcentaje, y arriba se dice que los siniestr
 
 **Cerrado después, la misma noche:** lo que el modelo no conseguía leer solo se podía cancelar. Ahora una persona pulsa «Leerlo yo» (`POST /encargos/{id}/leer-a-mano`): se guarda una lectura en blanco a su nombre, rellena los datos al revisar y el siniestro sigue su camino hasta el libro. Nada se da por supuesto: lo que cambia el camino hay que confirmarlo.
 
+### NX1 · Tope de gasto de IA por petición (30/12)
+- **Qué hace:** cada petición tiene un tope en euros que suma todas sus llamadas a la IA, las del CEO y las de la lectura, con sus reintentos. Antes de cada intento se reserva lo más que puede costar; si no cabe, no se llama. Al llegar la respuesta se cuenta lo que costó de verdad.
+- **Si no cabe:** no se guarda ninguna lectura, el siniestro pasa a ESCALADO y a una persona a la primera, y queda escrito cuánto llevaba, cuánto podía costar y cuál es el tope. La persona puede pulsar «Leerlo yo».
+- **Lo que no se sabe cuenta por lo más caro:** un intento que falla, una respuesta que no dice sus tokens o un programa que se cae. Cada apunte se guarda antes de llamar, en su propia transacción.
+- **El tope:** `VARIOS_TOPE_PETICION_EUR`. Sin poner, 0,50 € (propuesta, D-070), y lo dicen el aviso y la pantalla de cifras. Un modelo de verdad **sin precio puesto no se llama**: no se podría vigilar.
+- **Subirlo** es cambiar ese ajuste y reiniciar, y vale para todas las peticiones. No hay forma de ampliar una sola.
+- Pruebas: `tests/db/test_tope_de_gasto.py`, con siete reglas quitadas una a una para ver que fallan. Con el proveedor simulado y un precio inventado: **no se ha gastado ni medido nada de verdad.**
+- **No es un límite mensual ni por cliente.** Muchas peticiones pequeñas pueden sumar mucho. Para eso está hoy el límite de gasto de la consola de Anthropic, que lo pone un socio.
+
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.
 - Ni sandbox (es «si da tiempo» de S6) ni llamadas reales a ninguna aseguradora: la apertura es **simulada**.

@@ -554,6 +554,29 @@ class EjecucionModelo(Base):
     creado_en: Mapped[datetime] = _creado()
 
 
+class GastoIa(Base):
+    """Lo reservado y lo gastado en IA por cada encargo (NX1, `varios.db.gasto`). Solo crece."""
+
+    __tablename__ = "gasto_ia"
+    __table_args__ = (
+        CheckConstraint("concepto IN ('reserva', 'ajuste')", name="concepto"),
+        CheckConstraint("(concepto = 'ajuste') = (reserva_id IS NOT NULL)", name="ajuste"),
+        CheckConstraint("concepto = 'ajuste' OR eur >= 0", name="reserva"),
+        _mismo_cliente("gasto_ia", "reserva_id", "gasto_ia"),
+        UniqueConstraint("cliente_id", "id", name="uq_gasto_ia_cliente_id_id"),
+        UniqueConstraint("cliente_id", "reserva_id", name="uq_gasto_ia_un_ajuste"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    # Sin clave ajena a propósito: el paso tiene su encargo bloqueado mientras se apunta (migración 0020).
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    concepto: Mapped[str] = mapped_column(String(10))
+    reserva_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    proposito: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    eur: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    creado_en: Mapped[datetime] = _creado()
+
+
 class UsoHerramienta(Base):
     """Cada intento de usar una herramienta, autorizado o no (P21)."""
 

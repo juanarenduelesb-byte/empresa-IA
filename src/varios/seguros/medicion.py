@@ -32,6 +32,7 @@ from varios.modelos.adaptador import (
     ProveedorClaude,
     SinClave,
     TiempoAgotado,
+    peor_intento,
 )
 from varios.procesos.reintentos import NO_REINTENTABLES, Agotado, ErrorClasificado
 
@@ -154,13 +155,6 @@ def falla_la_regla(caso: Caso, polizas: dict[str, Poliza]) -> bool:
 
 def la_peticion(caso: Caso) -> Peticion:
     return peticion(caso.mensaje, caso.fecha_recepcion, caso.canal, f"medir:{caso.id}")
-
-
-def peor_intento(p: Peticion, precio: Precio) -> float:
-    """Lo más que puede costar un intento: un token no ocupa menos de un byte y la salida no pasa de `max_tokens`. Se
-    suman 200 por lo que añade la API alrededor del texto."""
-    entrada = len(p.sistema.encode("utf-8")) + len(p.mensaje.encode("utf-8")) + 200
-    return (entrada * precio.entrada + p.max_tokens * precio.salida) / 1_000_000
 
 
 def peor_caso(p: Peticion, a: Adaptador) -> float:

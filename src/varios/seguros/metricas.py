@@ -16,6 +16,7 @@ from statistics import median
 
 from sqlalchemy import select
 
+from varios.config import tope_por_peticion
 from varios.db.modelos import Documento, EjecucionModelo, UsoHerramienta
 from varios.db.repositorio import Repositorio
 
@@ -75,6 +76,8 @@ def metricas(repo: Repositorio) -> dict:
             suyos.append(PARADO)
         if not tareas and (d := next(iter(reversed(repo.decisiones(sid))), None)) and d.decision != "CONTINUAR":
             suyos.append(d.motivo)
+        elif not tareas and d is None and repo.solicitud(sid).estado == "ESCALADO":
+            suyos.append(PARADO)  # NX1: se paró antes de clasificarlo y no contaba en ningún sitio
         a_persona += bool(suyos)
         motivos.update(suyos)
     revisados = sum(lecturas.values())
@@ -87,6 +90,7 @@ def metricas(repo: Repositorio) -> dict:
         "a_persona": {"casos": a_persona, "motivos": [{"motivo": m, "casos": n} for m, n in
                                                      sorted(motivos.items(), key=lambda x: (-x[1], x[0]))]},
         "ia": _ia(repo, set(entro)),
+        "tope_ia": dict(zip(("eur", "por_defecto"), tope_por_peticion(), strict=True)),  # NX1
     }
 
 

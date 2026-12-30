@@ -11,6 +11,8 @@
   puede llevar datos de clientes. Solo una huella para casar llamadas repetidas del mismo adaptador, con una clave
   aleatoria de ese adaptador (HMAC): sin la clave no se puede comprobar si un texto corto (una póliza, un DNI) es el
   de una llamada calculando su SHA-256 (repaso del 28/11).
+- Tope de gasto por petición (NX1): con un `gasto` puesto, cada intento reserva antes lo más que puede costar y, si no
+  cabe, no se llama (`TopeSuperado`). Lo pone quien sabe de qué encargo es la llamada (`varios.db.gasto`).
 - `ProveedorClaude` está preparado pero no se usa en CI: sin `VARIOS_ANTHROPIC_API_KEY` falla con un mensaje claro
   al crearlo, nunca en silencio. Habla con la API de mensajes con la biblioteca estándar (sin el SDK de Anthropic).
   Los códigos de error y cuándo se reintentan, leídos en su documentación el 24/12/2026 (`CLAUDE-ERRORES`): sigue
@@ -33,7 +35,7 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Any, Protocol
 
 from varios.config import ajustes
 from varios.procesos.reintentos import Agotado, ErrorClasificado, con_reintentos
@@ -45,6 +47,13 @@ class SinClave(Exception):
 
 class TiempoAgotado(Exception):
     """Se acabó el tiempo total de la llamada, reintentos incluidos."""
+
+
+class TopeSuperado(ErrorClasificado):
+    """Otra llamada podía pasar del tope de gasto de la petición: no se hace, no se reintenta y decide una persona."""
+
+    def __init__(self, mensaje: str) -> None:
+        super().__init__("politica", mensaje)
 
 
 def version_de(nombre: str, instrucciones: str) -> str:
@@ -108,6 +117,21 @@ class Precio:
     salida: float
 
 
+def peor_intento(p: Peticion, precio: Precio) -> float:
+    """Lo más que puede costar un intento: un token no ocupa menos de un byte y la salida no pasa de `max_tokens`. Se
+    suman 200 por lo que añade la API alrededor del texto."""
+    entrada = len(p.sistema.encode("utf-8")) + len(p.mensaje.encode("utf-8")) + 200
+    return (entrada * precio.entrada + p.max_tokens * precio.salida) / 1_000_000
+
+
+class Gasto(Protocol):
+    """Lleva la cuenta de una petición. `reservar` lanza `TopeSuperado` si no cabe."""
+
+    def reservar(self, proposito: str, eur: float) -> Any: ...
+
+    def ajustar(self, reserva: Any, eur: float) -> None: ...
+
+
 @dataclass
 class Adaptador:
     proveedor: Proveedor
@@ -116,6 +140,7 @@ class Adaptador:
     max_intentos: int = 3
     tope_tokens: int = 4096
     precio: Precio | None = None
+    gasto: Gasto | None = None
     dormir: Callable[[float], None] | None = None
     reloj: Callable[[], float] = time.monotonic
     registro: list[Llamada] = field(default_factory=list)
@@ -124,7 +149,7 @@ class Adaptador:
     def completar(self, p: Peticion) -> Respuesta:
         if p.max_tokens > self.tope_tokens:
             raise ValueError(f"max_tokens {p.max_tokens} pasa del tope de {self.tope_tokens}")
-        inicio, intentos = self.reloj(), 0
+        inicio, intentos, sin_llamar = self.reloj(), 0, False
         llamada = Llamada(momento=datetime.now(UTC).isoformat(timespec="seconds"), proveedor=self.proveedor.nombre,
                           modelo=self.proveedor.modelo, proposito=p.proposito,
                           huella_peticion=hmac.new(self._clave_huella, f"{p.sistema}\0{p.mensaje}".encode(),
@@ -135,13 +160,19 @@ class Adaptador:
             queda = self.plazo_total_s - (self.reloj() - inicio)
             if queda <= 0:
                 raise TiempoAgotado(f"Más de {self.plazo_total_s} s en total para «{p.proposito}»")
+            reserva = self._reservar(p)
             intentos += 1
-            return self.proveedor.llamar(p, min(self.plazo_s, queda))
+            r = self.proveedor.llamar(p, min(self.plazo_s, queda))
+            # Una respuesta que no dice sus tokens (o dice cero) cuesta algo y no se sabe cuánto: se queda lo reservado.
+            if reserva is not None and r.tokens_entrada > 0 and r.tokens_salida > 0:
+                self.gasto.ajustar(reserva, self._coste(r))
+            return r
 
         try:
             r = con_reintentos(intento, max_intentos=self.max_intentos, dormir=self.dormir,
                                queda=lambda: self.plazo_total_s - (self.reloj() - inicio))
         except (ErrorClasificado, Agotado, TiempoAgotado) as e:
+            sin_llamar = isinstance(e, TopeSuperado) and intentos == 0
             llamada.resultado = f"error: {type(e).__name__}: {getattr(e, 'tipo', '') or getattr(e, 'ultimo', '')}"
             raise
         except Exception as e:
@@ -152,12 +183,24 @@ class Adaptador:
         finally:
             llamada.intentos = intentos
             llamada.duracion_ms = int((self.reloj() - inicio) * 1000)
-            self.registro.append(llamada)
+            if not sin_llamar:
+                self.registro.append(llamada)
         llamada.modelo, llamada.tokens_entrada, llamada.tokens_salida = r.modelo, r.tokens_entrada, r.tokens_salida
         if self.precio:
-            llamada.coste_eur = round((r.tokens_entrada * self.precio.entrada +
-                                       r.tokens_salida * self.precio.salida) / 1_000_000, 6)
+            llamada.coste_eur = round(self._coste(r), 6)
         return r
+
+    def _coste(self, r: Respuesta) -> float:
+        return (r.tokens_entrada * self.precio.entrada + r.tokens_salida * self.precio.salida) / 1_000_000
+
+    def _reservar(self, p: Peticion) -> Any:
+        if self.gasto is None:
+            return None
+        if self.precio is None:
+            if self.proveedor.nombre == "simulado":  # no cuesta nada
+                return None
+            raise TopeSuperado("Falta el precio del modelo: sin él no se puede vigilar el tope de gasto de la petición")
+        return self.gasto.reservar(p.proposito, peor_intento(p, self.precio))
 
     def registro_json(self) -> list[dict]:
         return [asdict(x) for x in self.registro]

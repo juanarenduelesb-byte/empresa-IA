@@ -30,6 +30,8 @@ services:
       VARIOS_IDP_SIMULADO_REDIRECCIONES: ${VARIOS_IDP_SIMULADO_REDIRECCIONES:-http://localhost:8000/oficina/}
       # Q7: la bandeja de siniestros avanza con el modelo simulado (solo local; apagado si no se define).
       VARIOS_SINIESTROS_SIMULADOS: ${VARIOS_SINIESTROS_SIMULADOS:-0}
+      # NX1: tope de gasto de IA por petición, en euros. Vacío: el que trae el programa.
+      VARIOS_TOPE_PETICION_EUR: ${VARIOS_TOPE_PETICION_EUR:-}
     ports: ["127.0.0.1:8000:8000"]
 volumes:
   datos:

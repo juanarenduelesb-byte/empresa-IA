@@ -580,3 +580,13 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: abre otro frente antes del 12/02 (D-011, docs/44), y las reservas por internet piden un servidor y cuota mensual, que chocan con el pago único. Mitigación: parar tras la demo hasta hablar con un club.
 - Tecnología nueva: ninguna. Three.js ya está en la oficina.
 - Estado: pedida por Juan el 30/12/2026; las fases 3 a 6, por aprobar.
+
+## D-070 — Cada petición tiene un tope de gasto de IA; sin poner otro, 0,50 €
+- Fecha: 30/12/2026 (NX1, tanda de noche)
+- Decisión propuesta: ninguna petición gasta en IA más que su tope, sumando todas sus llamadas y reintentos. Si otra llamada puede pasarlo, no se hace y sigue una persona. La cifra por defecto, 0,50 €. Un modelo de verdad sin precio puesto no se llama.
+- Motivo: lo pedía la semana S4 y faltaba (docs/44). Un bucle o un mensaje raro no puede gastar sin que nadie lo vea.
+- De dónde sale la cifra: de una cuenta, no de una medición. Lo más que puede costar leer una vez el más largo de los 50 casos es 0,07 € con un modelo de 3 € y 15 € por millón de tokens de entrada y salida, y 0,34 € con uno de 15 € y 75 €. **Son precios de ejemplo, no los de nadie.** Con el primero caben varios reintentos; con el segundo, casi ninguno. Hay que revisarla al medir con una IA de verdad.
+- Alternativas: contar solo lo gastado y parar después (se pasa del tope con la última llamada); un tope en tokens (nadie sabe cuánto dinero es); un tope por cliente y mes, que hace falta también, pero no sustituye a este.
+- Riesgo: si es bajo, paran en una persona casos que se habrían leído bien. Los fallos cuentan por lo más caro aunque no se cobren.
+- Tecnología nueva: ninguna. Una tabla, `gasto_ia`.
+- Estado: propuesta. Falta que los socios fijen la cifra.

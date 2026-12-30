@@ -8,7 +8,7 @@ version: "sin fecha visible (leída el 26/11/2026)"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 1
+citada: 2
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,3 +23,4 @@ tags:
 ## Citada en
 
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
+- [[knowledge/seguridad-legal/test-automation-engineer|Test Automation Engineer]]

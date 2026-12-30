@@ -8,7 +8,7 @@ version: "julio 2024"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -24,3 +24,4 @@ tags:
 
 - [[knowledge/direccion/ceo-digital|CEO digital]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+- [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]

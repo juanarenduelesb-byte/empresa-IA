@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 56
+miembros: 54
 cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 8 · precedents/oficina · D-011 · Construir primero, clientes desde el 15/02/2027 y Propuesta de proceso de referencia: siniestros en corredurías
+# Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
-56 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -28,9 +28,9 @@ tags:
 - [[precedents/oficina/chats/validacion|Conversaciones con Validación]]
 - [[precedents/oficina/chats/metricas|Conversaciones con Métricas]]
 - [[precedents/oficina/chats/datos-de-prueba|Conversaciones con Datos de prueba]]
-- [[precedents/oficina/README|Registro de la oficina de agentes]]
+- [[processes/referencia-seguros-apertura-siniestros/README|Seguros · Apertura de siniestros en corredurías (proceso de referencia)]]
 - [[precedents/oficina/encargos/2026-11/2026-11-17-guion-y-8-preguntas-de-validacion-semanal-aq2vk|Guion y 8 preguntas de validación semanal]]
-- [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]
+- [[precedents/oficina/README|Registro de la oficina de agentes]]
 - [[precedents/oficina/chats/legal-y-privacidad|Conversaciones con Legal y privacidad]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-metricas-a-coordinacion-sectorial-seguros-utv9x|Métricas → Coordinación sectorial · Seguros]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-legal-y-privacidad-a-coordinacion-sectorial-seguros-b188o|Legal y privacidad → Coordinación sectorial · Seguros]]
@@ -39,15 +39,14 @@ tags:
 - [[precedents/projects/caso-correduria-atalaya/documentos/04-sistemas-y-restricciones|Sistemas, datos y restricciones · Atalaya (FICTICIO)]]
 - [[precedents/oficina/proyectos/diagnostico-de-apertura-de-siniestros-atalaya-fict|Diagnóstico de apertura de siniestros · Atalaya (ficticia)]]
 - [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico.revision|Revisión con la rúbrica C3 · Propuesta de diagnóstico de Atalaya (FICTICIA)]]
-- [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
 - [[precedents/oficina/encargos/2026-11/2026-11-25-prepara-el-guion-y-las-8-preguntas-clave-para-la-c-lgxmr|Prepara el guion y las 8 preguntas clave para la conversación de valid]]
 - [[docs/12-simulacion|Simulación del cerebro]]
 - [[precedents/projects/caso-correduria-atalaya/README|Caso de práctica · Atalaya Correduría de Seguros (ficticia)]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-validacion-a-coordinacion-sectorial-seguros-3yt5x|Validación → Coordinación sectorial · Seguros]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-metricas-a-calidad-y-riesgo-7jvup|Métricas → Calidad y riesgo]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-17-arquitecto-de-procesos-a-coordinacion-sectorial-seguros-hh6fv|Arquitecto de procesos → Coordinación sectorial · Seguros]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-datos-de-prueba-a-coordinacion-sectorial-seguros-j4rxd|Datos de prueba → Coordinación sectorial · Seguros]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-arquitecto-de-procesos-a-coordinacion-sectorial-seguros-hh6fv|Arquitecto de procesos → Coordinación sectorial · Seguros]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-validacion-a-calidad-y-riesgo-u2br2|Validación → Calidad y riesgo]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-datos-de-prueba-a-calidad-y-riesgo-dvsoz|Datos de prueba → Calidad y riesgo]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-legal-y-privacidad-a-calidad-y-riesgo-7k9sg|Legal y privacidad → Calidad y riesgo]]
@@ -56,20 +55,16 @@ tags:
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-legal-y-privacidad-wknhu|CEO digital → Legal y privacidad]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-datos-de-prueba-3hi0e|CEO digital → Datos de prueba]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-metricas-a-calidad-y-riesgo-4xyvo|Métricas → Calidad y riesgo]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-metricas-sj6cp|CEO digital → Métricas]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-validacion-a-calidad-y-riesgo-n73cv|Validación → Calidad y riesgo]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-arquitecto-de-procesos-oqbwj|CEO digital → Arquitecto de procesos]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-coordinacion-sectorial-seguros-a-calidad-y-riesgo-6aum5|Coordinación sectorial · Seguros → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-metricas-sj6cp|CEO digital → Métricas]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-legal-y-privacidad-a-calidad-y-riesgo-bn4hp|Legal y privacidad → Calidad y riesgo]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-validacion-ccsjr|CEO digital → Validación]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-coordinacion-sectorial-seguros-a-calidad-y-riesgo-y5dli|Coordinación sectorial · Seguros → Calidad y riesgo]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-datos-de-prueba-a-calidad-y-riesgo-6agmw|Datos de prueba → Calidad y riesgo]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-arquitecto-de-procesos-a-calidad-y-riesgo-jsrqq|Arquitecto de procesos → Calidad y riesgo]]
 - [[precedents/oficina/reglas-y-habilidades|Reglas y habilidades enseñadas en la oficina]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
 
 ## Fuentes
 

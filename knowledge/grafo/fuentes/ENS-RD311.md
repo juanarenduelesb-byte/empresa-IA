@@ -8,7 +8,7 @@ version: "RD 311/2022 (BOE 04/05/2022)"
 autoridad: "media"
 vigencia: "vigente"
 estado: "validated"
-citada: 4
+citada: 5
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,6 +23,7 @@ tags:
 ## Citada en
 
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/ingenieria/cloud-security-architect|Cloud Security Architect]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]

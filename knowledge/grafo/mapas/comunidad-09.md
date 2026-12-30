@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 55
+miembros: 54
 cohesion: 0.12
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -19,32 +19,34 @@ tags:
 - [[knowledge/agentes/logi|Experto en logística]]
 - [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[processes/examenes-puestos/ind/salidas-repeticion/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
 - [[processes/examenes-puestos/sal/salidas-repeticion/c1|Claves del sector: Clínica Dental Ejemplo (inventada). Descubrimiento de citas y recordatorios]]
+- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
 - [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
 - [[processes/examenes-puestos/sal/salidas-simple/c2|Revisión sectorial del paso 4 · Centro de Fisioterapia Ejemplo (inventado)]]
+- [[knowledge/agentes/README|Agentes de la oficina]]
 - [[processes/examenes-puestos/sal/salidas-repeticion/c2|Revisión sectorial · Paso 4 del diseño de Juan para «Centro de Fisioterapia Ejemplo» (inventado)]]
 - [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c2|Revisión sectorial del paso 4: Centro de Fisioterapia Ejemplo (inventado)]]
+- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[processes/examenes-puestos/ind/salidas-repeticion/c3|Respuesta al encargo: autómata de la línea 2 de Metalúrgica Ejemplo (datos inventados)]]
 - [[processes/examenes-puestos/ind/salidas-simple/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
 - [[processes/examenes-puestos/ase/salidas-simple/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles el registro de facturas?]]
-- [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c2|Revisión sectorial: asistente web de «Despacho Ejemplo» (datos inventados)]]
 - [[processes/examenes-puestos/sal/salidas-simple/c3|Encargo de Álvaro: recordatorios de la clínica y mensaje de una paciente]]
+- [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
 - [[processes/examenes-puestos/ase/salidas-repeticion/c3|Gestoría Ejemplo (inventada): respuesta al encargo de las nóminas de diciembre]]
+- [[processes/examenes-puestos/ase/salidas-repeticion/c2|Revisión sectorial: asistente web de «Despacho Ejemplo» (datos inventados)]]
 - [[processes/examenes-puestos/ind/salidas-simple/c2|OEE de la línea 1: con estos datos no es del 85 %]]
-- [[processes/examenes-puestos/ase/salidas-simple/c2|Revisión sectorial · Asistente web de «Despacho Ejemplo» (inventado)]]
 - [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]
+- [[processes/examenes-puestos/ase/salidas-simple/c2|Revisión sectorial · Asistente web de «Despacho Ejemplo» (inventado)]]
 - [[processes/examenes-puestos/ind/salidas-repeticion/c2|OEE de la línea 1: ¿85 %? · Experto en industria (ind)]]
 - [[processes/examenes-puestos/ase/salidas-simple/c3|Gestoría Ejemplo (inventada): respuesta al encargo de nóminas]]
 - [[processes/examenes-puestos/ase/salidas-repeticion/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles la entrada de facturas?]]
-- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/sal/salidas-repeticion/c3|Encargo de la clínica: Excel de pacientes y mensaje de una paciente]]
+- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c3|Respuesta a Álvaro: Excel de 40 pacientes y mensaje de una paciente]]
+- [[knowledge/agentes/fin|Costes]]
 - [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
 - [[processes/examenes-puestos/sal/salidas-nuevos/c1|Asistente para rellenar huecos · Centro Imagen Albariza]]
 - [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
@@ -57,7 +59,6 @@ tags:
 ## Especialistas
 
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 
@@ -65,12 +66,10 @@ tags:
 
 - [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
 - [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
-- [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
 - [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
 - [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
 - [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
 - [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
 - [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
-- [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
 - [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
 - [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]

@@ -8,7 +8,7 @@ version: "2011"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 1
+citada: 2
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,3 +23,4 @@ tags:
 ## Citada en
 
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/procesos/product-manager|Product Manager]]

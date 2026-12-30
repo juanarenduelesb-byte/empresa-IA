@@ -1,66 +1,58 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 42
-cohesion: 0.12
+miembros: 39
+cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · processes/examenes-puestos · Fase 1 · Mejoras y examen a ciegas de los puestos y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
+# Comunidad 13 · processes/examenes-puestos · Bibliotecario y Bibliotecario / responsable de conocimiento
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+39 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
-- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
-- [[docs/36-examen-puestos|Examen a ciegas de los 22 puestos (X7)]]
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[docs/42-que-activar|Qué activaría y qué retiraría]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
-- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
-- [[processes/examenes-puestos/dat/salidas/c2-A|Resultados del examen de extracción: por qué no suma]]
-- [[processes/examenes-puestos/dat/salidas/c2-B|Examen de extracción: por qué no cuadran las cifras]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
-- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
+- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
+- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
+- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
+- [[knowledge/glosario/README|Glosario]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
-- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
-- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
-- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
-- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
-- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
-- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 
 ## Habilidades
 
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
-- [[knowledge/grafo/fuentes/LEY-15-2009-TRANSPORTE|LEY-15-2009-TRANSPORTE · Ley 15/2009, de 11 de noviembre, del contrato de transporte terrestre de mercancías]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/ZAPIER-HITL|ZAPIER-HITL · Zapier: Human in the Loop (pedir aprobación para seguir)]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

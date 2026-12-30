@@ -8,7 +8,7 @@ version: "PostgreSQL 16, consultado 29/11/2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "draft"
-citada: 4
+citada: 5
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -25,4 +25,5 @@ tags:
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
+- [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]

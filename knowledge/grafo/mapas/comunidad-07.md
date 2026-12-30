@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 62
+miembros: 59
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · processes/examenes-puestos · Administración y Director financiero
 
-62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+59 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -21,19 +21,18 @@ tags:
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[processes/examenes-puestos/admj/salidas-repeticion/c1|Forma jurídica: trámites, orden, responsables y preguntas para el gestor]]
-- [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
 - [[processes/examenes-puestos/conta/salidas-normas/c1|Cierre del primer trimestre de 2027 para la gestoría Valdemora]]
+- [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[processes/examenes-puestos/admj/salidas-repeticion/c3|Alta censal: no la presento. Queda preparada para Álvaro y el gestor]]
 - [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
 - [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[processes/examenes-puestos/conta/salidas-normas-corta/c1|Cierre del primer trimestre de 2027 para Valdemora]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[processes/examenes-puestos/admj/salidas-repeticion/c2|Revisión de la hoja de trámites (18/01/2027, datos inventados)]]
-- [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
 - [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
+- [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
 - [[processes/examenes-puestos/conta/salidas-normas-control/c1|Cierre del primer trimestre de 2027]]
-- [[knowledge/agentes/fin|Costes]]
 - [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
 - [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
 - [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
@@ -47,13 +46,14 @@ tags:
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
 - [[negocio/plantillas/README|Plantillas de negocio]]
 
 ## Decisiones
 
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
 - [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
 
 ## Procesos
@@ -62,10 +62,9 @@ tags:
 
 ## Especialistas
 
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/administracion-finanzas/fpa-analyst|FP&A Analyst]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 
 ## Habilidades
@@ -78,15 +77,13 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
 - [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
 - [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
 - [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
-- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
 - [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
+- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
 - [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
 - [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
 - [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]

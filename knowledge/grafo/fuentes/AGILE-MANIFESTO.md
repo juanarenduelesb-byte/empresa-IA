@@ -8,7 +8,7 @@ version: "2001"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -24,3 +24,4 @@ tags:
 
 - [[knowledge/identidad/README|Identidad de la empresa]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[knowledge/procesos/product-manager|Product Manager]]

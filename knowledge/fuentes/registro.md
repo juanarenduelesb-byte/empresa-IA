@@ -248,7 +248,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf>
 - **Tipo:** estandar-voluntario · **Jurisdicción:** EE. UU. (uso internacional) · **Versión o fecha:** julio 2024
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** CEO digital, Especialista en evaluación de IA
+- **Especialistas relacionados:** CEO digital, Especialista en evaluación de IA, Knowledge Graph Engineer
 - **Nota:** Voluntario. Complementa AI RMF 1.0 (enero 2023): GOVERN, MAP, MEASURE, MANAGE.
 
 <a id="iso-42001"></a>
@@ -308,7 +308,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.legiscope.com/blog/esquema-nacional-seguridad-ens-guia.html>
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** RD 311/2022 (BOE 04/05/2022)
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Especialista en propuestas y licitaciones, Especialista en ciberseguridad, Responsable de cumplimiento normativo, Ingeniero de plataforma y operaciones (DevOps/SRE)
+- **Especialistas relacionados:** Especialista en propuestas y licitaciones, Especialista en ciberseguridad, Responsable de cumplimiento normativo, Ingeniero de plataforma y operaciones (DevOps/SRE), Cloud Security Architect
 - **Nota:** Obligatorio para el sector público y sus proveedores privados. Falta enlazar el BOE.
 
 <a id="iso-27001"></a>
@@ -318,7 +318,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.isaca.org/resources/isaca-journal/issues/2024/volume-3/navigating-the-iso-iec-27001-2022-transition-a-90-day-challenge>
 - **Tipo:** estandar-voluntario · **Jurisdicción:** Internacional · **Versión o fecha:** 2022
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Especialista en ciberseguridad, Responsable de cumplimiento normativo, Especialista en calidad y riesgos, Ingeniero de plataforma y operaciones (DevOps/SRE)
+- **Especialistas relacionados:** Especialista en ciberseguridad, Responsable de cumplimiento normativo, Especialista en calidad y riesgos, Ingeniero de plataforma y operaciones (DevOps/SRE), Incident Responder, Cloud Security Architect
 - **Nota:** Anexo A con 93 controles en 4 temas.
 
 <a id="verifactu-rdl15"></a>
@@ -388,7 +388,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.boe.es/eli/es/rd/2007/11/16/1515>
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** consolidado
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Especialista financiero, Especialista en contabilidad y facturación, Director financiero (CFO)
+- **Especialistas relacionados:** Especialista financiero, Especialista en contabilidad y facturación, Director financiero (CFO), FP&A Analyst
 - **Nota:** Junto con el RD 1514/2007 (PGC). Las aseguradoras tienen su propio plan (RD 1317/2008).
 
 <a id="lcs-50-1980"></a>
@@ -477,7 +477,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.win.tue.nl/ieeetfpm/shared/process_mining_manifesto-small.pdf>
 - **Tipo:** recomendacion-tecnica · **Jurisdicción:** Internacional · **Versión o fecha:** 2011
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Arquitecto de procesos
+- **Especialistas relacionados:** Arquitecto de procesos, Product Manager
 - **Nota:** Descubrimiento, conformidad y mejora a partir de registros de eventos. Útil en P32 cuando haya registros.
 
 <a id="meddicc"></a>
@@ -497,7 +497,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://docs.aws.amazon.com/prescriptive-guidance/latest/saas-multitenant-managed-postgresql/rls.html>
 - **Tipo:** recomendacion-tecnica · **Jurisdicción:** — · **Versión o fecha:** consultado 17/11/2026
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Especialista backend, Especialista en ciberseguridad
+- **Especialistas relacionados:** Especialista backend, Especialista en ciberseguridad, Data Engineer, Knowledge Graph Engineer
 - **Nota:** Usar FORCE ROW LEVEL SECURITY: el dueño de la tabla se salta las políticas si no. Documentación oficial: postgresql.org/docs/current/ddl-rowsecurity.html
 
 <a id="pg-rls-doc"></a>
@@ -507,7 +507,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.postgresql.org/docs/16/ddl-rowsecurity.html>
 - **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** PostgreSQL 16, consultado 29/11/2026
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
-- **Especialistas relacionados:** —
+- **Especialistas relacionados:** Knowledge Graph Engineer
 - **Nota:** Cita: «Superusers and roles with the BYPASSRLS attribute always bypass the row security system when accessing a table.» Por eso la aplicación no se conecta con un usuario así (repaso del 29/11). Y: «Referential integrity checks, such as unique or primary key constraints and foreign key references, always bypass row security to ensure that data integrity is maintained.» Por eso las referencias entre tablas de cliente comprueban también el cliente (migraciones 0006 y 0007, D-038). Otras frases leídas el 29/11: «Table owners normally bypass row security as well, though a table owner can choose to be subject to row security with ALTER TABLE ... FORCE ROW LEVEL SECURITY» y «Enabling and disabling row security, as well as adding policies to a table, is always the privilege of the table owner only.»
 
 <a id="pg-priv-doc"></a>
@@ -527,7 +527,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/>
 - **Tipo:** estandar-voluntario · **Jurisdicción:** — · **Versión o fecha:** estado Development; desde la v1.42.0 (12/06/2026) en un repositorio propio
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** borrador · **Estado:** validated
-- **Especialistas relacionados:** Arquitecto de datos e IA, Ingeniero de plataforma y operaciones (DevOps/SRE)
+- **Especialistas relacionados:** Arquitecto de datos e IA, Ingeniero de plataforma y operaciones (DevOps/SRE), Data Engineer, Performance Benchmarker
 - **Nota:** No estable: puede cambiar. Usar con versión fijada.
 
 <a id="ietf-idempotency"></a>
@@ -537,7 +537,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>
 - **Tipo:** recomendacion-tecnica · **Jurisdicción:** — · **Versión o fecha:** 15/10/2025, caducidad nominal 18/04/2026
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** borrador · **Estado:** draft
-- **Especialistas relacionados:** Especialista backend, Especialista en integraciones
+- **Especialistas relacionados:** Especialista backend, Especialista en integraciones, Data Engineer
 - **Nota:** Todavía no es un RFC. Patrón ampliamente usado; volver a comprobar su estado antes de citarlo como norma.
 
 <a id="oss-temporal"></a>
@@ -727,7 +727,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://eur-lex.europa.eu/eli/dir/2022/2555/oj>
 - **Tipo:** obligacion-legal · **Jurisdicción:** UE · **Versión o fecha:** DOUE 27/12/2022
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** pendiente-transposicion-ES · **Estado:** validated
-- **Especialistas relacionados:** Experto en sanidad privada, Experto en servicios financieros no bancarios, Experto en industria manufacturera, Experto en logística y transporte
+- **Especialistas relacionados:** Experto en sanidad privada, Experto en servicios financieros no bancarios, Experto en industria manufacturera, Experto en logística y transporte, Threat Intelligence Analyst, Incident Responder
 - **Nota:** Anexo I (alta criticidad): energía, transporte, banca, sanidad, agua, infraestructura digital, entre otros. Anexo II: fabricación (productos sanitarios, electrónica, maquinaria, vehículos), alimentación, química, servicios postales y mensajería. Alcanza a medianas empresas de estos sectores. En España, ver NIS2-ES.
 
 <a id="uno-logistica"></a>
@@ -787,7 +787,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.boe.es/eli/es/l/2014/11/27/27/con>
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** texto consolidado
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Especialista en contabilidad y facturación, Director financiero (CFO)
+- **Especialistas relacionados:** Especialista en contabilidad y facturación, Director financiero (CFO), FP&A Analyst
 - **Nota:** Aplica solo si la forma jurídica es sociedad (decisión pendiente, 08/01/2027).
 
 <a id="ley-morosidad-3-2004"></a>
@@ -807,7 +807,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.boe.es/eli/es/l/2022/12/21/28/con>
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** texto consolidado
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Director financiero (CFO)
+- **Especialistas relacionados:** Director financiero (CFO), FP&A Analyst
 - **Nota:** Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Esclusa encaja antes de contar con ellas.
 
 <a id="enisa-2026"></a>
@@ -817,7 +817,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://ecosistemastartup.com/prestamo-enisa-2026-hasta-15me-sin-ceder-equity/>
 - **Tipo:** prensa-especializada · **Jurisdicción:** ES · **Versión o fecha:** consultado 17/11/2026
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
-- **Especialistas relacionados:** Director financiero (CFO)
+- **Especialistas relacionados:** Director financiero (CFO), Threat Intelligence Analyst
 - **Nota:** Las fuentes secundarias difieren en importes y líneas de 2026 (por ejemplo, Jóvenes Emprendedores hasta 75.000 € según unas y hasta 300.000 € según otras). Confirmar siempre en enisa.es antes de usar una cifra.
 
 <a id="cdti-neotec-2026"></a>
@@ -837,7 +837,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.w3.org/TR/WCAG22/>
 - **Tipo:** estandar-voluntario · **Jurisdicción:** — · **Versión o fecha:** Recomendación W3C de 05/10/2023
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Diseñador de producto y experiencia (UX)
+- **Especialistas relacionados:** Diseñador de producto y experiencia (UX), UX Researcher
 - **Nota:** Nivel AA como objetivo razonable. Compatible hacia atrás con 2.1 y 2.0.
 
 <a id="ley-accesibilidad-11-2023"></a>
@@ -857,7 +857,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://www.nngroup.com/articles/ten-usability-heuristics/>
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** 1994, actualizada
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Diseñador de producto y experiencia (UX)
+- **Especialistas relacionados:** Diseñador de producto y experiencia (UX), UX Researcher
 - **Nota:** Marco de revisión heurística de interfaces.
 
 <a id="dora-devops"></a>
@@ -867,7 +867,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://dora.dev/>
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** informe 2025 (State of AI-assisted Software Development)
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Ingeniero de plataforma y operaciones (DevOps/SRE)
+- **Especialistas relacionados:** Ingeniero de plataforma y operaciones (DevOps/SRE), Performance Benchmarker
 - **Nota:** No confundir con el Reglamento DORA de la UE. Frecuencia de despliegue, tiempo de entrega de cambios, tasa de fallo de cambios y tiempo de recuperación; desde 2024 también tasa de retrabajo.
 
 <a id="google-sre"></a>
@@ -877,7 +877,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://sre.google/books/>
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** consultado 17/11/2026
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Ingeniero de plataforma y operaciones (DevOps/SRE)
+- **Especialistas relacionados:** Ingeniero de plataforma y operaciones (DevOps/SRE), Performance Benchmarker
 - **Nota:** Objetivos de nivel de servicio (SLO), presupuesto de errores, gestión de incidentes y postmortems sin culpables.
 
 <a id="twelve-factor"></a>
@@ -907,7 +907,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://eur-lex.europa.eu/eli/reg/2016/679/oj>
 - **Tipo:** obligacion-legal · **Jurisdicción:** UE · **Versión o fecha:** texto vigente
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Experto en asesorías, gestorías y despachos, Responsable de cumplimiento normativo
+- **Especialistas relacionados:** Experto en asesorías, gestorías y despachos, Responsable de cumplimiento normativo, UX Researcher, Cloud Security Architect
 - **Nota:** Art. 28 (encargado del tratamiento), 30 (registro de actividades), 32 (seguridad), 33 (brechas, 72 h), 35 (evaluación de impacto).
 
 <a id="dgsfp-importes-2024"></a>
@@ -1227,7 +1227,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://eur-lex.europa.eu/eli/reg/2022/2554/oj/spa>
 - **Tipo:** obligacion-legal · **Jurisdicción:** UE · **Versión o fecha:** DOUE L 333 de 27/12/2022; aplicable desde 17/01/2025
 - **Consultada:** 2026-11-26 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
-- **Especialistas relacionados:** Coordinación sectorial y seguros, Responsable de cumplimiento normativo
+- **Especialistas relacionados:** Coordinación sectorial y seguros, Responsable de cumplimiento normativo, Threat Intelligence Analyst, Incident Responder
 - **Nota:** Art. 2.3 e): no se aplica a los intermediarios de seguros que sean micro, pequeñas o medianas empresas. Art. 2.3 b) solo excluye a las aseguradoras del art. 4 de Solvencia II: una aseguradora mediana sujeta a Solvencia II sí está sujeta a DORA. Art. 30.2: contenido mínimo de todo contrato TIC; art. 30.3: extras si sustenta funciones esenciales o importantes. Contrastado con DORA-CNMV.
 
 <a id="ley-1-2019-secretos"></a>
@@ -1277,7 +1277,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://sachinrekhi.com/the-mom-test-rob-fitzpatrick>
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** libro de 2013; resumen consultado 26/11/2026
 - **Consultada:** 2026-11-26 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
-- **Especialistas relacionados:** —
+- **Especialistas relacionados:** Product Manager, UX Researcher
 - **Nota:** Reglas: hablar de su vida y no de tu idea; preguntar por hechos concretos del pasado, no por opiniones ni por el futuro; escuchar más que hablar. Los cumplidos no valen; el avance se mide por compromisos (tiempo, reputación o dinero). Fuente secundaria; coincide con el resumen de Yevgeniy Brikman (2023).
 
 <a id="lei-vsm"></a>
@@ -1387,7 +1387,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://agilemanifesto.org/>
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** 2001
 - **Consultada:** 2026-11-27 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
-- **Especialistas relacionados:** —
+- **Especialistas relacionados:** Product Manager
 - **Nota:** Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Esclusa (I1).
 
 <a id="mailchimp-voz"></a>
@@ -1697,7 +1697,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://cheatsheetseries.owasp.org/cheatsheets/FastAPI_Security_Cheat_Sheet.html>
 - **Tipo:** recomendacion-tecnica · **Jurisdicción:** Internacional · **Versión o fecha:** sin fecha visible (leída el 26/11/2026)
 - **Consultada:** 2026-11-26 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
-- **Especialistas relacionados:** —
+- **Especialistas relacionados:** Test Automation Engineer
 - **Nota:** Autenticar y autorizar con Depends(); OAuth2PasswordBearer no verifica el token. JWT con PyJWT, algoritmo fijo y exp, iss y aud obligatorios; secretos fuera del código. «Authentication alone does not authorize an operation». Pydantic ignora por defecto los campos no declarados; usar esquemas de entrada separados.
 
 <a id="owasp-bd"></a>
@@ -1707,7 +1707,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html>
 - **Tipo:** recomendacion-tecnica · **Jurisdicción:** Internacional · **Versión o fecha:** sin fecha visible (leída el 28/11/2026)
 - **Consultada:** 2026-11-28 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
-- **Especialistas relacionados:** —
+- **Especialistas relacionados:** Data Engineer, Knowledge Graph Engineer, Test Automation Engineer, Cloud Security Architect
 - **Nota:** «employ the principle of least privilege»: «the accounts should only have the minimal permissions required for the application to function» y «Only grant the required permissions on the databases»; la cuenta no debe ser dueña de la base. Base de que varios_app solo lea cliente y usuario (migración 0005, repaso del 28/11).
 
 <a id="owasp-inyeccion"></a>
@@ -1757,7 +1757,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **URL:** <https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html>
 - **Tipo:** recomendacion-tecnica · **Jurisdicción:** Internacional · **Versión o fecha:** sin fecha visible (leída el 26/11/2026)
 - **Consultada:** 2026-11-26 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
-- **Especialistas relacionados:** —
+- **Especialistas relacionados:** Test Automation Engineer
 - **Nota:** «Verify the user's permission every time an access attempt is made»; buscar acotando por el usuario o propietario, no solo por la clave; los UUID son defensa en profundidad, no control de acceso; si la existencia es sensible, la misma respuesta (404) en ambos casos. Probar con dos usuarios de permisos distintos.
 
 <a id="oepm-localizador"></a>

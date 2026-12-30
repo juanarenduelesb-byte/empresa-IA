@@ -8,7 +8,7 @@ version: "consolidado"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 3
+citada: 4
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -25,3 +25,4 @@ tags:
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/administracion-finanzas/fpa-analyst|FP&A Analyst]]

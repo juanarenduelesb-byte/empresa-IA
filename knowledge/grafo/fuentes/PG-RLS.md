@@ -8,7 +8,7 @@ version: "consultado 17/11/2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "validated"
-citada: 2
+citada: 4
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,4 +23,6 @@ tags:
 ## Citada en
 
 - [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/ingenieria/data-engineer|Data Engineer]]
+- [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]

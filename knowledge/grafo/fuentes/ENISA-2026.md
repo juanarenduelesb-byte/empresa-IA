@@ -8,7 +8,7 @@ version: "consultado 17/11/2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 1
+citada: 2
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,3 +23,4 @@ tags:
 ## Citada en
 
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/seguridad-legal/threat-intelligence-analyst|Threat Intelligence Analyst]]

@@ -8,7 +8,7 @@ version: "estado Development; desde la v1.42.0 (12/06/2026) en un repositorio pr
 autoridad: "alta"
 vigencia: "borrador"
 estado: "validated"
-citada: 2
+citada: 4
 tags:
   - "fuente"
   - "vigencia/borrador"
@@ -22,5 +22,7 @@ tags:
 
 ## Citada en
 
+- [[knowledge/ingenieria/data-engineer|Data Engineer]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/ingenieria/performance-benchmarker|Performance Benchmarker]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]

@@ -8,7 +8,7 @@ version: "15/10/2025, caducidad nominal 18/04/2026"
 autoridad: "alta"
 vigencia: "borrador"
 estado: "draft"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/borrador"
@@ -23,4 +23,5 @@ tags:
 ## Citada en
 
 - [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/ingenieria/data-engineer|Data Engineer]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]

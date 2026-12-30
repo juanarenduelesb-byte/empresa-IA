@@ -8,7 +8,7 @@ version: "consultado 17/11/2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "validated"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,4 +23,5 @@ tags:
 ## Citada en
 
 - [[knowledge/agentes/ops|Plataforma y operaciones]]
+- [[knowledge/ingenieria/performance-benchmarker|Performance Benchmarker]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]

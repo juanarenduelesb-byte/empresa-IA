@@ -1284,6 +1284,287 @@
     "especialista-sectorial",
     "gestion-clientes"
    ]
+  },
+  "product-manager": {
+   "nombre": "Product Manager",
+   "departamento": "procesos",
+   "ficha": "knowledge/procesos/product-manager.md",
+   "oficina": [
+    "proj",
+    "pmo",
+    "kpi"
+   ],
+   "procesos": [
+    "P32",
+    "P33",
+    "P05",
+    "P12",
+    "P37"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "arquitecto-procesos",
+    "diseno-experiencia",
+    "metricas",
+    "director-comercial"
+   ]
+  },
+  "ux-researcher": {
+   "nombre": "UX Researcher",
+   "departamento": "procesos",
+   "ficha": "knowledge/procesos/ux-researcher.md",
+   "oficina": [
+    "ux",
+    "val"
+   ],
+   "procesos": [
+    "P32",
+    "P33",
+    "P09",
+    "P37"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "diseno-experiencia",
+    "director-comercial",
+    "legal-privacidad",
+    "metricas"
+   ]
+  },
+  "data-engineer": {
+   "nombre": "Data Engineer",
+   "departamento": "ingenieria",
+   "ficha": "knowledge/ingenieria/data-engineer.md",
+   "oficina": [
+    "dat",
+    "back",
+    "ops"
+   ],
+   "procesos": [
+    "P24",
+    "P21",
+    "P15",
+    "P26",
+    "P29"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "arquitecto-tecnico",
+    "backend",
+    "datos-ia",
+    "plataforma-operaciones",
+    "ciberseguridad"
+   ]
+  },
+  "knowledge-graph-engineer": {
+   "nombre": "Knowledge Graph Engineer",
+   "departamento": "ingenieria",
+   "ficha": "knowledge/ingenieria/knowledge-graph-engineer.md",
+   "oficina": [
+    "bib",
+    "dat",
+    "back"
+   ],
+   "procesos": [
+    "P04",
+    "P13",
+    "P24",
+    "P23"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "bibliotecario",
+    "datos-ia",
+    "backend",
+    "arquitecto-tecnico",
+    "ciberseguridad"
+   ]
+  },
+  "test-automation-engineer": {
+   "nombre": "Test Automation Engineer",
+   "departamento": "seguridad-legal",
+   "ficha": "knowledge/seguridad-legal/test-automation-engineer.md",
+   "oficina": [
+    "calj",
+    "ingj",
+    "ops"
+   ],
+   "procesos": [
+    "P09",
+    "P18",
+    "P21",
+    "P22",
+    "P25"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "calidad-riesgos",
+    "arquitecto-tecnico",
+    "plataforma-operaciones",
+    "ciberseguridad"
+   ]
+  },
+  "performance-benchmarker": {
+   "nombre": "Performance Benchmarker",
+   "departamento": "ingenieria",
+   "ficha": "knowledge/ingenieria/performance-benchmarker.md",
+   "oficina": [
+    "ops",
+    "kpi",
+    "back"
+   ],
+   "procesos": [
+    "P15",
+    "P18",
+    "P29",
+    "P37"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "plataforma-operaciones",
+    "metricas",
+    "backend",
+    "arquitecto-tecnico"
+   ]
+  },
+  "threat-intelligence-analyst": {
+   "nombre": "Threat Intelligence Analyst",
+   "departamento": "seguridad-legal",
+   "ficha": "knowledge/seguridad-legal/threat-intelligence-analyst.md",
+   "oficina": [
+    "sec"
+   ],
+   "procesos": [
+    "P02",
+    "P17",
+    "P18",
+    "P28"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "ciberseguridad",
+    "cumplimiento",
+    "bibliotecario"
+   ]
+  },
+  "incident-responder": {
+   "nombre": "Incident Responder",
+   "departamento": "seguridad-legal",
+   "ficha": "knowledge/seguridad-legal/incident-responder.md",
+   "oficina": [
+    "sec",
+    "ops",
+    "leg"
+   ],
+   "procesos": [
+    "P15",
+    "P17",
+    "P26",
+    "P28"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "ciberseguridad",
+    "plataforma-operaciones",
+    "legal-privacidad",
+    "calidad-riesgos"
+   ]
+  },
+  "cloud-security-architect": {
+   "nombre": "Cloud Security Architect",
+   "departamento": "ingenieria",
+   "ficha": "knowledge/ingenieria/cloud-security-architect.md",
+   "oficina": [
+    "ingj",
+    "sec",
+    "ops"
+   ],
+   "procesos": [
+    "P17",
+    "P21",
+    "P24",
+    "P27",
+    "P30"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "arquitecto-tecnico",
+    "ciberseguridad",
+    "plataforma-operaciones",
+    "legal-privacidad"
+   ]
+  },
+  "fpa-analyst": {
+   "nombre": "FP&A Analyst",
+   "departamento": "administracion-finanzas",
+   "ficha": "knowledge/administracion-finanzas/fpa-analyst.md",
+   "oficina": [
+    "cfo",
+    "fin"
+   ],
+   "procesos": [
+    "P27",
+    "P29",
+    "P37"
+   ],
+   "leer": [
+    "DECISIONS.md",
+    "CLAUDE.md",
+    "knowledge/INDEX.md",
+    "precedents/README.md"
+   ],
+   "convoca": [
+    "direccion-financiera",
+    "financiero",
+    "costes-proveedores",
+    "contabilidad",
+    "metricas"
+   ]
   }
  }
 }

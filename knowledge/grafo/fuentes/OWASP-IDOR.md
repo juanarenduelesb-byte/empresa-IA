@@ -8,7 +8,7 @@ version: "sin fecha visible (leída el 26/11/2026)"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 0
+citada: 1
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,4 +22,4 @@ tags:
 
 ## Citada en
 
-- Ningún documento la cita todavía.
+- [[knowledge/seguridad-legal/test-automation-engineer|Test Automation Engineer]]

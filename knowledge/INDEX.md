@@ -56,6 +56,8 @@ Descubre, diseña, implanta y mide procesos.
 - [Responsable de implantación de clientes](procesos/implantacion-clientes.md)
 - [Especialista en automatización](procesos/automatizacion.md)
 - [Especialista en métricas](procesos/metricas.md)
+- [Product Manager](procesos/product-manager.md)
+- [UX Researcher](procesos/ux-researcher.md)
 
 ### [Ingeniería y tecnología](ingenieria/README.md)
 Construye la plataforma, la IA y las integraciones.
@@ -67,6 +69,10 @@ Construye la plataforma, la IA y las integraciones.
 - [Especialista en evaluación de IA](ingenieria/evaluacion-ia.md)
 - [Ingeniero de plataforma y operaciones (DevOps/SRE)](ingenieria/plataforma-operaciones.md)
 - [Diseñador de producto y experiencia (UX)](ingenieria/diseno-experiencia.md)
+- [Data Engineer](ingenieria/data-engineer.md)
+- [Knowledge Graph Engineer](ingenieria/knowledge-graph-engineer.md)
+- [Performance Benchmarker](ingenieria/performance-benchmarker.md)
+- [Cloud Security Architect](ingenieria/cloud-security-architect.md)
 
 ### [Seguridad, privacidad, legal y cumplimiento](seguridad-legal/README.md)
 Que nada falle, se filtre ni incumpla.
@@ -75,6 +81,9 @@ Que nada falle, se filtre ni incumpla.
 - [Especialista legal y privacidad](seguridad-legal/legal-privacidad.md)
 - [Responsable de cumplimiento normativo](seguridad-legal/cumplimiento.md)
 - [Especialista en calidad y riesgos](seguridad-legal/calidad-riesgos.md)
+- [Test Automation Engineer](seguridad-legal/test-automation-engineer.md)
+- [Threat Intelligence Analyst](seguridad-legal/threat-intelligence-analyst.md)
+- [Incident Responder](seguridad-legal/incident-responder.md)
 
 ### [Administración y finanzas](administracion-finanzas/README.md)
 Empresa, costes, proveedores y facturación.
@@ -84,6 +93,7 @@ Empresa, costes, proveedores y facturación.
 - [Especialista administrativo](administracion-finanzas/administrativo.md)
 - [Especialista en contabilidad y facturación](administracion-finanzas/contabilidad.md)
 - [Director financiero (CFO)](administracion-finanzas/direccion-financiera.md)
+- [FP&A Analyst](administracion-finanzas/fpa-analyst.md)
 
 ### [Sectores](sectores/README.md)
 Expertos en los sectores donde Esclusa quiere trabajar: vocabulario, normas, procesos y excepciones de cada uno.

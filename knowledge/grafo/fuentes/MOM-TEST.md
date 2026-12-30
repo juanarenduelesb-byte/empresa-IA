@@ -8,7 +8,7 @@ version: "libro de 2013; resumen consultado 26/11/2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 8
+citada: 10
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -30,3 +30,5 @@ tags:
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
+- [[knowledge/procesos/product-manager|Product Manager]]
+- [[knowledge/procesos/ux-researcher|UX Researcher]]

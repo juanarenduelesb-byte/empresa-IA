@@ -17,8 +17,8 @@ from varios.config import ajustes
 from varios.db.modelos import Documento, Usuario
 from varios.db.repositorio import NoEncontrado
 from varios.modelos.adaptador import Adaptador
-from varios.procesos.reglas import AprobacionInvalida, Identidad
-from varios.seguros.apertura import Ramo
+from varios.procesos.reglas import ROL_APROBADOR, AprobacionInvalida, Identidad
+from varios.seguros.apertura import Ramo, dominio
 from varios.seguros.expediente import Expediente
 from varios.seguros.extraccion import causas, simulado_de_casos
 from varios.seguros.metricas import metricas
@@ -30,6 +30,20 @@ from .oficina import Ctx, _aprobacion, _documento, obtener_motor
 router = APIRouter(prefix="/siniestros", tags=["siniestros"])
 # Lo que más urge primero: un siniestro sale una vez en la lista, con lo que le falta.
 ORDEN = ("aprobacion", "paso_humano", "tarea_parada", "plan_parado", "encargo", "plazo_libro", "carta")
+
+
+def _le_toca(repo, tipo: str, encargo_id: uuid.UUID) -> bool:
+    """Si quien mira puede hacer lo que falta (NV4). Aprobar pide el rol y no haber revisado los datos; es solo para
+    enseñarlo en su sitio: quien lo impide de verdad es la aprobación."""
+    return tipo not in ("aprobacion", "carta") or repo.quien.persona and ROL_APROBADOR in repo.quien.roles and \
+        repo.quien.usuario not in repo.revisores(encargo_id)
+
+
+def _otra_aprueba(repo, encargo_id: uuid.UUID) -> bool:
+    """Si, aparte de quien mira, queda alguien que podría aprobar este siniestro."""
+    fuera = {repo.quien.usuario, *repo.revisores(encargo_id)}
+    return any(ROL_APROBADOR in u.roles and str(u.id) not in fuera for u in repo.sesion.scalars(select(Usuario).where(
+        Usuario.cliente_id == repo.cliente_id, Usuario.es_persona.is_(True), Usuario.activo.is_(True))))
 
 
 def _simulado() -> bool:
@@ -52,15 +66,20 @@ def bandeja(ctx: Ctx) -> dict:
             if s.id in docs:
                 p, r = Expediente(repo).propuesta(s.id), Expediente(repo).revision(s.id)
                 x = next(iter(reversed(repo.extracciones(s.id))), None)
+                v = (r or x).valores if x else {}
                 lista.append({"id": str(s.id), "titulo": s.titulo, "estado": s.estado, "riesgo": s.riesgo,
                               "canal": docs[s.id].canal, "recibido_el": docs[s.id].recibido_el.isoformat(),
                               "espera": espera[s.id]["tipo"] if s.id in espera else None,
+                              "te_toca": s.id in espera and _le_toca(repo, espera[s.id]["tipo"], s.id),
                               "plazo_libro": plazo.get(s.id), "por_abrir": s.id in por_abrir,
-                              "poliza": (r or x).valores["poliza_numero"] if x else None,
+                              "poliza": v.get("poliza_numero"), "ramo": v.get("ramo"), "causa": v.get("causa"),
                               "accion": (r or p).resultado["accion"] if p else None,
                               "excepciones": (r or p).resultado["excepciones"] if p else []})
-        lista.sort(key=lambda x: x["plazo_libro"] is None)  # Q10: primero, a los que se les acaba el plazo
-        return {"siniestros": lista, "se_puede_avanzar": _simulado()}
+        # Q10: primero, a los que se les acaba el plazo; después, lo que solo falta aprobar.
+        lista.sort(key=lambda x: (x["plazo_libro"] is None,
+                                  not (x["te_toca"] and x["espera"] in ("aprobacion", "carta"))))
+        return {"siniestros": lista, "se_puede_avanzar": _simulado(),
+                "excepciones": {e["id"]: e["nombre"] for e in dominio()["excepciones"]}}
 
 
 @router.get("/metricas")
@@ -105,7 +124,7 @@ def detalle(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
             "por_abrir": sol.id in repo.aprobado_sin_abrir(),
             "plazo_libro": next((y["motivo"] for y in espera if y["tipo"] == "plazo_libro"), None),
             # Quien revisó alguna vez los datos no aprueba la apertura (Q4), aunque la última revisión sea de otro.
-            "revisores": repo.revisores(sol.id),
+            "revisores": repo.revisores(sol.id), "otra_aprueba": _otra_aprueba(repo, sol.id),
             "historia": [{"momento": e.momento.isoformat(), "actor": nombres.get(e.actor, e.actor), "accion": e.accion,
                           "despues": e.despues, "motivo": e.motivo} for e in repo.eventos(sol.id)],
             "opciones": {"ramo": list(get_args(Ramo)), "causa": list(causas()),

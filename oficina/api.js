@@ -389,7 +389,7 @@
     if (window.Siniestros) {
       try {
         var sin = {};
-        (await llamar('GET', '/siniestros')).siniestros.forEach(function (x) { sin[x.id] = x.espera || ''; });
+        (await llamar('GET', '/siniestros')).siniestros.forEach(function (x) { sin[x.id] = x.te_toca === false ? '' : x.espera || ''; });
         A.siniestros = sin;
       } catch (e) { if (!A.activa) throw e; }
     }
@@ -534,7 +534,7 @@
     try { var r = await fetch(A.base + '/health'); if (!r.ok) return false; } catch (e) { return false; }
     try { A.entrada = (await fetch(A.base + ENTRADA.estado)).ok; } catch (e) { A.entrada = false; }
     var token = '';
-    try { token = await volverDeEntrar(); } catch (e) { ops.toast('No se ha podido entrar: ' + e.message); }
+    try { token = await volverDeEntrar(); A.recien = !!token; } catch (e) { ops.toast('No se ha podido entrar: ' + e.message); }
     var m = /(?:^#|&)token=([^&]+)/.exec(location.hash || '');
     if (m) { token = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname + location.search); }
     if (!token) { try { token = sessionStorage.getItem(CLAVE) || ''; } catch (e) { token = ''; } }
@@ -559,6 +559,8 @@
     caducaEnApi: function (t) { return A.activa && !!(t && t.api && t.api.id && (t.api.aprobacion || t.apiLectura)); },
     // R9: cuántos siniestros esperan a una persona, para que Inicio lo diga.
     siniestrosEsperan: function () { var s = A.siniestros || {}; return Object.keys(s).filter(function (k) { return s[k]; }).length; },
+    // NV4: si se acaba de pulsar «Entrar» (no al recargar), la oficina abre lo que le espera a esa persona.
+    recienEntrado: function () { return !!A.recien; },
     // Q7: la bandeja de siniestros (siniestros.js) habla con la API por aquí, con el mismo token.
     llamar: llamar,
     _camino: function (de, a, grafo) { var g = A.grafo; A.grafo = grafo; try { return camino(de, a); } finally { A.grafo = g; } }

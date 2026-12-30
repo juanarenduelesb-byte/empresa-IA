@@ -19,7 +19,7 @@ from sqlalchemy import Engine, create_engine, text
 
 from varios.config import ajustes
 from varios.db.repositorio import Repositorio
-from varios.db.semilla import _id, ejemplos
+from varios.db.semilla import _auditar, _id, ejemplos
 from varios.db.sesion import motor, sesion_de_cliente
 from varios.modelos.adaptador import Adaptador
 from varios.procesos.capacidades import catalogo
@@ -48,6 +48,12 @@ def preparar(url_admin: str) -> None:
             for cap in catalogo():
                 c.execute(text("INSERT INTO permiso_capacidad (id, cliente_id, capacidad) VALUES (:i, :c, :p) "
                                "ON CONFLICT DO NOTHING"), {"i": _id("permiso", slug, cap), "c": cid, "p": cap})
+            # La semilla trae los mismos 20 casos como encargos sueltos: con sus mensajes ya cargados salían repetidos
+            # en Inicio, y contestarlos ahí no llevaba a la bandeja (NV4). Se quitan los que nadie ha tocado.
+            repes = [_id("ejemplo", slug, x["id"]) for x in ejemplos()["siniestros"] if x["cliente"] == slug]
+            for sid, estado in c.execute(text("DELETE FROM solicitud WHERE id = ANY(:i) AND estado = 'RECIBIDO' "
+                                              "RETURNING id, estado"), {"i": repes}).all():
+                _auditar(c, cid, "baja", sid, estado, None, "Ejemplo repetido: el siniestro entra por su mensaje")
     e.dispose()
 
 

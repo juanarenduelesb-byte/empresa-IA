@@ -265,6 +265,16 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Queda, y es de los socios:** si el Control B vale con la IA simulada. La propuesta es medir antes una de verdad (Q12).
 
+### NV4 · Los 20 con la pantalla, y la hoja para decidir
+**Hecho el 30/12:** [hoja para decidir el 15/01](../processes/referencia-seguros-apertura-siniestros/CONTROL-B-HOJA.md), con cada parte del criterio, su prueba y quién hace lo que falta. Los 20, uno a uno y solo con la pantalla, a 1440 y a 820, con la IA simulada: acaban como se esperaba. Lo que atascaba, arreglado:
+- **Si revisaba quien aprueba, el parte se quedaba sin nadie que lo aprobara.** La regla no cambia; ahora se le avisa antes (`otra_aprueba`).
+- «Te esperan» es lo que puede hacer quien mira (`te_toca`); lo que aprueba otra persona sale en «En marcha». Lo pendiente de aprobar va arriba y, en la ficha, justo debajo del mensaje.
+- La lista dice la causa y el ramo, y las excepciones salen por su nombre. Lo que sigue una persona ya no pone «Terminado». Un mensaje rechazado ya no pide «Que siga».
+- Al pulsar «Entrar» se abre la bandeja si espera algo, e Inicio lleva a ella con un botón. La demostración quita los 20 encargos sueltos de la semilla, que salían repetidos.
+- Lo que se manda a la aseguradora simulada va con tildes. **Una aprobación pedida antes de este cambio, con «automovil», «colision» o «danos», hay que volver a pedirla:** en la demostración, empezar de cero.
+
+**Queda:** no se leen PDF ni fotos, que S8 mencionaba. No lo ha usado ninguna persona del oficio.
+
 ### Q14 · Cincuenta casos
 **Hecho el 27/12:** 30 casos nuevos aparte de los 20, sin revisar por Álvaro, con lo esperado escrito antes de ejecutarlos. [Resultado y tablas](../processes/referencia-seguros-apertura-siniestros/casos/README.md#los-30-nuevos-q14).
 - 24 de 30 salieron bien a la primera; ahora, 27. Arreglado: al tercero no se le cuenta el plazo de 7 días, y no se pide un parte amistoso que el cliente ha dicho que no existe.

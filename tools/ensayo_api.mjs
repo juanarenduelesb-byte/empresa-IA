@@ -50,6 +50,17 @@ const ENSAYOS = {
     }
     pide((await api('gerente', '/siniestros')).siniestros.filter(s => !s.espera).length === 1, 'no termina');
   },
+  'quien revisó no lo tiene como pendiente, y a quien aprueba se le avisa antes de revisar': async o => {
+    const p = await abre(o, 'tramitadora'); await p.evaluate(() => document.getElementById('bSin').click()); await o.pasa(.1);
+    const cuenta = async q => +(await q.innerText('.sn-f .chip')).match(/\d+/)[0], n = await cuenta(p);
+    await p.locator('.sn-i', { hasText: 'Abrir el parte' }).first().click(); await p.waitForSelector('.sn-de .btn:has-text("Aceptar los hechos")'); await p.fill('#sn-m-rev', 'Bien (ensayo)'); await p.click('.sn-de .btn:has-text("Aceptar los hechos")'); await pausa(1500);
+    pide(/Ahora lo aprueba otra persona/.test(await p.innerText('body')), 'no dice quién sigue');
+    pide(await cuenta(p) === n - 1, 'le sigue esperando lo que aprueba otra persona'); await p.locator('.sn-f .chip').nth(1).click(); pide(/Lo aprueba otra persona/.test(await p.innerText('.sn-l')), 'no dice quién lo tiene');
+    const g = await abre(o, 'gerente'); await g.evaluate(() => document.getElementById('bApr').click()); await g.click('[data-sin]'); await o.pasa(.1);
+    pide(/Aprobar la apertura/.test(await g.locator('.sn-i').first().innerText()), 'lo que solo falta aprobar no va primero');
+    await g.locator('.sn-i', { hasText: 'Revisar' }).filter({ hasText: 'Abrir el parte' }).first().click(); await g.waitForSelector('.sn-de .btn:has-text("Revisarlo yo")'); pide(!await g.locator('.sn-de .btn:has-text("Aceptar los hechos")').count(), 'deja revisar sin avisar');
+    await g.click('.sn-de .btn:has-text("Revisarlo yo")'); await g.waitForSelector('.sn-de .btn:has-text("Aceptar los hechos")');
+  },
 };
 let mal = 0;
 for (const [n, f] of Object.entries(ENSAYOS)) {

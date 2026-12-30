@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 57
+miembros: 56
 cohesion: 0.17
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · precedents/oficina · D-011 · Construir primero, clientes desde el 15/02/2027 y Propuesta de proceso de referencia: siniestros en corredurías
 
-57 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+56 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -28,7 +28,6 @@ tags:
 - [[precedents/oficina/chats/validacion|Conversaciones con Validación]]
 - [[precedents/oficina/chats/metricas|Conversaciones con Métricas]]
 - [[precedents/oficina/chats/datos-de-prueba|Conversaciones con Datos de prueba]]
-- [[processes/referencia-seguros-apertura-siniestros/README|Seguros · Apertura de siniestros en corredurías (proceso de referencia)]]
 - [[precedents/oficina/README|Registro de la oficina de agentes]]
 - [[precedents/oficina/encargos/2026-11/2026-11-17-guion-y-8-preguntas-de-validacion-semanal-aq2vk|Guion y 8 preguntas de validación semanal]]
 - [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]

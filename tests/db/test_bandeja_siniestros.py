@@ -148,3 +148,42 @@ def test_la_bandeja_no_pinta_html_de_fuera():
 
 def test_cada_canal_tiene_su_nombre():
     assert set(POR_CANAL) == set(CANALES)
+
+
+def test_cada_uno_ve_como_suyo_solo_lo_que_puede_hacer(oficina, motor_admin):
+    """NV4: lo que tiene que aprobar otra persona no «te espera», y quien aprueba lo encuentra lo primero."""
+    api, h = oficina
+    otro, sid = _llega(api, h["agente"], "S02"), _llega(api, h["agente"])
+    api.post("/siniestros/avanzar", headers=h["t"])
+
+    def lista(quien):
+        return {x["id"]: x for x in api.get("/siniestros", headers=h[quien]).json()["siniestros"]}
+
+    assert all(x["te_toca"] for q in "tg" for x in lista(q).values())  # revisar puede cualquiera de los dos
+    assert (lista("t")[sid]["causa"], lista("t")[sid]["ramo"]) == ("agua", "hogar")
+    api.post(f"/encargos/{sid}/revision", headers=h["t"], json={"decision": "aceptada", "motivo": "Bien"})
+    api.post("/siniestros/avanzar", headers=h["t"])
+    assert (lista("t")[sid]["espera"], lista("t")[sid]["te_toca"]) == ("aprobacion", False)
+    assert list(lista("g")) == [sid, otro] and lista("g")[sid]["te_toca"] is True
+    assert api.get("/siniestros", headers=h["g"]).json()["excepciones"]["EX-01"] == "Comunicación fuera de plazo"
+
+
+def test_avisa_a_quien_aprueba_de_que_si_revisa_nadie_podra_aprobar(oficina, motor_admin, dos_clientes):
+    """NV4: con una sola persona que aprueba, si revisa ella el parte se queda sin salida."""
+    api, h = oficina
+    sid = _llega(api, h["agente"])
+    api.post("/siniestros/avanzar", headers=h["t"])
+
+    def otra(quien):
+        return api.get(f"/siniestros/{sid}", headers=h[quien]).json()["otra_aprueba"]
+
+    assert (otra("t"), otra("g")) == (True, False)
+    with motor_admin.begin() as c:  # quien aprueba en otro cliente no cuenta; una segunda persona de este, sí
+        c.execute(text("INSERT INTO usuario (id, cliente_id, email, nombre, roles) VALUES (:u, :c, 'g2@a.invalid', "
+                       "'Otra gerente (inventada)', '[\"aprobador\"]')"), {"u": uuid.uuid4(),
+                                                                          "c": dos_clientes["A"][0]})
+    assert otra("g") is True
+    api.post(f"/encargos/{sid}/revision", headers=h["g"], json={"decision": "aceptada", "motivo": "Bien"})
+    api.post("/siniestros/avanzar", headers=h["t"])
+    [x] = api.get("/siniestros", headers=h["g"]).json()["siniestros"]
+    assert (x["espera"], x["te_toca"]) == ("aprobacion", False) and otra("g") is True

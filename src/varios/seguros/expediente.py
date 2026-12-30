@@ -39,7 +39,7 @@ from varios.procesos.reglas import (
 from varios.procesos.reintentos import ErrorClasificado
 
 from .apertura import Poliza, Resultado, evaluar
-from .cartas import CON_CARTA, Carta, redactar
+from .cartas import CON_CARTA, Carta, legible, redactar
 from .extraccion import CAMPOS, HAY_INCOHERENCIAS, Extraido, a_hechos
 
 # Si el mensaje no lo dice, una persona lo confirma: según lo que sea, cambia lo que se hace. Propuesta de Q4, por
@@ -247,8 +247,8 @@ class Expediente:
             raise ErrorClasificado("politica", f"La acción revisada es {r.resultado['accion']}: no se abre parte")
         v = r.valores
         return {"poliza_numero": v["poliza_numero"], "fecha_siniestro": v["fecha_ocurrencia"],
-                "descripcion": f"Siniestro de {v['ramo'] or 'ramo sin indicar'}. "
-                               f"Causa declarada: {(v['causa'] or 'sin indicar').replace('_', ' ')}."}
+                "descripcion": f"Siniestro de {legible(v['ramo'] or 'ramo sin indicar')}. "
+                               f"Causa declarada: {legible(v['causa'] or 'sin indicar')}."}
 
     # --- cartas (Q11): se redactan y se aprueban, no se envían --------------------------------
     def carta(self, solicitud_id: uuid.UUID) -> tuple[modelos.Revision, Carta] | None:

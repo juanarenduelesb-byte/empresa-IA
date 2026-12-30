@@ -2,7 +2,7 @@
 
 **Estado:** draft. **Todo lo de este documento son hipótesis**, salvo lo que tiene fuente. Se valida en las conversaciones semanales (D-011). Datos: solo inventados. La decisión sobre el proceso de referencia está pendiente (vence el 22/11/2026).
 
-**Para enseñarlo:** [guion del Control B](CONTROL-B.md) (15/01/2027).
+**Para enseñarlo:** [guion del Control B](CONTROL-B.md) (15/01/2027). **Para decidir:** [hoja](CONTROL-B-HOJA.md), con cada parte del criterio, su prueba y lo que falta.
 
 ## Lo que sabemos con fuente
 Detalle, plazos, glosario y catálogo de excepciones en el [paquete de dominio de seguros](../../knowledge/sectores/seguros/README.md) (B2, draft, borrador para abogado).

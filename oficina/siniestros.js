@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var O = null, st = {lista: [], sel: '', d: null, filtro: 'espera', avanzar: false, cifras: null, paradas: [], cambios: {}, texto: {},
+  var O = null, st = {lista: [], nombres: {}, sel: '', d: null, filtro: 'espera', avanzar: false, cifras: null, paradas: [], cambios: {}, texto: {},
     ocupado: false, error: '', turno: 0, leido: false};
   var CAMPOS = [
     ['Quién y qué', [['remitente', 'Quién escribe'], ['poliza_numero', 'Póliza'], ['ramo', 'Ramo'], ['causa', 'Causa'],
@@ -83,13 +83,22 @@
     var d = null;
     if (st.sel && r.siniestros.some(function (x) { return x.id === st.sel; })) d = await O.llamar('GET', '/siniestros/' + st.sel);
     if (turno !== st.turno) return;  // ha empezado otra lectura después: vale la última
-    st.leido = true; st.lista = r.siniestros; st.avanzar = r.se_puede_avanzar; st.d = d; st.cifras = m;
+    st.leido = true; st.lista = r.siniestros; st.nombres = r.excepciones || {}; st.avanzar = r.se_puede_avanzar; st.d = d; st.cifras = m;
     st.paradas = p.filter(function (x) { return !x.quitada_en; });
     contar();
   }
+  // Lo que falta y puede hacer quien mira. Lo que tiene que aprobar otra persona va en «En marcha» (NV4).
+  function meEspera(x) { return !!x.espera && x.te_toca !== false; }
+  function sigueFuera(estado, espera, accion) { return estado === 'EN_QA' && !espera && accion === 'pasar_a_persona'; }
   function contar() {
-    var n = st.lista.filter(function (x) { return x.espera; }).length, b = document.getElementById('nSin');
+    var n = st.lista.filter(meEspera).length, b = document.getElementById('nSin');
     if (b) b.textContent = n || '';
+  }
+  function quienSigue() {  // tras decidir, quién sigue: la ficha no se mueve de donde estaba y el aviso de arriba no se vería
+    var d = st.d, r = d && d.revision; if (!r) return '';
+    if (sigueFuera(d.estado, d.espera[0], r.resultado.accion)) return '. Lo que queda lo hace una persona, fuera de aquí';
+    var x = st.lista.filter(function (y) { return y.id === d.id; })[0];
+    return x && x.espera && !meEspera(x) ? '. Ahora lo aprueba otra persona' : '';
   }
   async function hacer(f, dicho) {
     if (st.ocupado) return;
@@ -98,9 +107,10 @@
       await f();
       if (st.avanzar) await O.llamar('POST', '/siniestros/avanzar');
       st.cambios = {}; st.texto = {};
-      if (dicho) O.toast(dicho);
     } catch (e) { st.error = legible(e.message); }
+    var bien = !st.error;
     try { await leer(); } catch (e) { st.error = st.error || legible(e.message); }
+    if (bien && dicho) O.toast(dicho + (st.error ? '' : quienSigue()));
     st.ocupado = false; pintar();
   }
   async function elegir(id) {
@@ -113,8 +123,8 @@
 
   // ---- lista --------------------------------------------------------------------------------
   function lista() {
-    var F = [['espera', 'Te esperan', function (x) { return x.espera; }],
-      ['marcha', 'En marcha', function (x) { return !x.espera && !/EN_QA|ENTREGADO|CERRADO|RECHAZADO|CANCELADO/.test(x.estado); }],
+    var F = [['espera', 'Te esperan', meEspera],
+      ['marcha', 'En marcha', function (x) { return !meEspera(x) && (x.espera || !/EN_QA|ENTREGADO|CERRADO|RECHAZADO|CANCELADO/.test(x.estado)); }],
       ['hechos', 'Terminados', function (x) { return !x.espera && /EN_QA|ENTREGADO|CERRADO|RECHAZADO|CANCELADO/.test(x.estado); }]];
     var ver = st.lista.filter(F.find(function (f) { return f[0] === st.filtro; })[2]);
     return el('div', {class: 'sn-l'},
@@ -123,13 +133,14 @@
           on: {click: function () { st.filtro = f[0]; pintar(); }}}, f[1] + ' ' + st.lista.filter(f[2]).length);
       })),
       ver.length ? el('ul', {}, ver.map(function (x) {
-        var e = ESPERA[x.espera];
+        var e = ESPERA[x.espera], otra = x.espera && !meEspera(x);
         return el('li', {}, el('button', {type: 'button', class: 'sn-i', 'aria-current': x.id === st.sel ? 'true' : null,
           on: {click: function () { elegir(x.id); }}},
           el('span', {class: 'sn-r'}, el('b', {}, x.poliza || 'Sin póliza'), el('span', {}, (CANAL[x.canal] || x.canal) + ' · ' + fecha(x.recibido_el).slice(0, 5))),
-          el('span', {class: 'sn-r'}, e ? pill(e[0], e[1]) : x.por_abrir ? pill('Aprobado, sin abrir', 'aprob') : pill(x.estado === 'EN_QA' ? 'Terminado' : bonito(x.estado.toLowerCase()), 'hecha'),
+          x.causa || x.ramo ? el('span', {class: 'sn-que'}, [x.causa, x.ramo].filter(Boolean).map(bonito).join(' · ')) : null,
+          el('span', {class: 'sn-r'}, otra ? pill('Lo aprueba otra persona', 'cola') : e ? pill(e[0], e[1]) : x.por_abrir ? pill('Aprobado, sin abrir', 'aprob') : pill(sigueFuera(x.estado, x.espera, x.accion) ? 'Sigue fuera de aquí' : x.estado === 'EN_QA' ? 'Terminado' : bonito(x.estado.toLowerCase()), 'hecha'),
             el('small', {}, x.accion ? ACCION[x.accion] : 'Sin leer todavía')),
-          x.excepciones.length ? el('small', {}, x.excepciones.join(' · ')) : null,
+          x.excepciones.length ? el('small', {}, x.excepciones.map(function (k) { return st.nombres[k] || k; }).join(' · ')) : null,
           x.plazo_libro ? el('small', {class: 'sn-pl'}, x.plazo_libro) : null));
       })) : el('p', {class: 'hint sn-v'}, st.lista.length ? 'Nada en esta lista.' : !st.leido ? (st.error ? '' : 'Leyendo…') :
         'Todavía no ha llegado ningún siniestro. Los de demostración se cargan con «python -m varios.seguros.demo».'));
@@ -189,7 +200,7 @@
       el('p', {class: 'sn-a'}, el('b', {}, ACCION[r.accion]),
         r.tambien.length ? ' y además ' + r.tambien.map(function (t) { return TAMBIEN[t]; }).join(' y ') + ' (a mano, fuera de aquí)' : ''),
       Object.keys(r.detalle).length ? el('ul', {class: 'sn-e'}, Object.keys(r.detalle).sort().map(function (k) {
-        return el('li', {}, el('b', {}, k), ' ' + r.detalle[k]);
+        return el('li', {}, el('b', {}, st.nombres[k] || k), ': ' + r.detalle[k] + ' ', el('small', {}, '(' + k + ')'));
       })) : el('p', {class: 'hint'}, 'Ninguna excepción.'));
   }
   function motivo(clave, etiqueta) {
@@ -206,7 +217,18 @@
   function boton(txt, clase, f, no) {
     return el('button', {type: 'button', class: 'btn ' + clase, disabled: st.ocupado || no, on: {click: f}}, txt);
   }
+  // Quien revisa no aprueba. Si solo puede aprobar una persona y es ella quien revisa, el parte se queda sin salida: se le
+  // avisa antes, y decide ella (NV4).
+  function sinQuienApruebe(d) {
+    return ((O.quien() || {}).roles || []).indexOf('aprobador') >= 0 && !d.otra_aprueba && !st.texto.aun &&
+      (d.revision || d.propuesta || {resultado: {}}).resultado.accion !== 'pasar_a_persona';
+  }
   function revisar(d) {
+    if (sinQuienApruebe(d)) {
+      return el('div', {class: 'sn-d'},
+        el('p', {class: 'sn-b'}, 'Déjaselo a quien tramita. Quien revisa los datos no puede aprobar después, y nadie más que tú puede aprobar aquí: si lo revisas tú, se queda sin nadie que lo apruebe.'),
+        el('div', {class: 'row'}, boton('Revisarlo yo de todas formas', '', function () { st.texto.aun = '1'; pintar('m-rev'); })));
+    }
     var n = Object.keys(st.cambios).length;
     function enviar(decision) {
       return con('rev', function (m) {
@@ -314,6 +336,7 @@
   }
   // Lo que se ha parado y espera a una persona: seguir, o cerrarlo.
   function parado(d) {
+    if (/^(RECHAZADO|CANCELADO)$/.test(d.estado)) return null;  // ya está cerrado: «Que siga» no llevaba a ninguna parte (NV4)
     var t = d.tareas.filter(function (x) { return x.estado === 'blocked'; })[0], a = d.aprobacion;
     // Una aprobación que caducó: la tarea sigue en pausa y hay que volver a pedirla.
     if (!t && a && a.decision === 'caducada') t = d.tareas.filter(function (x) { return x.estado === 'needs_approval'; })[0];
@@ -416,16 +439,21 @@
     if (!st.sel) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-el'}, 'Elige un siniestro de la lista.'), cifras());
     if (!d) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, st.error ? '' : 'Leyendo…'));
     var editar = d.espera.indexOf('paso_humano') >= 0 || d.se_puede_revisar_otra_vez, parada = d.tareas.filter(function (t) { return t.error; })[0], r = d.revision;
+    // Quien aprueba lo encuentra debajo del mensaje, sin bajar toda la ficha (NV4).
+    var yo = O.quien() || {}, primero = d.espera.indexOf('aprobacion') >= 0 && (yo.roles || []).indexOf('aprobador') >= 0 && d.revisores.indexOf(yo.usuario_id) < 0;
+    var apertura = d.aprobacion ? seccion('Apertura en la aseguradora', pill('Simulada', 'cola'), aprobar(d)) : null;
     return el('div', {class: 'sn-x'},
       el('h2', {id: 'snTit', tabindex: '-1'}, d.titulo), pasos(d),
+      sigueFuera(d.estado, d.espera[0], r && r.resultado.accion) ? el('p', {class: 'sn-b'}, 'El programa ha acabado su parte y no abre nada. Lo que queda lo hace una persona, fuera de aquí. El motivo está en «Reglas».') : null,
       parada ? el('p', {class: 'sn-err'}, 'Parado en «' + (PASO[parada.paso] || parada.paso) + '»: ' + parada.error) : null,
       !d.tareas.length && d.decision && d.decision.decision !== 'CONTINUAR' ? el('p', {class: 'sn-err'}, 'El CEO no lo deja seguir solo: ' + d.decision.motivo + '.') : null,
       plazo(d), parado(d), mensaje(d),
+      primero ? apertura : null,
       d.extraccion ? seccion('Hechos', noConstan(d) ? pill(noConstan(d) + (noConstan(d) === 1 ? ' no consta' : ' no constan'), 'aprob') : null, hechos(d, editar)) : null,
       d.propuesta ? seccion('Reglas', null, reglas(r ? r.resultado : d.propuesta.resultado)) : null,
       editar ? seccion('Tu revisión', null, revisar(d)) : r ? seccion('Revisión', pill(bonito(r.decision), r.decision === 'devuelta' ? 'rech' : 'hecha'),
         el('p', {}, (r.nombre || 'Una persona') + ', ' + hora(r.creado_en) + ': «' + r.motivo + '»')) : null,
-      d.aprobacion ? seccion('Apertura en la aseguradora', pill('Simulada', 'cola'), aprobar(d)) : null,
+      primero ? null : apertura,
       d.carta ? carta(d) : null,
       d.libro ? seccion('Libro de siniestros', null, libro(d.libro)) : null,
       el('details', {class: 'sn-s'}, el('summary', {}, 'Historia (' + d.historia.length + ')'), el('ul', {class: 'sn-e'}, d.historia.map(function (h) {
@@ -527,7 +555,7 @@
     '.sn-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.sn-l ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}' +
     '.sn-i{width:100%;text-align:left;border:1px solid var(--hairline);background:var(--paper);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:5px}' +
     '.sn-i:hover{border-color:var(--ink-muted)}.sn-i[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.sn-i small{color:var(--ink-muted);font-size:12.5px}.sn-i small.sn-pl{color:var(--crit)}' +
-    '.sn-r{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px}.sn-de{min-width:0;min-height:0;display:flex;flex-direction:column}' +
+    '.sn-que{font-size:14px}.sn-r{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px}.sn-de{min-width:0;min-height:0;display:flex;flex-direction:column}' +
     '.sn-x{overflow:auto;padding:16px 20px 32px;flex:1}.sn-x>h2{margin:0 0 12px;font-size:19px;outline:none}.sn-v{padding:24px 4px}' +
     '.sn-cif{max-width:900px}.sn-cif h3{margin:14px 0 8px;font-size:17px}.sn-qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}.sn-q:last-child{grid-column:1/-1}.sn-q .sn-e{columns:2 260px;column-gap:32px}.sn-q .sn-e li{break-inside:avoid;margin:0 0 4px}' +
     '.sn-q{border:1px solid var(--hairline);background:var(--paper);border-radius:12px;padding:14px 16px;font-size:14px}.sn-q h4{margin:0;font-size:13px;color:var(--ink-muted);font-weight:600}.sn-q p{margin:4px 0}.sn-q .sn-n{font-size:22px;font-weight:600;margin:4px 0 8px;font-variant-numeric:tabular-nums}' +
@@ -546,5 +574,5 @@
     '@media (max-width:900px){.sn{grid-template-columns:1fr}.sn-iz{border-right:0}.sn.con .sn-iz{display:none}.sn:not(.con){display:block;overflow:auto}.sn:not(.con) .sn-l,.sn:not(.con) .sn-x{overflow:visible}.sn:not(.con) .sn-el{display:none}.sn-volver{display:block}}' +
     '@media (max-width:560px){.sn-pasos{grid-template-columns:repeat(3,1fr);gap:8px 4px}.sn-x{padding:12px 14px 28px}}';
   document.head.appendChild(css);
-  window.Siniestros = {montar: montar, estado: estado};
+  window.Siniestros = {montar: montar, estado: estado, abrir: abrir};
 })();

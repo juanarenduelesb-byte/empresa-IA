@@ -58,3 +58,13 @@ def test_lo_que_ensena_el_guion(engine, monkeypatch):
 
 def test_repetirla_no_duplica(engine):
     assert demo.recibir_del_guion(engine, HOY) == 0
+
+
+def test_los_siniestros_no_salen_dos_veces(engine):
+    """NV4: la semilla trae los mismos casos como encargos sueltos; tras la demostración solo queda el mensaje."""
+    quien = Identidad(str(_id("usuario", "atalaya", "gerente@atalaya.invalid")), str(_id("cliente", "atalaya")),
+                      frozenset({"aprobador"}))
+    with sesion_de_cliente(engine, quien.tenant) as s:
+        titulos = [x.titulo for x in Repositorio(s, quien).solicitudes()]
+        assert not [t for t in titulos if t.startswith("Siniestro S")]
+        assert len([t for t in titulos if t.startswith("Control A")]) > 5  # lo demás de la semilla sigue

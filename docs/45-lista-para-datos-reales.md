@@ -32,7 +32,7 @@
 
 | # | Qué tiene que ser verdad | Hoy | Qué falta | Quién | Fecha |
 |---|---|---|---|---|---|
-| 15 | Si algo va mal, alguien se entera y sabe qué hacer | 🟡 Hay [seis hojas](../processes/runbooks/README.md). No hay avisos: hay que mirar la pantalla | Avisos, teléfonos y un simulacro con los dos | Los dos y Claude | 05/03 |
+| 15 | Si algo va mal, alguien se entera y sabe qué hacer | 🟡 Hay [seis hojas](../processes/runbooks/README.md), ensayadas por Claude y no por una persona. No hay avisos, ni queda escrito quién lee cada siniestro | Avisos, registro de lecturas, teléfonos y un simulacro con los dos | Los dos y Claude | 05/03 |
 | 16 | Los dos socios lo aceptan por escrito, con lo que queda por resolver | 🔴 | Reunión con esta lista delante | Juan y Álvaro | 12/03 |
 
 ## Lo que más puede retrasarlo

@@ -1,20 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 25
-miembros: 5
-cohesion: 0.4
+miembros: 4
+cohesion: 0.33
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 25 · processes/examenes-puestos · Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas) y Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)
+# Comunidad 25 · processes/examenes-puestos · Gestoría Cantil: control de notificaciones electrónicas y Gestoría Cantil: control de notificaciones electrónicas
 
-5 nodos agrupados por el algoritmo de Louvain. Cohesión 0.4.
+4 nodos agrupados por el algoritmo de Louvain. Cohesión 0.33.
 
 ## Documentos
 
-- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
-- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[precedents/plantilla-precedente|<título>]]
+- [[processes/examenes-puestos/ase/salidas-nuevos/c3|Gestoría Cantil: control de notificaciones electrónicas]]
+- [[processes/examenes-puestos/ase/salidas-control/c3|Gestoría Cantil: control de notificaciones electrónicas]]
+- [[processes/examenes-puestos/ase/salidas-nuevos/c1|Tresvalles: extras sin cobrar en marzo y cómo detectarlos]]
+- [[processes/examenes-puestos/ase/salidas-control/c1|Tresvalles: extras sin cobrar en marzo de 2027 y cómo detectarlos]]

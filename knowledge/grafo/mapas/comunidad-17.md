@@ -2,39 +2,38 @@
 tipo: "mapa"
 comunidad: 17
 miembros: 22
-cohesion: 0.44
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 17 · knowledge/ingenieria · Esclusa · empresa-IA y CEO digital
+# Comunidad 17 · processes/examenes-puestos · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.44.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[CLAUDE|Esclusa · empresa-IA]]
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/ingenieria/data-engineer|Data Engineer]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[knowledge/ingenieria/cloud-security-architect|Cloud Security Architect]]
-- [[knowledge/administracion-finanzas/fpa-analyst|FP&A Analyst]]
-- [[knowledge/seguridad-legal/incident-responder|Incident Responder]]
-- [[knowledge/seguridad-legal/test-automation-engineer|Test Automation Engineer]]
-- [[knowledge/procesos/product-manager|Product Manager]]
-- [[knowledge/procesos/ux-researcher|UX Researcher]]
-- [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]
-- [[knowledge/ingenieria/performance-benchmarker|Performance Benchmarker]]
-- [[docs/34-especificacion-incorporacion-prioridad-alta|Fase 2 — incorporación de capacidades de prioridad alta]]
-- [[knowledge/seguridad-legal/threat-intelligence-analyst|Threat Intelligence Analyst]]
-- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
-- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
+- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
+- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
+- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
+- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/OWASP-BD|OWASP-BD · Database Security Cheat Sheet]]
-- [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

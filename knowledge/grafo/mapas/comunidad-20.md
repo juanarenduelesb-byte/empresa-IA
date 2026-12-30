@@ -1,28 +1,22 @@
 ---
 tipo: "mapa"
 comunidad: 20
-miembros: 13
-cohesion: 0.24
+miembros: 7
+cohesion: 0.38
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 20 · processes/examenes-puestos · Propuesta para Distribuciones Almofre: borrador para Juan y Propuesta para Distribuciones Almofre · borrador para Juan
+# Comunidad 20 · processes/examenes-puestos · Bodega Altorriego: calendario, primera factura y correo y Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo
 
-13 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
+7 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
 
 ## Documentos
 
-- [[processes/examenes-puestos/prop/salidas-casa-corta/c1|Propuesta para Distribuciones Almofre: borrador para Juan]]
-- [[processes/examenes-puestos/prop/salidas-casa/c1|Propuesta para Distribuciones Almofre · borrador para Juan]]
-- [[processes/examenes-puestos/comj/salidas-casa/c1|Propuesta para Gestoría Valdemora]]
-- [[processes/examenes-puestos/comj/salidas-casa-corta/c1|Propuesta para Gestoría Valdemora]]
-- [[processes/examenes-puestos/prop/salidas-casa-control/c1|Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero]]
-- [[processes/examenes-puestos/comj/salidas-casa-control/c1|Propuesta para Gestoría Valdemora]]
-- [[processes/examenes-puestos/pros/salidas-casa/c1|Tres distribuidoras: orden y correo para Almazor]]
-- [[processes/examenes-puestos/pros/salidas-casa-corta/c1|Tres distribuidoras: orden de interés y correo a Almazor]]
-- [[processes/examenes-puestos/pros/salidas-casa-control/c1|Prospección: Almazor, Torreval y Ribalera]]
-- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
-- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
-- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
-- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]
+- [[processes/examenes-puestos/conta/salidas-normas-control/c2|Bodega Altorriego: calendario, primera factura y correo]]
+- [[processes/examenes-puestos/conta/salidas-normas-corta/c2|Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo]]
+- [[processes/examenes-puestos/conta/salidas-normas/c2|Cobro a Bodega Altorriego: calendario, primera factura y correo]]
+- [[processes/examenes-puestos/admj/salidas-control/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c2|Cambio de domicilio social: hoja para decidir esta semana]]
+- [[processes/examenes-puestos/admj/salidas-control/c2|Domicilio social: ¿nos quedamos o nos vamos?]]

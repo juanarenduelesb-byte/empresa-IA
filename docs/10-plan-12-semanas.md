@@ -42,6 +42,8 @@ Desde el 15/02/2027: clientes.
 
 ## Lista maestra a 12/02/2027
 
+Cómo está cada punto, mirado el 30/12/2026: [lo que falta](44-lo-que-falta-12-febrero.md).
+
 **Empresa:** acuerdo de socios · forma jurídica · forma de facturar · Claude contratado y proyecto conectado.
 
 **Producto:** entorno reproducible con CI y escáner de secretos · modelo de datos con auditoría · autenticación y cliente desde la identidad · tests de separación · CEO con cinco decisiones · motor con estados, reintentos e idempotencia · puerta de herramientas con aprobaciones y parada · conocimiento con permisos y citas · proceso de referencia de punta a punta · examen de 50 casos superado · pruebas de instrucciones escondidas · panel usable por no técnicos · métricas · copias con restauración probada · demo desplegada con datos inventados · L0 cerrada · lista para L2.

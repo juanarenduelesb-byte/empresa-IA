@@ -1,22 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 22
-miembros: 7
-cohesion: 0.38
+miembros: 4
+cohesion: 1.0
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 22 · processes/examenes-puestos · Bodega Altorriego: calendario, primera factura y correo y Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo
+# Comunidad 22 · negocio/_texto · hoja-taller.pdf y hoja-visita.pdf
 
-7 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
+4 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[processes/examenes-puestos/conta/salidas-normas-control/c2|Bodega Altorriego: calendario, primera factura y correo]]
-- [[processes/examenes-puestos/conta/salidas-normas-corta/c2|Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo]]
-- [[processes/examenes-puestos/conta/salidas-normas/c2|Cobro a Bodega Altorriego: calendario, primera factura y correo]]
-- [[processes/examenes-puestos/admj/salidas-control/c3|Tarjetas de empresa: papeles para el banco]]
-- [[processes/examenes-puestos/admj/salidas-nuevos/c3|Tarjetas de empresa: papeles para el banco]]
-- [[processes/examenes-puestos/admj/salidas-nuevos/c2|Cambio de domicilio social: hoja para decidir esta semana]]
-- [[processes/examenes-puestos/admj/salidas-control/c2|Domicilio social: ¿nos quedamos o nos vamos?]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]

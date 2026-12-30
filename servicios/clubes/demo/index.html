@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Clubes · pádel, tenis y golf</title>
+<meta name="claude:search" content="Demo de un programa para clubes de pádel, tenis y golf. Se ve el club en 3D desde arriba, con los jugadores en las pistas y las partidas repartidas por los 18 hoyos según la hora. Se reserva, se cobra, se avisa por WhatsApp simulado y se mira la carga por horas. Los clubes y los nombres son inventados.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="escenario"><canvas id="lienzo" aria-label="El club visto desde arriba"></canvas><div id="rotulos"></div></div>
+<p id="carga">Preparando el club…</p>
+<header>
+  <div class="marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/><path d="M3 14c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/></svg><span>Clubes</span></div>
+  <nav id="clubes" aria-label="Tipo de club"></nav>
+  <div class="hora"><button id="ritmo" type="button" aria-label="Parar o seguir el reloj"></button><div><strong id="reloj">0:00</strong><small id="dia"></small></div></div>
+  <button id="jugador" type="button" class="bot">Vista del jugador</button>
+</header>
+<div id="avisos" aria-live="polite"></div>
+<div id="camara" role="group" aria-label="Cámara"><button data-c="foto" type="button">Verlo en 3D</button><button data-c="arriba" type="button">Desde arriba</button><button data-c="izq" type="button" aria-label="Girar a la izquierda">⟲</button><button data-c="der" type="button" aria-label="Girar a la derecha">⟳</button><button data-c="mas" type="button" aria-label="Acercar">+</button><button data-c="menos" type="button" aria-label="Alejar">−</button><button data-c="volver" type="button">Ver todo</button></div>
+<aside id="panel"><div id="fichas" role="tablist"></div><div id="cuerpo"></div></aside>
+<p id="pie"><span>Arrastra la hora. </span>Club, nombres y cifras de ejemplo. Foto hecha con IA.</p>
+<footer id="linea"><section id="resumen"><h1></h1><p></p></section><div id="graf"><svg aria-hidden="true"></svg><input id="mover" type="range" step="1" aria-label="Hora del día"></div></footer>
+<dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

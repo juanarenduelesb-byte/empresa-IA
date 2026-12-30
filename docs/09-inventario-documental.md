@@ -79,6 +79,7 @@ Añadido el 26/11/2026: los documentos nuevos de las noches no estaban en este �
 | [43-rutinas-desde-fuera.md](43-rutinas-desde-fuera.md) | Las cuatro rutinas fijas, hechas por una tarea programada sin la página abierta. |
 | [44-lo-que-falta-12-febrero.md](44-lo-que-falta-12-febrero.md) | La lista maestra del plan, punto por punto a 30/12/2026: hecho con su prueba, a medias o sin empezar, de quién depende y qué recortar. |
 | [45-lista-para-datos-reales.md](45-lista-para-datos-reales.md) | Qué tiene que ser verdad antes de meter un dato real de un cliente (puerta L2): 16 puntos con su prueba o lo que falta, quién y una fecha propuesta (NX3, 30/12/2026). |
+| [46-inventario-ia-y-proveedores.md](46-inventario-ia-y-proveedores.md) | Cada IA y cada proveedor que se usa de verdad: para qué, qué datos recibe, dónde, contrato y quién responde (NX4, 30/12/2026). Hoja de trabajo. |
 | [../servicios/clinicas-y-centros/instalador/SI-ALGO-VA-MAL.md](../servicios/clinicas-y-centros/instalador/SI-ALGO-VA-MAL.md) | Hoja de soporte del programa instalado: qué pasa, por qué suele ser y qué se hace (N4). |
 | [informes/](informes/README.md) | Informes de la mañana, uno por noche, con su índice (el más reciente arriba). |
 | [informes/semanas/](informes/semanas/README.md) | Revisión del plan y decisiones propuestas de cada semana, cuando se hacen desde fuera de la oficina. |

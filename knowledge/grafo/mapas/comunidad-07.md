@@ -1,87 +1,78 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 57
-cohesion: 0.08
+miembros: 60
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · processes/examenes-puestos · Administración y Director financiero
+# Comunidad 7 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Bibliotecario
 
-57 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+60 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/agentes/admj|Administración]]
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[processes/examenes-puestos/admj/salidas-simple/c1|Forma jurídica: trámites, orden, responsables y preguntas al gestor]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[processes/examenes-puestos/admj/salidas-repeticion/c1|Forma jurídica: trámites, orden, responsables y preguntas para el gestor]]
-- [[processes/examenes-puestos/conta/salidas-normas/c1|Cierre del primer trimestre de 2027 para la gestoría Valdemora]]
-- [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[processes/examenes-puestos/admj/salidas-repeticion/c3|Alta censal: no la presento. Queda preparada para Álvaro y el gestor]]
-- [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
-- [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
-- [[processes/examenes-puestos/conta/salidas-normas-corta/c1|Cierre del primer trimestre de 2027 para Valdemora]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
-- [[processes/examenes-puestos/admj/salidas-repeticion/c2|Revisión de la hoja de trámites (18/01/2027, datos inventados)]]
-- [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
-- [[processes/examenes-puestos/conta/salidas-normas-control/c1|Cierre del primer trimestre de 2027]]
-- [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
-- [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
-- [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
-- [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
-- [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[README|Esclusa · empresa-IA, repositorio maestro]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
+- [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
+- [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
+- [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
+- [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
+- [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
+- [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
+- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
+- [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
+- [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
+- [[docs/atlas/README|Atlas de diagramas]]
+- [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
+- [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
+- [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
+- [[docs/atlas/16-estados|16 · Estados de un encargo]]
+- [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
+- [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
+- [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
+- [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
+- [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
+- [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
+- [[knowledge/glosario/README|Glosario]]
+- [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
+- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
+- [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
+- [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
+- [[knowledge/README|Conocimiento]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[governance/politica-conocimiento|Política de conocimiento]]
+- [[tools/panel/README|Página del panel de control]]
+- [[governance/politica-fuentes|Política de fuentes]]
+- [[governance/politica-aprobaciones|Política de aprobaciones]]
+- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
+- [[governance/politica-actualizacion|Política de actualización]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
-- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
-
-## Procesos
-
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-
-## Especialistas
-
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/fpa-analyst|FP&A Analyst]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-
-## Habilidades
-
-- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
-- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

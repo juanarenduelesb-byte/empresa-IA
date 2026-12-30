@@ -46,6 +46,12 @@ def test_no_lleva_lo_que_falta_para_febrero(hecho):
     assert [c["h"] for c in b["chunks"] if c["h"] in ("Qué recortaría", "Quién hace qué antes del 08/01")] == []
 
 
+def test_no_lleva_la_lista_de_datos_reales_ni_el_inventario(hecho):
+    """NX3 y NX4: dicen qué falta por firmar, qué no está cerrado y quién lo tiene pendiente."""
+    b = json.loads(hecho)
+    assert not [d["p"] for d in b["docs"] if d["p"].startswith(("docs/45-", "docs/46-"))]
+
+
 def test_no_nombra_a_ninguna_empresa_del_estudio(hecho):
     reservado = brain_build.nombres_reservados()
     assert reservado.pattern.count("|") > 80  # las 75 empresas y los temas: si el estudio se mueve, esto avisa

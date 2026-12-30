@@ -87,12 +87,12 @@ tags:
 - [[knowledge/grafo/decisiones/D-054|D-054 · Hostelería como familia nueva y su lugar en el orden]]
 - [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
 - [[knowledge/grafo/decisiones/D-053|D-053 · Servicios a medida como familia propia]]
-- [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-068|D-068 · El paquete instalable: una carpeta con su propio Python]]
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/PG-PRIV-DOC|PG-PRIV-DOC · PostgreSQL 16: Privileges (5.7)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]

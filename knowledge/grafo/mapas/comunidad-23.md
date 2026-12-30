@@ -1,19 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 23
-miembros: 4
-cohesion: 1.0
+miembros: 6
+cohesion: 0.73
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 23 · negocio/_texto · hoja-taller.pdf y hoja-visita.pdf
+# Comunidad 23 · processes/examenes-puestos · Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío y Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)
 
-4 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
+6 nodos agrupados por el algoritmo de Louvain. Cohesión 0.73.
 
 ## Documentos
 
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]
+- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
+- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
+- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
+- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]

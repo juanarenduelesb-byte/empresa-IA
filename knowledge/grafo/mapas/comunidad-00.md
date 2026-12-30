@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 167
+miembros: 148
 cohesion: 0.11
 tags:
   - "mapa"
@@ -9,45 +9,31 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-167 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+148 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]]
 - [[negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx|2026-12-06-seleccion-mercado-y-plan.xlsx]]
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]]
-- [[CLAUDE|Esclusa · empresa-IA]]
 - [[processes/catalog/README|Catálogo de procesos P01–P38]]
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
-- [[knowledge/direccion/ceo-digital|CEO digital]]
 - [[processes/diagrams/dependencias|Dependencias entre procesos]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
-- [[knowledge/ingenieria/data-engineer|Data Engineer]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[docs/13-procesos-y-estados|Procesos y estados]]
 - [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[precedents/README|Biblioteca de precedentes]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/ingenieria/cloud-security-architect|Cloud Security Architect]]
-- [[knowledge/administracion-finanzas/fpa-analyst|FP&A Analyst]]
-- [[knowledge/seguridad-legal/incident-responder|Incident Responder]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
-- [[knowledge/seguridad-legal/test-automation-engineer|Test Automation Engineer]]
-- [[knowledge/procesos/product-manager|Product Manager]]
-- [[knowledge/procesos/ux-researcher|UX Researcher]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
-- [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]
 - [[knowledge/ingenieria/README|Ingeniería y tecnología]]
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/ingenieria/performance-benchmarker|Performance Benchmarker]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
-- [[docs/34-especificacion-incorporacion-prioridad-alta|Fase 2 — incorporación de capacidades de prioridad alta]]
 - [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
-- [[knowledge/seguridad-legal/threat-intelligence-analyst|Threat Intelligence Analyst]]
 - [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
 - [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
 - [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
@@ -73,7 +59,21 @@ tags:
 - [[knowledge/procesos/README|Procesos y operaciones]]
 - [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
 - [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
-- … y 32 más
+- [[knowledge/direccion/README|Dirección y gobierno]]
+- [[processes/catalog/P36-gestion-del-catalogo-de-conectores|P36 · Gestión del catálogo de conectores]]
+- [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
+- [[processes/catalog/P23-evaluacion-de-agentes-y-modelos|P23 · Evaluación de agentes y modelos]]
+- [[processes/catalog/P07-ingesta-documental|P07 · Ingesta documental]]
+- [[processes/diagrams/ciclo-encargo|Ciclo completo de un encargo (P01 → P11)]]
+- [[negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan|Selección de mercado y plan de negocio de los programas (v4)]]
+- [[processes/catalog/P06-asignacion-y-coordinacion|P06 · Asignación y coordinación]]
+- [[processes/README|Procesos]]
+- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
+- [[processes/runbooks/README|Runbooks]]
+- [[processes/tests/README|Plan de pruebas de procesos]]
+- [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
+- [[processes/referencia-seguros-apertura-siniestros/INCIDENTES|Si algo va mal · proceso de siniestros]]
+- … y 17 más
 
 ## Procesos
 
@@ -81,7 +81,6 @@ tags:
 - [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
-- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
 - [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
@@ -134,7 +133,6 @@ tags:
 - [[knowledge/ingenieria/data-engineer|Data Engineer]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
 - [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]
 - [[knowledge/procesos/product-manager|Product Manager]]
@@ -146,7 +144,6 @@ tags:
 
 - [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
 - [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
-- [[knowledge/grafo/fuentes/OWASP-BD|OWASP-BD · Database Security Cheat Sheet]]
 - [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
 - [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
 - [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
@@ -155,6 +152,5 @@ tags:
 - [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
 - [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
 - [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
-- [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]
 - [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
 - [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

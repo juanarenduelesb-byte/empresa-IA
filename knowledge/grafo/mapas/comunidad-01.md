@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 121
+miembros: 129
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · docs · Registro de decisiones y Base de datos (D-023)
 
-121 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+129 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -19,35 +19,41 @@ tags:
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
-- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/09-inventario-documental|Inventario documental]]
+- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
 - [[docs/informes/semanas/2026-S5-decisiones|Decisiones propuestas de la semana S5 · 21 al 27/12/2026]]
+- [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/informes/README|Informes de la mañana]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[docs/40-esclusa-y-empresa-ia|Esclusa y empresa-IA: cómo encaja todo]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[knowledge/identidad/README|Identidad de la empresa]]
 - [[web/varios/README|Web de Esclusa para clientes (en construcción)]]
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[docs/44-lo-que-falta-12-febrero|Lo que falta para el 12/02/2027]]
-- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/clinicas-y-centros/instalador/README|El paquete que se instala (N1)]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[docs/43-rutinas-desde-fuera|43 · Las cuatro rutinas, sin la página abierta]]
 - [[processes/referencia-seguros-apertura-siniestros/casos/README|Casos de prueba: 20 siniestros inventados (C1)]]
 - [[docs/informes/2026-12-24|Informe de la mañana · 24/12/2026]]
-- [[docs/informes/2026-12-29|Informe de la mañana · 29/12/2026]]
 - [[docs/informes/2026-12-27|Informe de la mañana · 27/12/2026]]
-- [[governance/socios/02-acuerdo-de-socios-puntos|M-003 · Acuerdo de socios: lo que tenéis que decidir]]
 - [[docs/45-lista-para-datos-reales|Lista para usar datos reales (puerta L2)]]
-- [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
+- [[docs/informes/2026-12-29|Informe de la mañana · 29/12/2026]]
 - [[docs/informes/2026-12-30|Informe de la mañana · 30/12/2026]]
+- [[governance/socios/02-acuerdo-de-socios-puntos|M-003 · Acuerdo de socios: lo que tenéis que decidir]]
+- [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
+- [[docs/46-inventario-ia-y-proveedores|Inventario de IA y proveedores]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico.revision|Revisión con la rúbrica C3 · Propuesta de diagnóstico de Atalaya (FICTICIA)]]
 - [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[processes/referencia-seguros-apertura-siniestros/CONTROL-B-HOJA|Control B · hoja para decidir (viernes 15/01/2027)]]
 - [[processes/referencia-seguros-apertura-siniestros/casos/GUIA-MEDIR|Medir con una IA de verdad]]
@@ -67,18 +73,14 @@ tags:
 - [[servicios/clinicas-y-centros/instalador/SI-ALGO-VA-MAL|Si algo va mal: hoja para quien da soporte (N4)]]
 - [[claude/instrucciones-proyecto|Instrucciones del proyecto "Esclusa · Cerebro" en Claude]]
 - [[web/varios/PUBLICAR|Llevar esta web a esclusa.eu/servicios/ · qué falta (ES6, 24/12/2026)]]
-- [[docs/informes/semanas/2026-S5-revision|Revisión de la semana S5 · 21 al 27/12/2026]]
-- [[negocio/_texto/README|Texto generado]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[servicios/clubes/demo/LEEME|Demo de clubes]]
-- [[docs/informes/2026-12-30-puestos-nuevos|Los siete puestos nuevos, estrenados (NV1)]]
-- [[precedents/oficina/decisiones|Decisiones de la oficina]]
+- … y 4 más
 
 ## Decisiones
 
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
 - [[knowledge/grafo/decisiones/D-059|D-059 · empresa-IA es la parte de servicios de Esclusa y su oficina oficial]]
-- [[knowledge/grafo/decisiones/D-019|D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo]]
 - [[knowledge/grafo/decisiones/D-033|D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios]]
+- [[knowledge/grafo/decisiones/D-019|D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo]]
 - [[knowledge/grafo/decisiones/D-030|D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos]]
 - [[knowledge/grafo/decisiones/D-024|D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas]]
 - [[knowledge/grafo/decisiones/D-056|D-056 · El proceso de referencia corre sobre la base de datos con una sola fuente de reglas]]
@@ -87,6 +89,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-023|D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas]]
 - [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
 - [[knowledge/grafo/decisiones/D-028|D-028 · La oficina guarda en la API: identidad por token firmado y PyJWT]]
+- [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
 - [[knowledge/grafo/decisiones/D-063|D-063 · Lo que se pide se entrega hecho: Calidad mejora, no frena]]
 - [[knowledge/grafo/decisiones/D-031|D-031 · Posponer, caducar y tareas se guardan en la API; una aprobación caducada vuelve como pregunta]]
 - [[knowledge/grafo/decisiones/D-029|D-029 · El trabajo nocturno de Claude sube directo a `main`, sin propuesta de cambios]]
@@ -96,8 +99,8 @@ tags:
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
 - [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
-- [[knowledge/grafo/decisiones/D-061|D-061 · La oficina enseña también lo que se hace en los chats y en las tareas programadas]]
 - [[knowledge/grafo/decisiones/D-066|D-066 · Facturas de proveedores, como módulo de Gestión y con el lector apagado]]
+- [[knowledge/grafo/decisiones/D-061|D-061 · La oficina enseña también lo que se hace en los chats y en las tareas programadas]]
 - [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
 - [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 - [[knowledge/grafo/decisiones/D-034|D-034 · La vista 3D de la oficina pasa a ser un edificio, con modelos CC0 en assets/]]
@@ -116,11 +119,11 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/OWASP-FASTAPI|OWASP-FASTAPI · FastAPI Security Cheat Sheet]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]
 - [[knowledge/grafo/fuentes/RFC-9700-OAUTH-BCP|RFC-9700-OAUTH-BCP · RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security]]
+- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
 - [[knowledge/grafo/fuentes/AUTHLIB|AUTHLIB · Authlib: Python Authentication (documentación y licencias)]]
 - [[knowledge/grafo/fuentes/CNCF-KEYCLOAK|CNCF-KEYCLOAK · Keycloak · CNCF]]
 - [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY-KEY|IETF-IDEMPOTENCY-KEY · The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-07)]]
@@ -128,6 +131,7 @@ tags:
 - [[knowledge/grafo/fuentes/KEYCLOAK-REPO|KEYCLOAK-REPO · Repositorio keycloak/keycloak]]
 - [[knowledge/grafo/fuentes/KEYCLOAK-SIZING|KEYCLOAK-SIZING · Keycloak: Concepts for sizing CPU and memory resources]]
 - [[knowledge/grafo/fuentes/REDIS-EXPIRE|REDIS-EXPIRE · Redis: comando EXPIRE (cómo caducan las claves)]]
+- [[knowledge/grafo/fuentes/ZAPIER-HITL|ZAPIER-HITL · Zapier: Human in the Loop (pedir aprobación para seguir)]]
 - [[knowledge/grafo/fuentes/AUTHENTIK-REPO|AUTHENTIK-REPO · Repositorio goauthentik/authentik]]
 - [[knowledge/grafo/fuentes/BASECAMP-5|BASECAMP-5 · Basecamp 5: inicio orientado a la acción]]
 - [[knowledge/grafo/fuentes/ENTRA-EXTERNAL-ID-PRECIOS|ENTRA-EXTERNAL-ID-PRECIOS · Microsoft Entra External ID pricing]]

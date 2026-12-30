@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 16
-miembros: 26
-cohesion: 0.21
+miembros: 23
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 16 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
+# Comunidad 16 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
 
-26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
+23 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
@@ -27,15 +27,9 @@ tags:
 - [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
 - [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
-- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
 
 ## Habilidades
 

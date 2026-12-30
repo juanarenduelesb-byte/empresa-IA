@@ -590,3 +590,12 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: si es bajo, paran en una persona casos que se habrían leído bien. Los fallos cuentan por lo más caro aunque no se cobren.
 - Tecnología nueva: ninguna. Una tabla, `gasto_ia`.
 - Estado: propuesta. Falta que los socios fijen la cifra.
+
+## D-071 — Los documentos de cada cliente: el original no se cambia y lo acepta quien aprueba
+- Fecha: 30/12/2026 (NX2, tanda de noche)
+- Decisión propuesta: guardar el texto original de cada documento en PostgreSQL, sin que nadie pueda cambiarlo, y que solo se pueda buscar cuando lo acepta una persona con rol de aprobación. Si un detector avisa, tiene que ser otra distinta de quien lo subió. Quién lo lee se elige al subirlo: toda la empresa o solo quien aprueba.
+- Motivo: lo pide la semana S7 (originales con huella y permisos, cuarentena y búsqueda con cita) y la Guía v1.4 (RAW se conserva como evidencia).
+- Alternativas: la tabla `documento` de los mensajes (el mismo texto llegado como mensaje y como documento chocaría, y un siniestro se podría perder); guardar archivos en disco o en un almacén aparte (hará falta con PDF y fotos, que están fuera hasta el primer cliente); buscar por significado con IA (más caro, y sin ella ya hay cita exacta).
+- Riesgo: con una sola persona que apruebe, un documento con aviso que suba ella se queda parado. Solo admite texto.
+- Tecnología nueva: ninguna. Una tabla, `original`.
+- Estado: propuesta.

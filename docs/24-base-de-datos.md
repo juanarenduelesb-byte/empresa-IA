@@ -24,7 +24,8 @@ PostgreSQL 16 es la fuente operativa (D-004). Código en `src/varios/db/`, migra
 | `uso_herramienta` | Cada intento de usar una herramienta, esté autorizado o no, con los parámetros redactados. Lo escribe la puerta (`varios.db.puerta`, P3). Lo que va con aprobación guarda también la huella de los parámetros y la salida, para repetir sin ejecutar otra vez (P4) | P21 |
 | `permiso_capacidad` | Lista cerrada de capacidades de cada cliente; lo que no está, la puerta lo deniega. La aplicación solo la lee: los permisos los da el administrador (P3, D-056) | P21, P14 |
 | `parada` | Botón de parada de un cliente o de una capacidad: mientras está puesta, la puerta lo bloquea todo y no se crean tareas. Solo la ponen y la quitan personas con rol de aprobación; la aplicación no la borra ni cambia su motivo, solo la quita con motivo, así que queda el historial (P4, D-056) | P21, P15 |
-| `fuente`, `ficha_conocimiento`, `ficha_fuente` | El cerebro: conocimiento con estado y fuentes, común o de un cliente | P04, P13 |
+| `original` | Los documentos de cada cliente tal como llegaron, con su huella, quién puede leerlos y quién los aceptó. La base no deja cambiar el texto: solo borrarlo entero, al rechazarlo (NX2) | P04, P07, P13 |
+| `fuente`, `ficha_conocimiento`, `ficha_fuente` | El cerebro: conocimiento con estado y fuentes, común o de un cliente. Lo que sale de un original apunta a él (`fuente.original_id`) y solo lo encuentra quien puede leerlo | P04, P13 |
 
 ## Cómo se separan los clientes
 

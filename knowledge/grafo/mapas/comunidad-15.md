@@ -1,46 +1,49 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 31
-cohesion: 0.22
+miembros: 25
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta
+# Comunidad 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[processes/examenes-puestos/fnz/salidas-normas-corta/c2|Cumbral Gestión: propuesta de asistente para revisar expedientes de alta]]
-- [[processes/examenes-puestos/fnz/salidas-normas/c2|Propuesta para Cumbral Gestión · borrador para el socio]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-normas-control/c2|Propuesta para Cumbral Gestión: asistente de revisión de expedientes de alta]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c3|Ficha de reunión: Aseguradora Brisalta]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c1|Contexto del sector para cualificar a Gestora Ejemplo, SGIIC]]
-- [[processes/examenes-puestos/fnz/salidas-normas/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-normas-corta/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-retoque/c2|Guion para la reunión con Cárabo Gestión]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c2|Guion para la reunión con Cárabo Gestión]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c3|Ficha de preparación · Aseguradora Brisalta (seguros de accidentes)]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y texto sobre DORA]]
-- [[processes/examenes-puestos/fnz/salidas-normas-control/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-control/c2|Valdeoria Fondos: ¿se sostiene el 1 de julio?]]
-- [[processes/examenes-puestos/fnz/salidas-control/c3|Ficha: Aseguradora Brisalta (seguros de accidentes)]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c2|Cuestionario TIC de Entidad de Pago Ejemplo: respuestas en borrador]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-control/c1|Pagos Tresolmos: IA para cerrar alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c2|Guion: reunión con Cárabo Gestión]]
+- [[knowledge/agentes/ux|Diseño y experiencia]]
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+- [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
+- [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
+- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c3|Copia de la historia clínica: circuito y acuse de recibo]]
+- [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
+- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/examenes-puestos/sal/salidas-control/c3|Clínica Valdemora: circuito de copias de historia clínica y acuse de recibo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
+- [[processes/examenes-puestos/sal/salidas-control/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[tools/panel/README|Página del panel de control]]
+
+## Especialistas
+
+- [[knowledge/procesos/ux-researcher|UX Researcher]]
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+
+## Habilidades
+
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
+- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
+- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]

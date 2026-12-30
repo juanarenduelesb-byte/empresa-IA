@@ -1,41 +1,42 @@
 ---
 tipo: "mapa"
 comunidad: 16
-miembros: 26
-cohesion: 0.15
+miembros: 23
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 16 · negocio/_texto · 2026-12-06-seleccion-mercado-y-plan.xlsx y Estudios
+# Comunidad 16 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
 
-26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+23 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx|2026-12-06-seleccion-mercado-y-plan.xlsx]]
-- [[knowledge/estudios/README|Estudios]]
-- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
-- [[negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan|Selección de mercado y plan de negocio de los programas (v4)]]
-- [[processes/runbooks/README|Runbooks]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[processes/examenes-puestos/exito/salidas-casa-corta/c2|Academias Brañal: correo a Nuria y guion de la sesión del 14]]
-- [[processes/examenes-puestos/exito/salidas-casa/c2|Academias Brañal: correo a Nuria y guion del 14 de octubre]]
-- [[processes/referencia-seguros-apertura-siniestros/INCIDENTES|Si algo va mal · proceso de siniestros]]
-- [[processes/examenes-puestos/exito/salidas-casa-control/c2|Academias Brañal: correo a Nuria y guion de la sesión del 14]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
-- [[negocio/comercial/README|Comercial]]
-- [[negocio/finanzas/README|Finanzas]]
-- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
-- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
-- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
-- [[negocio/finanzas/precios/README|Precios]]
-- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
+- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
+- [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
+- [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
+- [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+
+## Habilidades
+
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]

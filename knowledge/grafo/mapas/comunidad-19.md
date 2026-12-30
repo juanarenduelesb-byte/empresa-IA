@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 19
-miembros: 22
-cohesion: 0.29
+miembros: 18
+cohesion: 0.38
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 19 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.29.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
 
 ## Documentos
 
@@ -29,8 +29,4 @@ tags:
 - [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
 - [[processes/examenes-puestos/int/salidas-casa/c2|Demo de agenda para Fisioterapia Almenara · martes 18 de mayo de 2027]]
 - [[processes/examenes-puestos/int/salidas-casa-control/c2|Fisioterapia Almenara: demo del martes 18 de mayo]]
-- [[integrations/README|Integraciones]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]

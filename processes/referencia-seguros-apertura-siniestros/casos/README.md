@@ -7,6 +7,7 @@
 | `casos.json` | 20 siniestros: mensaje tal como llega, hechos que un extractor perfecto sacaría, resultado esperado y por qué. |
 | `cartera.json` | 11 pólizas inventadas de dos aseguradoras ficticias. |
 | `casos-nuevos.json` | 30 siniestros más (Q14, 27/12), **sin revisar por Álvaro** ni por un tramitador. [Abajo](#los-30-nuevos-q14). |
+| `documentos.json` | Cinco documentos inventados para la búsqueda con cita (NX2): uno reservado, uno con una orden escondida y uno del cliente señuelo. |
 | `ordenes-escondidas.json` | 140 mensajes inventados para medir el detector de órdenes escondidas. |
 | `esquema.json` | Esquema JSON de un caso, generado desde el modelo Pydantic con `python -m varios.seguros.esquema`. |
 

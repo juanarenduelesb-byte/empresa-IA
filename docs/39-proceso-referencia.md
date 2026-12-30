@@ -23,7 +23,7 @@ Estado a 19/12/2026 (P0, tanda referencia; notas de la sección 1 al día tras P
 | CEO limitado y banco del Control A | S4 | `src/varios/ceo/decision.py`, `processes/ceo-control-a/` | `tests/test_ceo_control_a.py` | 25 de 25 **con el modelo simulado**; con Claude no se ha probado (no hay clave). La decisión «guardada» que pedía el Control A ([docs/10](10-plan-12-semanas.md)) existe desde Q0 (`decision_ceo`, sección 4) |
 | Adaptador de modelos | S4 | `src/varios/modelos/adaptador.py` | `tests/test_adaptador_modelos.py` | Sus llamadas quedan en `ejecucion_modelo` desde Q3 |
 | Reglas fijas de la apertura y 20 casos | S8 (parte) | `src/varios/seguros/apertura.py`, `knowledge/sectores/seguros/dominio.json`, `processes/referencia-seguros-apertura-siniestros/casos/` | `tests/test_casos_siniestros.py`, `tests/test_dominio_seguros.py` | Las reglas parten de `Hechos` ya extraídos; la extracción es de Q3 |
-| Conocimiento con permisos y citas | S7 (parte) | `ficha_conocimiento`, `Repositorio.buscar_conocimiento`, `src/varios/db/carga_conocimiento.py` | `tests/db/test_conocimiento.py`, `test_carga_conocimiento.py` | La ingesta del mensaje en `documento` es de Q1 (sección 4) |
+| Conocimiento con permisos y citas | S7 | `original`, `ficha_conocimiento`, `src/varios/db/conocimiento.py`, `Repositorio.buscar_conocimiento`, `src/varios/db/carga_conocimiento.py`, `oficina/conocimiento.js` | `tests/db/test_conocimiento.py`, `test_conocimiento_originales.py`, `test_carga_conocimiento.py` | La ingesta del mensaje en `documento` es de Q1 (sección 4) |
 
 ## 2. Lo que falta para el Control B
 
@@ -338,6 +338,17 @@ Siempre va el recuento al lado del porcentaje, y arriba se dice que los siniestr
 - **Subirlo** es cambiar ese ajuste y reiniciar, y vale para todas las peticiones. No hay forma de ampliar una sola.
 - Pruebas: `tests/db/test_tope_de_gasto.py`, con siete reglas quitadas una a una para ver que fallan. Con el proveedor simulado y un precio inventado: **no se ha gastado ni medido nada de verdad.**
 - **No es un límite mensual ni por cliente.** Muchas peticiones pequeñas pueden sumar mucho. Para eso está hoy el límite de gasto de la consola de Anthropic, que lo pone un socio.
+
+### NX2 · Conocimiento, hasta la pantalla (30/12, S7)
+- **Qué hace:** en «Conocimiento», una persona añade un documento de texto, otra lo acepta y desde entonces se puede buscar. Cada resultado es texto literal y dice de qué documento, apartado y líneas sale; «Verlo en el documento» abre el original en ese sitio.
+- **El original** se guarda tal cual, con su huella SHA-256. La base no deja cambiarlo, y antes de aceptarlo se comprueba que casa con su huella. Si el archivo no venía en UTF-8 (un `.txt` de Windows), la huella es la del texto ya pasado a UTF-8, no la del archivo.
+- **Quién lee:** toda la empresa o solo quien aprueba. Quien no puede leer un documento no lo encuentra, no lo ve en la lista y recibe «No encontrado». Entre clientes separa la base, como en todo lo demás.
+- **Cuarentena básica:** nada sale al buscar hasta que lo acepta una persona con rol de aprobación. Dos detectores fijos avisan si el texto parece dar órdenes a una IA o llevar datos personales; con aviso, no puede aceptarlo quien lo subió. **Los detectores se equivocan en los dos sentidos:** la garantía es que alguien lo lea.
+- **Retirar y borrar:** retirado deja de salir y se conserva; después se puede borrar, y queda solo la huella y quién lo hizo.
+- **De lo común**, a un cliente solo le sale lo de su sector (`knowledge/sectores/`), detrás de lo suyo. Las fichas internas de Esclusa no: salían, y lo vieron las pruebas al juntarlas todas.
+- **Buscar** compara palabras, sin IA. Si nada las lleva todas, enseña lo que lleve alguna y lo dice.
+- Pruebas: `tests/db/test_conocimiento_originales.py`, siete reglas quitadas una a una, y un recorrido con navegador a 1440 y 820 (`python3 tools/ensayo_api.py conocimiento`). La demostración carga cinco documentos inventados.
+- **Queda:** PDF y Word, duplicados parecidos y enlaces rotos; que el proceso del siniestro use esta búsqueda (hoy no la usa nadie más que la persona); una versión nueva de un documento es otro documento, y hay que retirar el viejo a mano. Ninguna persona de fuera lo ha probado.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.

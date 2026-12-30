@@ -5,7 +5,8 @@ Uso, después de la semilla (`python -m varios.db.semilla`):
     python -m varios.seguros.demo --control-b     además, los cuatro mensajes del guion del Control B (Q13)
 
 Con la conexión de administrador da a Atalaya y al señuelo un agente y sus capacidades; con la de la aplicación recibe
-los mensajes, repartidos como en la semilla, y da la primera vuelta con el modelo SIMULADO. Repetirlo no duplica.
+los mensajes, repartidos como en la semilla, y da la primera vuelta con el modelo SIMULADO. También guarda unos
+documentos inventados para la búsqueda con cita (NX2). Repetirlo no duplica.
 """
 
 from __future__ import annotations
@@ -18,12 +19,13 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import Engine, create_engine, text
 
 from varios.config import ajustes
+from varios.db.conocimiento import Conocimiento
 from varios.db.repositorio import Repositorio
-from varios.db.semilla import _auditar, _id, ejemplos
+from varios.db.semilla import CLIENTES, _auditar, _id, ejemplos
 from varios.db.sesion import motor, sesion_de_cliente
 from varios.modelos.adaptador import Adaptador
 from varios.procesos.capacidades import catalogo
-from varios.procesos.reglas import Identidad
+from varios.procesos.reglas import Identidad, TransicionInvalida
 
 from .apertura import Caso
 from .extraccion import CASOS, simulado_de_casos
@@ -72,6 +74,26 @@ def recibir(engine: Engine) -> dict[str, int]:
     return cuenta
 
 
+def documentos(engine: Engine) -> int:
+    """Los documentos de `documentos.json`, subidos y aceptados por las personas inventadas de la semilla."""
+    gente = {(slug, email): roles for slug, _, usuarios, _ in CLIENTES for email, _, roles in usuarios}
+    nuevos = 0
+    for d in json.loads((CASOS.parent / "documentos.json").read_text(encoding="utf-8"))["documentos"]:
+        def quien(email: str, slug: str = d["cliente"]) -> Identidad:
+            return Identidad(str(_id("usuario", slug, email)), str(_id("cliente", slug)),
+                             frozenset(gente[slug, email]))
+        try:
+            with sesion_de_cliente(engine, _id("cliente", d["cliente"])) as s:
+                o = Conocimiento(Repositorio(s, quien(d["sube"]))).subir(d["nombre"], d["texto"], d["lectores"])
+        except TransicionInvalida:
+            continue  # ya estaba
+        nuevos += 1
+        if d["acepta"]:
+            with sesion_de_cliente(engine, _id("cliente", d["cliente"])) as s:
+                Conocimiento(Repositorio(s, quien(d["acepta"]))).decidir(o.id, "aceptado", "Leído (inventado)")
+    return nuevos
+
+
 def del_guion(hoy: date) -> list[tuple[str, str, date]]:
     """Lo que enseña el guion del Control B y no está entre los casos de Atalaya: (texto, canal, recibido el)."""
     casos = {c["id"]: Caso(**c) for c in json.loads(CASOS.read_text(encoding="utf-8"))["casos"]}
@@ -103,5 +125,6 @@ if __name__ == "__main__":
         raise SystemExit("Faltan VARIOS_DATABASE_URL_ADMIN y VARIOS_DATABASE_URL")
     preparar(a.database_url_admin)
     print("Mensajes nuevos por cliente (inventados, modelo SIMULADO):", recibir(motor()))
+    print("Documentos nuevos (inventados):", documentos(motor()))
     if sys.argv[1:]:
         print("Mensajes del guion del Control B:", recibir_del_guion(motor(), datetime.now(UTC).date()))

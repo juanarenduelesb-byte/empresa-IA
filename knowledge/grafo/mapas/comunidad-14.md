@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 32
+miembros: 31
 cohesion: 0.15
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 14 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
 
-32 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
@@ -24,8 +24,8 @@ tags:
 - [[processes/examenes-puestos/leg/salidas-repeticion/c1|Borrador de entrada del registro de tratamientos: piloto de apertura de siniestros con Correduría Ejemplo]]
 - [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
 - [[processes/examenes-puestos/leg/salidas-normas-corta/c2|Transportes Valdecorma: obligaciones, controles y aviso para la criba de currículos]]
-- [[processes/examenes-puestos/leg/salidas-repeticion/c2|¿Es de alto riesgo el sistema de apertura de siniestros? Respuesta razonada para revisar con el abogado]]
 - [[processes/examenes-puestos/leg/salidas-normas-control/c1|Clínicas Arroval: contrato de encargo, controles y preguntas para el abogado]]
+- [[processes/examenes-puestos/leg/salidas-repeticion/c2|¿Es de alto riesgo el sistema de apertura de siniestros? Respuesta razonada para revisar con el abogado]]
 - [[processes/examenes-puestos/leg/salidas-normas/c2|Transportes Valdecorma · criba de currículos: obligaciones, controles y aviso]]
 - [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
 - [[processes/examenes-puestos/leg/salidas-normas-control/c2|Transportes Valdecorma: obligaciones legales de la criba de currículos]]
@@ -34,7 +34,6 @@ tags:
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 
 ## Especialistas

@@ -50,6 +50,23 @@ const ENSAYOS = {
     }
     pide((await api('gerente', '/siniestros')).siniestros.filter(s => !s.espera).length === 1, 'no termina');
   },
+  'conocimiento: buscar con cita, abrir el original, añadir un documento y que otra persona lo acepte': async o => {
+    for (const ancho of [1440, 820]) {
+      const p = await abre(o, 'tramitadora'), foto = async n => process.env.FOTOS && p.screenshot({ path: `${process.env.FOTOS}/con-${ancho}-${n}.png` }); await p.setViewportSize({ width: ancho, height: 900 });
+      await p.click('#bCon'); await p.waitForSelector('.cno-l .sn-i'); await foto(1); pide(!/Notas de dirección/.test(await p.innerText('.cno')), 've lo reservado');
+      const busca = async (q, t) => { await q.fill('#knQ', t); await q.press('#knQ', 'Enter'); await q.waitForSelector(`.cno h3:has-text("«${t}»")`); return q.innerText('.cno section'); };
+      let r = await busca(p, 'daños por agua'); await foto(2); pide(/Manual de apertura/.test(r) && /líneas \d+ a \d+/.test(r) && !/señuelo/i.test(r) && !/tres quejas/.test(r), r);
+      await p.locator('.cno-r', { hasText: 'Manual de apertura' }).first().locator('button').click(); await p.waitForSelector('.cno-si'); await pausa(200); await foto(3); pide((await p.locator('.cno-v').boundingBox()).height < 60, 'la pantalla está descolocada'); pide(/agua/i.test(await p.innerText('.cno-si >> nth=0')), 'no señala el sitio');
+      pide(!await p.locator('button:has-text("Retirarlo")').count(), 'quien tramita puede retirar'); await p.click('.cno-v'); pide(/Nada con/.test(await busca(p, 'zzzinventado')), 'no dice que no hay'); pide(/llevan alguna/.test(await busca(p, 'qué hago si se rompe el cristal')), 'con una frase no encuentra nada'); await foto(4);
+      const marca = 'gotera' + ancho; await p.click('button:has-text("Añadir un documento")'); await p.click('button:has-text("Guardar")'); pide(/Falta el texto/.test(await p.innerText('.sn-top')), 'no avisa');
+      await p.setInputFiles('#knA', { name: 'nota de peritos.txt', mimeType: 'text/plain', buffer: Buffer.from(`Peritos (inventado)\r\n\r\nLa ${marca} la mira el perito por la ma\xf1ana.`, 'latin1') }); await pausa(200); pide(/mañana/.test(await p.inputValue('#knT')), 'no lee un .txt de Windows'); await foto(5);
+      await p.click('button:has-text("Guardar")'); await p.waitForSelector('.cno h2:has-text("Por revisar")'); await foto(6); await p.click('.cno-v'); pide(/Nada con/.test(await busca(p, marca)), 'se encuentra sin aceptar');
+      const g = await abre(o, 'gerente'); await g.setViewportSize({ width: ancho, height: 900 }); await pausa(300); pide(+(await g.innerText('#nCon')) >= 2, 'no le avisa'); await g.click('#bCon'); await g.click('.sn-i:has-text("nota de peritos")'); await g.click('button:has-text("Aceptarlo")'); pide(/Escribe por qué/.test(await g.innerText('.sn-top')), 'acepta sin motivo');
+      await g.fill('#knM', 'Leído (ensayo)'); if (process.env.FOTOS) await g.screenshot({ path: `${process.env.FOTOS}/con-${ancho}-7.png` }); await g.click('button:has-text("Aceptarlo")'); await g.waitForSelector('.cno h2:has-text("Se puede buscar")'); await g.click('.cno-v'); pide(/tres quejas/.test(await busca(g, 'quejas')), 'quien aprueba no ve lo reservado');
+      if (process.env.FOTOS) { await g.click('.sn-i:has-text("Correo de un taller")'); await g.waitForSelector('.sn-err'); await g.screenshot({ path: `${process.env.FOTOS}/con-${ancho}-8.png` }); }
+      pide(new RegExp(marca).test(await busca(p, marca)), 'aceptado, no se encuentra'); pide(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'se sale por los lados');
+    }
+  },
   'quien revisó no lo tiene como pendiente, y a quien aprueba se le avisa antes de revisar': async o => {
     const p = await abre(o, 'tramitadora'); await p.evaluate(() => document.getElementById('bSin').click()); await o.pasa(.1);
     const cuenta = async q => +(await q.innerText('.sn-f .chip')).match(/\d+/)[0], n = await cuenta(p);

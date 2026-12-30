@@ -1293,26 +1293,40 @@ class Repositorio:
         self.sesion.flush()
         return ev
 
-    def buscar_conocimiento(self, consulta: str, limite: int = 10) -> list[dict]:
-        """Búsqueda de texto con permisos (RLS) y cita obligatoria: fichas sin fuente no se devuelven."""
+    def buscar_conocimiento(self, consulta: str, limite: int = 10, comun: str = "") -> list[dict]:
+        """Búsqueda de texto con permisos y cita obligatoria: fichas sin fuente no se devuelven. Entre clientes, la RLS
+        y el filtro de aquí. Dentro del cliente (NX2), lo que sale de un original solo lo encuentra quien puede leerlo,
+        y solo mientras está aceptado. `fragmento` marca lo encontrado entre los caracteres 2 y 3. Del conocimiento
+        común, solo lo que empieza por `comun`; con él puesto, lo del cliente va primero."""
         filas = self.sesion.execute(
             text(
                 """
                 SELECT f.id, f.codigo, f.titulo, f.estado, f.cliente_id,
                        ts_rank(f.busqueda, q) AS relevancia,
+                       ts_headline('spanish', f.cuerpo, q, :marcas) AS fragmento,
                        json_agg(json_build_object('codigo', fu.codigo, 'titulo', fu.titulo, 'url', fu.url,
-                                                  'cita', ff.cita) ORDER BY fu.codigo) AS fuentes
+                                                  'cita', ff.cita, 'original', fu.original_id)
+                                ORDER BY fu.codigo) AS fuentes
                 FROM ficha_conocimiento f
                 CROSS JOIN websearch_to_tsquery('spanish', :consulta) q
                 JOIN ficha_fuente ff ON ff.ficha_id = f.id
                 JOIN fuente fu ON fu.id = ff.fuente_id
                 WHERE f.busqueda @@ q AND f.estado NOT IN ('deprecated', 'raw')
-                  AND (f.cliente_id IS NULL OR f.cliente_id = :cliente)
+                  AND (f.cliente_id = :cliente OR f.cliente_id IS NULL AND starts_with(f.origen, :comun))
+                  AND NOT EXISTS (
+                    SELECT 1 FROM ficha_fuente f2 JOIN fuente u2 ON u2.id = f2.fuente_id
+                    LEFT JOIN original o ON o.id = u2.original_id
+                    WHERE f2.ficha_id = f.id AND u2.original_id IS NOT NULL
+                      AND NOT coalesce(o.estado = 'aceptado' AND (:lo_ve_todo OR json_array_length(o.lectores) = 0
+                                       OR jsonb_exists_any(o.lectores::jsonb, :papeles)), false))
                 GROUP BY f.id, q
-                ORDER BY relevancia DESC, f.codigo
+                ORDER BY (:comun <> '' AND f.cliente_id IS NULL), relevancia DESC, f.codigo
                 LIMIT :limite
                 """
             ),
-            {"consulta": consulta, "cliente": self.cliente_id, "limite": limite},
+            {"consulta": consulta, "cliente": self.cliente_id, "limite": limite, "comun": comun,
+             "lo_ve_todo": reglas.es_aprobador(self.quien), "papeles": sorted(self.quien.roles),
+             "marcas": "StartSel=\x02, StopSel=\x03, MaxWords=45, MinWords=20, MaxFragments=2, "
+                       "FragmentDelimiter=\" … \""},
         ).mappings()
         return [dict(f) for f in filas]

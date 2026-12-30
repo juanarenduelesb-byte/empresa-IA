@@ -1,6 +1,6 @@
 # Oficina de agentes de Esclusa
 
-Artefacto de Claude "Esclusa · Oficina de agentes". Archivos: `index.html`, `entregables.js`, `api.js` (adaptador con la API), `siniestros.js` (bandeja de siniestros), `brain.json`, `oficina.css` (piel), `viva.js` (3D), `caras.webp` y `retratos/` (caras de los agentes) y `vendor/` (librerías; ver [LICENCIAS](vendor/LICENCIAS.md), D-015 y D-016).
+Artefacto de Claude "Esclusa · Oficina de agentes". Archivos: `index.html`, `entregables.js`, `api.js` (adaptador con la API), `siniestros.js` (bandeja de siniestros), `conocimiento.js` (buscar en los documentos del cliente), `brain.json`, `oficina.css` (piel), `viva.js` (3D), `caras.webp` y `retratos/` (caras de los agentes) y `vendor/` (librerías; ver [LICENCIAS](vendor/LICENCIAS.md), D-015 y D-016).
 
 Es una planta isométrica con siete departamentos y 34 agentes alrededor del cerebro. El séptimo departamento es **Sectores**: seis expertos (seguros, sanidad privada, asesorías y despachos, servicios financieros no bancarios, industria y logística). La priorización está en `knowledge/sectores/priorizacion.md`.
 
@@ -11,6 +11,7 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 
 - **La API, con los encargos que se retoman (R9):** borrar cancela, los reintentos no ensucian la auditoría, lo que no se pudo guardar se guarda al volver y los siniestros solo salen en su bandeja. Se ensaya con `python3 tools/ensayo_api.py`. Detalle: [docs/24](../docs/24-base-de-datos.md#la-oficina-sobre-la-api-n3b).
 
+- **Conocimiento (NX2, [docs/39](../docs/39-proceso-referencia.md)):** con la API, buscar en los documentos del cliente y ver de qué documento, apartado y líneas sale cada cosa; añadirlos y decidir si valen (`conocimiento.js`). Se ensaya con `python3 tools/ensayo_api.py conocimiento`.
 - **Siniestros (Q7, [docs/39](../docs/39-proceso-referencia.md)):** con la API, bandeja del tramitador para el proceso de referencia (`siniestros.js`): mensaje, hechos, reglas, revisión, aprobación, libro y parada. IA y aseguradora simuladas. Sin ninguno abierto enseña «Cómo va» (Q15): tiempo, leídos sin corregir, coste y los que lleva una persona. «Te esperan» cuenta solo lo que puede hacer quien mira, y al entrar se abre la bandeja si hay algo (NV4).
 
 - **Secciones (F1, [docs/25](../docs/25-portal-interno.md)):** barra siempre visible con Inicio, Encargos, Proyectos, Clientes, Cerebro, Calendario y Agentes; las acciones (Nuevo proyecto, Decisiones, Reunión) van aparte. La oficina se abre en **Oficina** (el edificio); **Inicio** reúne lo que espera tu OK y las preguntas de los agentes, rutinas pendientes, lo que está en curso, lo próximo y las decisiones con fecha. **Clientes** agrupa los proyectos por cliente. La planta 2D/3D es la sección Agentes.

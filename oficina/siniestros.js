@@ -578,5 +578,5 @@
     '@media (max-width:900px){.sn{grid-template-columns:1fr}.sn-iz{border-right:0}.sn.con .sn-iz{display:none}.sn:not(.con){display:block;overflow:auto}.sn:not(.con) .sn-l,.sn:not(.con) .sn-x{overflow:visible}.sn:not(.con) .sn-el{display:none}.sn-volver{display:block}}' +
     '@media (max-width:560px){.sn-pasos{grid-template-columns:repeat(3,1fr);gap:8px 4px}.sn-x{padding:12px 14px 28px}}';
   document.head.appendChild(css);
-  window.Siniestros = {montar: montar, estado: estado, abrir: abrir};
+  window.Siniestros = {montar: montar, estado: estado, abrir: abrir, piezas: {el: el, meter: meter, pill: pill, hora: hora, legible: legible}};
 })();

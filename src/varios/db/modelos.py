@@ -58,6 +58,8 @@ ESTADOS_TAREA = ("queued", "running", "needs_approval", "succeeded", "blocked", 
 ESTADOS_FICHA = ("raw", "draft", "validated", "approved", "deprecated", "disputed")
 CLASIFICACIONES = ("publico", "interno", "confidencial", "datos_personales", "datos_salud")
 ESTADOS_DOCUMENTO = ("cuarentena", "aceptado", "rechazado")
+ESTADOS_ORIGINAL = ("cuarentena", "aceptado", "retirado", "rechazado")  # NX2
+LARGO_ORIGINAL = 200_000
 CANALES = ("correo", "telefono", "whatsapp", "formulario", "presencial")  # los de seguros/apertura.py (Caso)
 LARGO_MENSAJE = 20_000  # caracteres; el mismo tope que la entrada de `modelo.extraer_hechos` (capacidades.json)
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
@@ -630,12 +632,49 @@ class Parada(Base):
 # ----------------------------- Conocimiento (cerebro) -----------------------------
 
 
+class Original(Base):
+    """Un documento del cliente, tal como llegó (NX2, `varios.db.conocimiento`). El texto no se cambia: la base solo
+    deja borrarlo entero, al rechazarlo. `lectores` son los papeles que pueden leerlo; vacío, todos los del cliente."""
+
+    __tablename__ = "original"
+    __table_args__ = (
+        CheckConstraint(_en("estado", ESTADOS_ORIGINAL), name="estado"),
+        CheckConstraint("length(huella_sha256) = 64", name="huella"),
+        CheckConstraint(f"length(contenido) <= {LARGO_ORIGINAL}", name="largo"),
+        CheckConstraint("(estado = 'rechazado') = (contenido IS NULL)", name="borrado"),
+        CheckConstraint("estado = 'cuarentena' OR (decidido_por IS NOT NULL AND length(btrim(motivo)) > 0)",
+                        name="decidido"),
+        Index("uq_original_huella", "cliente_id", "huella_sha256", unique=True,
+              postgresql_where=text("estado <> 'rechazado'")),
+        _mismo_cliente_unico("original"),
+        _mismo_cliente("original", "subido_por", "usuario"),
+        _mismo_cliente("original", "decidido_por", "usuario"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    nombre: Mapped[str] = mapped_column(String(200))
+    titulo: Mapped[str] = mapped_column(String(200))
+    tamano_bytes: Mapped[int] = mapped_column(BigInteger)
+    huella_sha256: Mapped[str] = mapped_column(String(64))
+    contenido: Mapped[str | None] = mapped_column(Text)
+    lectores: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    avisos: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    estado: Mapped[str] = mapped_column(String(12), default="cuarentena", server_default="cuarentena")
+    subido_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id"))
+    creado_en: Mapped[datetime] = _creado()
+    decidido_por: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("usuario.id"))
+    decidido_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    motivo: Mapped[str | None] = mapped_column(Text)
+
+
 class Fuente(Base):
     """Fuente citable. Las comunes (cliente_id nulo) vienen de tools/org_data/fuentes.py."""
 
     __tablename__ = "fuente"
     __table_args__ = (
         UniqueConstraint("cliente_id", "codigo", name="uq_fuente_cliente_codigo", postgresql_nulls_not_distinct=True),
+        CheckConstraint("original_id IS NULL OR cliente_id IS NOT NULL", name="original_con_cliente"),
+        _mismo_cliente("fuente", "original_id", "original"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID | None] = _cliente(nullable=True)
@@ -646,6 +685,7 @@ class Fuente(Base):
     tipo: Mapped[str] = mapped_column(String(60), default="", server_default="")
     autoridad: Mapped[str] = mapped_column(String(20), default="", server_default="")
     vigencia: Mapped[str] = mapped_column(String(60), default="", server_default="")
+    original_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("original.id"))  # NX2: de qué documento sale
     estado: Mapped[str] = mapped_column(String(20), default="draft", server_default="draft")
     creado_en: Mapped[datetime] = _creado()
 

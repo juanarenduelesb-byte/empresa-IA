@@ -1,40 +1,36 @@
 ---
 tipo: "mapa"
 comunidad: 18
-miembros: 19
-cohesion: 0.16
+miembros: 22
+cohesion: 0.29
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 18 · processes/examenes-puestos · IA y evaluación y Datos de prueba
+# Comunidad 18 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.29.
 
 ## Documentos
 
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
-- [[processes/examenes-puestos/dat/salidas/c1-A|Casos inventados · Riesgo extraordinario (posible vía Consorcio)]]
-- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
-- [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
-- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
-- [[processes/examenes-puestos/dat/salidas/c1-B|Casos de prueba: riesgo extraordinario (posible Consorcio)]]
-- [[processes/examenes-puestos/dat/salidas/c2-A|Resultados del examen de extracción: por qué no suma]]
-- [[processes/examenes-puestos/dat/salidas/c2-B|Examen de extracción: por qué no cuadran las cifras]]
-- [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
-- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
-
-## Habilidades
-
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c3|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
+- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
+- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c1|Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura]]
+- [[processes/examenes-puestos/int/salidas-casa/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
+- [[processes/examenes-puestos/int/salidas-casa-corta/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/int/salidas-casa-corta/c2|Fisioterapia Almenara: demo de agenda del martes 18 de mayo de 2027]]
+- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
+- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
+- [[processes/examenes-puestos/int/salidas-casa-control/c1|Suministros Valdecorza: plan de conexión del lector de pedidos con su ERP]]
+- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[processes/examenes-puestos/int/salidas-casa/c2|Demo de agenda para Fisioterapia Almenara · martes 18 de mayo de 2027]]
+- [[processes/examenes-puestos/int/salidas-casa-control/c2|Fisioterapia Almenara: demo del martes 18 de mayo]]
+- [[integrations/README|Integraciones]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[integrations/connectors/README|Conectores]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]

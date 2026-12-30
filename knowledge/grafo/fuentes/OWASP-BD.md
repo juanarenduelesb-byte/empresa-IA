@@ -23,7 +23,7 @@ tags:
 ## Citada en
 
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
-- [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
+- [[docs/24-base-de-datos|Base de datos (D-023)]]
 - [[knowledge/ingenieria/cloud-security-architect|Cloud Security Architect]]
 - [[knowledge/ingenieria/data-engineer|Data Engineer]]
 - [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]

@@ -1,20 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 23
-miembros: 5
-cohesion: 0.4
+miembros: 4
+cohesion: 1.0
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 23 · processes/examenes-puestos · Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas) y Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)
+# Comunidad 23 · negocio/_texto · hoja-taller.pdf y hoja-visita.pdf
 
-5 nodos agrupados por el algoritmo de Louvain. Cohesión 0.4.
+4 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
-- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[precedents/plantilla-precedente|<título>]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
+- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]

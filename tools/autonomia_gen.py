@@ -80,7 +80,7 @@ def generar() -> str:
           "riesgo de la [Guía v1.4](fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md) (§3: lo de riesgo alto se prepara pero no se "
           "finaliza ni se envía solo) y la regla de [CLAUDE.md](../CLAUDE.md): %s" % d["regla"],
           "",
-          "## Cómo se sube y se baja (propuesta)",
+          "## Cómo se sube y se baja",
           "",
           "- **Subir un nivel** (nunca dos de golpe): la métrica del proceso cumple el umbral durante el periodo y lo aprueba un socio. "
           "El periodo propuesto para todos es «%s»; el umbral es %s." % (d["procesos"][0]["subir"]["periodo"], d["procesos"][0]["subir"]["umbral"]),
@@ -90,7 +90,7 @@ def generar() -> str:
           "- **Lo que el catálogo da a una persona sigue siendo de una persona.** El nivel mide lo que hacen las reglas, los sistemas y "
           "la IA; los pasos que las fichas de [processes/catalog/](../processes/catalog/) marcan como «Persona» no se automatizan al subir de nivel (columna «Siempre "
           "de una persona»). Por eso un proceso con pasos humanos no puede tener el techo en A4.",
-          "- Los periodos y la regla de bajada son una propuesta de esta noche, no un dato: los fijan los socios con D-027.",
+          "- Los periodos y la regla de bajada los propuso Claude y los aprobó Juan con D-027 (30/12/2026); no salen de un dato medido.",
           "",
           "## Procesos",
           "",

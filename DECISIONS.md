@@ -5,7 +5,7 @@
 - Decisión: evolucionar desde una visión centrada en CEO/agentes hacia procesos completos, con CEO como coordinador.
 - Motivo: valor en completar procesos con controles, integraciones, medición y trazabilidad.
 - Impacto: Process Discovery, Process Engine, Integration Hub, Operational Intelligence y Client Deployment Management.
-- Estado: propuesta; validar con primer piloto.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Se valida con el primer piloto.
 
 ## D-002 — Modelo matricial
 Departamentos funcionales reutilizables + especialistas sectoriales activados según contexto. Evitar un agente por combinación. Estado: diseño.
@@ -69,14 +69,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Decisión: las fichas de especialistas (`knowledge/<departamento>/`), el índice de navegación, el registro de fuentes y las fichas P01–P38 se generan con `python3 tools/org_gen.py` desde `tools/org_data/`. No se editan a mano; `--check` falla si están desactualizadas.
 - Motivo: 25 fichas, 38 procesos y 40 fuentes a mano se contradicen enseguida. Es el mismo patrón que D-010 para los diagramas.
 - Riesgo: editar Python para cambiar un texto es menos cómodo. Mitigación: los textos libres (metodologías, plantillas, precedentes) siguen siendo Markdown normal.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-014 — Adelantar un prototipo mínimo del motor de procesos
 - Fecha: 2026-11-17
 - Decisión: `src/varios/procesos/` contiene ya un motor en memoria (estados, transiciones, aprobación humana, QA, reintentos, idempotencia y validación de definiciones) con pruebas en `tests/`. Solo Python estándar, pytest y Ruff, que ya están en el stack. Sin FastAPI, PostgreSQL ni persistencia todavía.
 - Motivo: fijar en código y pruebas las reglas que hoy solo están en documentos (nadie se aprueba a sí mismo, el tenant sale de la identidad, la IA no cambia estados). Las semanas 1–5 del plan lo sustituirán por la versión persistente.
 - Riesgo: parecer más avanzado de lo que está. No es el piloto: no hay base de datos, ni API, ni aislamiento real entre clientes.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-015 — Entregables en archivos reales, memoria y Google Drive en la oficina de agentes
 - Fecha: 2026-11-17
@@ -88,7 +88,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: los socios necesitan entregables utilizables, no solo texto, y que lo hecho sirva para lo siguiente. Las librerías son estándar, se ejecutan en local y no envían datos a terceros.
 - Alcance: solo la oficina (artifact). No forman parte del stack del piloto (Python, FastAPI…); si el piloto necesita generar archivos, se decidirá aparte.
 - Riesgo: un formato mal generado o una memoria con lecciones equivocadas. Mitigación: todo sale como borrador; los entregables tienen versiones y las entradas de memoria se pueden borrar. Drive solo lee y pide permiso la primera vez.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-016 — Vista 3D de la oficina de agentes con Three.js
 - Fecha: 2026-11-17
@@ -99,7 +99,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: los socios quieren ver la oficina como una oficina real: quién trabaja, quién espera su OK y quién habla con quién, sin que los textos tapen el plano.
 - Alcance: solo la oficina (artifact). No forma parte del stack del piloto.
 - Riesgo: rendimiento en equipos sin GPU y 0,8 MB más de librería. Mitigación: calidad adaptativa (sin oclusión ambiental y sombras más ligeras si baja de 45 FPS), carga bajo demanda y vuelta al 2D.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-017 — La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions
 - Fecha: 2026-11-17
@@ -111,7 +111,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas descartadas: un token de GitHub dentro de la oficina (secreto expuesto en el navegador); exportar a mano un paquete cada día (se olvida).
 - Privacidad: no se vuelca el texto de los documentos subidos, ni los proyectos marcados como confidenciales, ni nada que parezca un secreto. Antes de L2, con clientes reales, hay que revisar este volcado con Legal: el repositorio no es lugar para datos de clientes.
 - Riesgo: un volcado con datos que no debían subir. Mitigación: filtros en el script, aceptación con revisión según D-012 y escáner de secretos en `check_repo.py`.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-018 — El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas
 - Fecha: 2026-11-17
@@ -123,7 +123,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas descartadas: usar Graphify tal cual (orientado a código; necesita NetworkX, Leiden y un modelo para leer documentos, lo que añade dependencias y tokens); base de datos de grafos (no hace falta con 3.400 nodos).
 - Tecnología nueva: ninguna. Python estándar.
 - Riesgo: que una relación INFERIDA se tome como hecho. Mitigación: va etiquetada y con puntuación, y el agente recibe la instrucción de comprobarla.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-019 — Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo
 - Fecha: 2026-11-17
@@ -136,7 +136,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: los socios quieren recibir solo trabajo revisado a fondo y que cada corrección mejore la oficina.
 - Alcance: la oficina interna. La matriz de aprobaciones por riesgo del producto (docs/14) no cambia.
 - Riesgo: más coste en tokens y bucles si Calidad es demasiado dura. Mitigación: máximo 4 rondas por versión y escalado al socio.
-- Estado: propuesta. Cambiada por D-063 (24/12/2026): una revisión, una corrección y se entrega.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Con el cambio de D-063 (24/12/2026): una revisión, una corrección y se entrega.
 
 ## D-020 — Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento
 - Fecha: 2026-11-17
@@ -147,7 +147,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
   - Calidad, seguridad y legal: Cumplimiento normativo (inventario de IA, registro de tratamientos, alfabetización del art. 4, matriz de evidencias).
 - Motivo: cubrir huecos del plan hasta el 12/02/2027 (forma jurídica y facturación, precio, CI y copias, panel de S10) y lo que necesitará el primer cliente regulado. Recursos humanos y alianzas se dejan para cuando haya contrataciones o nicho elegido.
 - Riesgo: más agentes, más coordinación y más tokens. Mitigación: cada puesto tiene límites claros y el CEO solo los convoca cuando el encargo lo pide.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-021 — El cerebro se abre en Obsidian: el repositorio es el vault
 - Fecha: 2026-11-18
@@ -160,7 +160,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: los socios quieren navegar y editar el cerebro con un editor cómodo y ver el grafo, sin un servicio nuevo ni coste de tokens.
 - Tecnología nueva: Obsidian (aplicación de escritorio gratuita, ya instalada por un socio) y su plugin Obsidian Git. No entra en el stack del piloto ni en producción; los datos siguen siendo Markdown en Git.
 - Riesgo: que alguien edite a mano un archivo generado y CI lo pise o falle. Mitigación: Inicio.md y cada nota generada dicen qué no se edita; CI comprueba que lo generado está al día.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-022 — Trabajo nocturno de Claude con plan diario e informe de la mañana
 - Fecha: 2026-11-26
@@ -198,7 +198,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Decisión: la oficina tiene una barra de secciones siempre visible: Inicio, Encargos, Proyectos, Clientes, Cerebro, Calendario y Agentes (la planta 2D/3D). Las acciones van aparte. Se abre en Inicio, con lo que espera a un socio primero, y quien lo prefiera puede entrar por la planta. Auditoría, referencias y siguientes pasos en `docs/25-portal-interno.md`.
 - Motivo: lo primero que necesita un socio es lo que espera su OK. Además, la navegación oculta o tapada hace el trabajo más lento (NN/g), y las referencias de gestión de trabajo (Linear, Basecamp, GitHub) separan la bandeja de lo que pide atención del resto.
 - Riesgo: cambiar la costumbre de entrada. Mitigación: no se quita nada, las teclas de antes siguen y la casilla «Abrir la oficina aquí» devuelve la entrada por la planta.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-026 — Cada agente sirve a un proceso medido: de 34 se quedan 22
 - Fecha: 2026-11-26
@@ -214,7 +214,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: docs/22 («La autonomía se gana con datos»), CLAUDE.md (aprobación humana en lo externo, financiero, legal y contractual) y la Guía v1.4 §3. Los niveles se inspiran en los cinco papeles del usuario de Feng, McDonald y Zhang (`KNIGHT-NIVELES-AUTONOMIA`), sin coincidir uno a uno (A2 no tiene equivalente y A4 conserva el muestreo humano que su L5 no tiene; corregido el 27/11, ver docs/29): la autonomía es una decisión de diseño, no una consecuencia de la capacidad.
 - Alternativas descartadas: un nivel por agente en vez de por proceso (el riesgo está en la acción, no en quién la hace; Guía v1.4 §3: «clasificar cada tarea»).
 - Riesgo: que un nivel suba por costumbre. Mitigación: `tests/test_autonomia.py` falla si algo sensible pasa de A2; el periodo de 4 semanas y el umbral los fijan los socios.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-028 — La oficina guarda en la API: identidad por token firmado y PyJWT
 - Fecha: 2026-11-26
@@ -222,7 +222,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: CLAUDE.md (el cliente sale de la identidad autenticada) y las hojas de OWASP: la de FastAPI recomienda PyJWT con algoritmo fijo y `exp`, `iss` y `aud` obligatorios (`OWASP-FASTAPI`); la de IDOR, comprobar el acceso por objeto en cada petición y responder igual si no existe (`OWASP-IDOR`). PyJWT es lo que verificará también los tokens del proveedor de identidad (OIDC) cuando llegue: solo cambia `identidad.verificar`.
 - Alternativas descartadas: cabeceras con el usuario y el cliente (son datos que envía el usuario); un token propio con hmac de la biblioteca estándar (reinventar JWT y rehacerlo con el proveedor real); esperar al proveedor de identidad (bloquea N3b y S5).
 - Riesgo: un secreto compartido HS256 filtrado permite crear tokens. Mitigación: secreto solo en el entorno (`VARIOS_JWT_SECRETO`, mínimo 32 caracteres), tokens de 60 minutos, ningún dato real hasta L2 y sustitución por el proveedor de identidad antes de L2 (decisión pendiente de Juan).
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-029 — El trabajo nocturno de Claude sube directo a `main`, sin propuesta de cambios
 - Fecha: 2026-11-27 (registra lo que Juan pidió el 26/11/2026; anotado por la tanda de las 04:00)
@@ -230,7 +230,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Juan lo pidió el 26/11/2026 («los socios lo pidieron así», `docs/21`) para que las tandas no dejen ramas sueltas ni propuestas sin fusionar; con el borrado automático de ramas activado, las propuestas de una noche de seis tandas eran ruido. No estaba en DECISIONS.md, aunque cambia cómo se aplica D-012.
 - Alternativas descartadas: una propuesta por tanda aceptada sola (D-012 tal cual), que dejaba ramas y no añadía revisión humana.
 - Riesgo: un error llega a `main` sin que nadie lo lea. Mitigación: comprobaciones de CI en cada subida, la siguiente tanda arregla un CI en rojo antes de nada, repaso crítico al final de cada noche y el Registro con lo que cambió.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Los documentos de `governance/` siguen esperando a un socio.
 
 ## D-030 — La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos
 - Fecha: 2026-11-27
@@ -244,7 +244,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Tecnología: GEPA o DSPy serían nuevas. No entran con esta decisión: en la semana 9 se compara usar GEPA o DSPy con un bucle propio más simple y se propone en una decisión aparte.
 - Alternativas descartadas: entrenar o ajustar un modelo propio (coste, datos reales que no tenemos y riesgo regulatorio); cambiar instrucciones a mano sin examen (no se sabe si mejora).
 - Riesgo: sobreajuste a un banco pequeño (25 o 50 casos) y coste de las ejecuciones. Mitigación: casos reservados, presupuesto por ejecución (M-046) y aprobación humana.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-031 — Posponer, caducar y tareas se guardan en la API; una aprobación caducada vuelve como pregunta
 - Fecha: 2026-11-27 (tanda de las 22:00, N3c)
@@ -258,7 +258,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Tecnología: ninguna nueva (migración 0003 de Alembic).
 - Alternativas descartadas: un proceso programado que caduque (otra pieza que desplegar y vigilar en el piloto; se puede añadir después con la misma función `caducar_vencidas`); caducar a RETRABAJO (sube la versión y pide rehacer algo que nadie ha rechazado); dejar la aprobación pendiente para siempre (es lo que pasaba y contradice P10).
 - Riesgo: la caducidad solo ocurre cuando ese cliente hace alguna petición, así que la base puede guardar como pendiente algo ya vencido hasta entonces; nadie puede decidirlo porque decidir comprueba el plazo. Cada petición hace una consulta más (índice parcial sobre las pendientes).
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-032 — La cartera de pólizas del cliente se guarda en su propia tabla
 - Fecha: 2026-11-27 (tanda de las 22:00, A5)
@@ -267,7 +267,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas descartadas: una tabla genérica de «datos del cliente» en JSON (sin comprobaciones y más fácil de llenar de cualquier cosa); dejar la cartera en archivos (no es multicliente ni pasa por RLS).
 - Riesgo: es la primera tabla de un sector concreto en el núcleo. Si Varios trabaja en otros sectores (pregunta 11), cada uno traerá las suyas; habrá que decidir si van en un esquema por sector.
 - Tecnología: ninguna nueva.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-033 — Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios
 - Fecha: 2026-11-27 (tanda de las 22:00, S3a)
@@ -277,7 +277,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Tecnología que entraría al aprobarla: Keycloak (contenedor) y el extra `crypto` de PyJWT (`cryptography`) para RS256. Ninguna se añade con esta propuesta.
 - Riesgo: alrededor de 1,25 GB más de memoria en el servidor según la guía de Keycloak (`KEYCLOAK-SIZING`) y una pieza más que actualizar. Mitigación: imagen fijada por versión y copia de su base con las de Varios.
 - Pruebas: `tests/db/test_identidad_proveedor.py` con un proveedor simulado (roles socio, agente y cliente; emisor, audiencia, caducidad, firma, `nbf` y `alg: none`).
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Se añade cuando se construya la identidad de verdad, no ahora; antes de L2.
 
 ## D-034 — La vista 3D de la oficina pasa a ser un edificio, con modelos CC0 en assets/
 - Fecha: 2026-11-28 (sesión de día, a petición de Juan)
@@ -286,7 +286,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas: modelos a medida en Blender (coste y tiempo); seguir con figuras de código (menos creíbles); comprar modelos (licencias por revisar).
 - Riesgo: 6,5 MB más en el repositorio y más carga en ordenadores modestos. Mitigación: modelos cuantizados, calidad que baja sola si van menos de 30 fotogramas por segundo, y en el artefacto no se publican los binarios.
 - Pendiente: los paseos y conversaciones entre agentes de la planta anterior aún no están en el edificio.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-035 — Proveedor de identidad simulado en la API para entrar en local, y espacio interno «Varios» en la semilla
 - Fecha: 2026-11-28 (tanda de las 22:00, S3b)
@@ -295,7 +295,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas: seguir pegando un token a mano (no dice quién ha entrado ni deja salir); levantar ya Keycloak (es D-033, sin aprobar, y 1,25 GB más); un proveedor simulado aparte en otro proceso (más piezas para lo mismo).
 - Riesgo: que se encienda fuera del portátil y cualquiera entre como un socio sin contraseña. Mitigación: apagado por defecto, se niega fuera de `local` y `pruebas` (prueba incluida) y se quita al elegir el proveedor real.
 - Pruebas: `tests/db/test_entrada_socios.py`. Documentado en docs/24 y docs/31.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-036 — Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio
 - Fecha: 2026-11-28 (tanda de las 22:00, S4b)
@@ -313,7 +313,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: S4a pide una interfaz única y que CI no llame a nada; el SDK de Anthropic sería una tecnología nueva (CLAUDE.md) para una sola llamada HTTP, y los reintentos y el registro los queremos con nuestras reglas (P22, sin texto de clientes en el registro).
 - Alternativas: el SDK oficial de Anthropic (trae reintentos y tipos; se puede proponer cuando se use más de una función de la API); LiteLLM u otra capa multi-proveedor (más piezas de las que hacen falta con un proveedor).
 - Riesgo: cabeceras, códigos de error y campos de uso escritos sin cotejar con la documentación esta noche (pendiente de aprobación en docs/21). Mitigación: probarlo con una clave real fuera de CI antes de usarlo en el examen.
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-038 — Las referencias entre tablas de cliente exigen el mismo cliente en la propia base
 - Fecha: 2026-11-29 (tanda de las 05:30, repaso)
@@ -321,7 +321,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: las claves foráneas se comprueban sin RLS (`PG-RLS-DOC`: «Referential integrity checks, such as unique or primary key constraints and foreign key references, always bypass row security»). Con `varios_app` y el cliente A fijado, la base aceptaba una tarea de A colgada del encargo de B o un encargo de A con un autor de B (comprobado contra PostgreSQL 16): solo lo impedía el repositorio. Con la doble clave lo impide la base, como ya hace con la RLS.
 - Alternativas: dejarlo en el código (una sola defensa); sustituir la clave suelta por la doble con `ON DELETE SET NULL (columna)` de PostgreSQL 15+ (SQLAlchemy no admite esa forma en el modelo); disparadores que comparen el cliente (más código propio).
 - Riesgo: un índice único más por tabla padre y una comprobación más por escritura; con el volumen del piloto, despreciable. Fuera quedan las tablas de conocimiento (`ficha_fuente`): una ficha de un cliente puede citar una fuente común, con cliente nulo, y la clave doble no lo admitiría. Ampliación del 29/11 (tanda de las 07:50, repaso): para `ficha_fuente` hay un disparador (migración 0007) que exige que la ficha sea del cliente de la fila y la fuente común o de ese cliente, también para el administrador; antes la base aceptaba unir la ficha o la fuente de otro cliente. Es la alternativa de los disparadores, solo donde la clave doble no sirve. Queda sin comprobar en la base que el administrador cambie después el cliente de una ficha o de una fuente ya citada (la aplicación no puede: su RLS exige el mismo cliente al cambiar).
-- Estado: propuesta.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-039 — Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro
 - Fecha: 2026-11-29 (sesión de día, a petición de Juan)
@@ -422,7 +422,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo (hecho, del BOE): un sistema que remite se presume que cumple por diseño el art. 8 del Reglamento, no tiene que firmar los registros (RRSIF art. 16.3) y no le aplican el registro de eventos ni varias comprobaciones (Orden HAC/1177/2024, art. 3). Sin remitir hay que firmar cada registro con XAdES y un certificado cualificado (Orden art. 14) y llevar los eventos (art. 9). Hipótesis: para un centro pequeño es más sencillo dar el certificado una vez que mantener firma y eventos.
 - Riesgo: hace falta el certificado electrónico del centro (o representación, Orden art. 5) y conexión; si falla, el programa reintenta cada hora y avisa de cuántos faltan (art. 16.4). Una vez se remite, se sigue hasta el 31/12 de ese año (Orden art. 17).
 - Preparado (09/12/2026, G3): los dos modos comparten registros, cadena y huella; el registro de eventos está hecho por si se elige no remitir. Ver `docs/fuentes/aeat/README.md`.
-- Estado: propuesta (la aprueba un socio).
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Encenderlo sigue pidiendo el certificado del centro, el visto bueno del asesor fiscal y la declaración responsable.
 
 ## D-053 — Servicios a medida como familia propia
 - Fecha: 2026-12-10 (Claude, tanda nocturna G6, a petición de Juan)
@@ -430,7 +430,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: es lo que piden las pymes del estudio de Álvaro y lo que vende el competidor además de sus programas; casi todo ya lo hemos hecho para nosotros.
 - Riesgo: dispersión frente al proceso de referencia (D-011) y Oficios (D-050); parecernos a una agencia de automatización. Si en seis meses no trae ningún diagnóstico, se replantea.
 - Sin precios ni duraciones medidas: precios «[POR CONFIRMAR]» (Álvaro) y duraciones como hipótesis.
-- Estado: propuesta (la aprueba un socio). Propuesta de Claude: empezar solo por formación y puesta en marcha.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Se empieza solo por formación y puesta en marcha. Los precios los pone Álvaro.
 
 ## D-054 — Hostelería como familia nueva y su lugar en el orden
 - Fecha: 2026-12-13 (Claude, tanda nocturna H1, a petición de Juan: «hostelería es muy importante»)
@@ -455,7 +455,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: CLAUDE.md («código fijo para reglas»; una sola fuente de verdad) y la Guía v1.4 §4 y §5 (gateway, denegar por defecto, aprobación vinculada al payload exacto, kill switch). Con las reglas copiadas, cada arreglo de repaso hubo que hacerlo dos veces (28 y 29/11).
 - Alternativas descartadas: una librería de workflows o de colas (Temporal, Celery, Prefect): tecnología nueva que el piloto no necesita con 20 casos; dejar el motor en memoria como está (las pruebas del Control B no probarían el camino que usa la API).
 - Riesgo: el cambio toca código ya probado. Mitigación: las pruebas actuales de `test_motor.py` y `tests/db/` no se cambian y tienen que seguir en verde.
-- Estado: propuesta. Sin tecnología nueva.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Sin tecnología nueva.
 
 ## D-057 — Presupuestos para autónomos, como perfil del programa de centros
 - Fecha: 2026-12-22 (B0, tanda presupuestos)
@@ -464,7 +464,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativa: programa aparte, más ligero y sin nada de centros. Habría que repetir instalador, copias, PIN y permisos.
 - Riesgo: el programa crece (12 perfiles) y un autónomo que solo quiere presupuestos instala un programa local para algo que Holded, Billin o STEL Order dan en la nube, con móvil y factura. La parte difícil de defender al venderlo es esa, no la técnica.
 - Sin precios: [POR CONFIRMAR] (Álvaro).
-- Estado: propuesta (la aprueba un socio).
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). El precio lo pone Álvaro.
 
 ## D-058 — Cómo se ejecuta y se guarda el proceso del siniestro
 - Fecha: 2026-12-22 (Q0 a Q8, tanda referencia; sobre D-056, que sigue en propuesta)
@@ -472,7 +472,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: que se pueda reconstruir cada caso, que un corte no abra dos partes y que un dato de salud no quede donde no se puede quitar. Los puntos 4 y 7 salen del repaso de seguridad (Q8).
 - Alternativas descartadas: una cola (Celery, Temporal), por lo mismo que en D-056; guardar la frase del modelo sobre datos que no casan, que ayudaría al tramitador pero puede llevar un dato de salud; anotar el libro en el último paso, que deja fuera los partes rechazados.
 - Riesgo: (6) obliga a dos personas en cada correduría; (4) obliga al tramitador a volver al canal original cuando hay heridos. Falta decidir qué proceso lanza el ejecutor para todos los clientes.
-- Estado: propuesta (la aprueba un socio).
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-059 — empresa-IA es la parte de servicios de Esclusa y su oficina oficial
 - Fecha: 2026-12-23
@@ -489,7 +489,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Juan la pidió «súper moderna, realista», con todos los agentes y viendo cómo hablan entre ellos; y el tablero de Encargos montaba unas columnas sobre otras.
 - Caras y nombres: cada agente tiene un nombre y un retrato realista hechos con IA (Picsart, modelo Nano Banana Pro). No son personas reales, tampoco el CEO digital (Elena Vidal). Encima de los agentes salen los dos cofundadores, Juan Álvarez-Rendueles y Álvaro Vivas, con las fotos que dio Juan: son personas, no agentes, y no reciben encargos. La página de Agentes lo dice (Reglamento de IA, art. 50). El puesto sigue siendo lo que usa el CEO para repartir.
 - Impacto: `oficina/index.html`, `oficina.css`, `viva.js`, `caras.webp`, `retratos/`. Sin librerías nuevas.
-- Estado: pedida por Juan el 23/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+- Estado: pedida por Juan el 23/12/2026 en el chat; resultado aprobado (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
@@ -509,7 +509,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Decisión: todo trabajo de Esclusa que Claude haga fuera de la oficina se apunta en su base de datos con el origen a la vista («Desde un chat con Claude» o «Tarea programada»), por pasos y con su resultado, como dice `docs/41-oficina-al-dia.md`. La página lo enseña y nunca lo ejecuta.
 - Motivo: Juan pidió que las tareas de los chats, las programadas y las nocturnas se vean ahí y estén siempre al día.
 - Riesgo: depende de que cada sesión lo apunte; si una se corta, la tarjeta se queda «Sin noticias desde…». La oficina tiene invitados de fuera: por eso las reglas de qué no se escribe.
-- Estado: pedida por Juan el 23/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+- Estado: pedida por Juan el 23/12/2026 en el chat; resultado aprobado (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-062 — Gestión para autónomos, como perfil propio sobre la facturación común
 - Fecha: 2026-12-24 (GT0, tanda 1)
@@ -518,7 +518,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas descartadas: añadirlo al perfil `autonomo` (Presupuestos dejaría de poder venderse sin VERI*FACTU); una factura por cada tipo de IVA (el cliente firmó un presupuesto y recibiría dos facturas); un programa aparte (repetir series, copias, cifrado y permisos).
 - Riesgo: ampliar la facturación común toca lo que usan trece perfiles; por eso va primero, sola y sin cambiar pruebas. El de negocio pesa más: los programas conocidos son de móvil y nube, con foto del recibo, y este vive en un ordenador. **Antes de invertir más allá de GT4 conviene enseñárselo a dos o tres autónomos.**
 - Lo que falta y no es código: asesor fiscal (seis preguntas en `servicios/empresas-y-autonomos/gestion/normativa.md`), VERI*FACTU y la declaración responsable, y el precio, que pone Álvaro.
-- Estado: propuesta (la aprueba un socio). Sin tecnología nueva.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Sin tecnología nueva. Siguen pendientes las seis preguntas al asesor fiscal y el precio (Álvaro).
 
 ## D-063 — Lo que se pide se entrega hecho: Calidad mejora, no frena
 - Fecha: 24/12/2026
@@ -526,7 +526,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Juan: «quiero que lo que se pida se haga […], calidad siempre lo rechaza y al final nunca se acaba haciendo nada». El 24/12, su encargo de reels dio siete vueltas entre el jefe comercial y Calidad sin entregar nada: la entrega se cortaba por larga y la rúbrica exigía un 4,5 sin un solo fallo medio.
 - Lo que no cambia: nada se envía, publica, paga ni firma solo; no se inventan datos; la rúbrica de entregables a clientes (`src/varios/calidad/rubrica.py`) y la matriz de aprobaciones (docs/14) siguen igual.
 - Riesgo: llegarán entregas con algún fallo que antes se habría parado. Mitigación: la nota y los fallos que vio Calidad quedan a la vista en cada entrega.
-- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+- Estado: pedida por Juan el 24/12/2026 en el chat; resultado aprobado (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-064 — Un centro de mando por departamento, dentro de Proyectos
 - Fecha: 24/12/2026
@@ -535,7 +535,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Juan quiere impulsar Esclusa en Instagram y verlo todo en un sitio.
 - Riesgo: resta tiempo al proceso de referencia (D-011), y los créditos de voz se comparten con Banderín. Las cifras se leen del panel de Instagram, a mano, una vez por semana.
 - Impacto: `oficina/centros.js` (nuevo), `oficina/index.html`, `oficina.css`; colecciones `piezas`, `youtube`, `estadisticas`, `archivo` y `esperan`.
-- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+- Estado: pedida por Juan el 24/12/2026 en el chat; resultado aprobado (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-065 — Todo encargo acaba en un archivo final; lo que hay que construir pasa al taller
 - Fecha: 24/12/2026
@@ -543,7 +543,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Juan: «que no sean nada borradores, que sea todo versión final […] que pida una automatización, pues esa automatización se haga y me la deje en X sitio de forma organizada».
 - Lo que no cambia: lo que falte por saber se marca como [POR CONFIRMAR] y la portada lo avisa; nada se envía, paga ni firma solo; nada que construya el taller se enciende con datos reales sin un OK.
 - Riesgo: sin el sello de borrador es más fácil mandar fuera algo sin leerlo. Mitigación: el aviso de datos por confirmar y la nota de Calidad.
-- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+- Estado: pedida por Juan el 24/12/2026 en el chat; resultado aprobado (Juan, 30/12/2026, en el chat: «acepto todo»).
 
 ## D-066 — Facturas de proveedores, como módulo de Gestión y con el lector apagado
 - Fecha: 25/12/2026 (E3, tanda de las 14:20)
@@ -552,7 +552,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas descartadas: un programa aparte (repetir proveedores, gastos, copias y permisos); apuntar solo lo que cuadra (un total mal leído también puede cuadrar); leer Facturae o UBL sin la especificación delante.
 - Riesgo: sin lector ni factura electrónica ahorra poco tecleo, que es lo que promete el competidor. No debería venderse como «se leen solas».
 - Sin tecnología nueva.
-- Estado: propuesta (la aprueba un socio).
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). El lector con IA sigue apagado.
 
 ## D-067 — La factura electrónica se lee con código propio, y Facturas se puede tener suelto
 - Fecha: 25/12/2026 (E3, tanda de las 16:20)
@@ -561,7 +561,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas descartadas: una librería de Facturae (otra dependencia para copiar unos veinte campos); apuntar solas las que cuadran (una que va a nombre de otro también cuadra); un programa aparte.
 - Riesgo: no se ha probado con ninguna factura de verdad. Antes de cobrarlo, veinte archivos de emisores distintos.
 - Sin tecnología nueva. Lo leído: `servicios/empresas-y-autonomos/facturas/normativa.md`.
-- Estado: propuesta (la aprueba un socio).
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). El perfil suelto sigue sin activar hasta decidir precio.
 
 ## D-068 — El paquete instalable: una carpeta con su propio Python
 - Fecha: 27/12/2026 (N1, tanda de las 23:20)
@@ -570,4 +570,13 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas: **PyInstaller**, lo más conocido, pero hay que construir en cada sistema (haría falta un Windows) y sus ejecutables sin firmar los marcan a menudo los antivirus. **Briefcase**: instaladores de verdad, con la misma pega de construir en cada sistema. **Tauri** (lo que parece usar el competidor): ventana propia y poco peso, a cambio de aprender Rust y de llevar Python aparte igualmente. **Docker**: fuera, nadie lo instala en un taller. Las pegas de PyInstaller, Briefcase y Tauri son lo que sabemos de ellos; no se han probado esta noche.
 - Riesgo: sin firma, Mac y Windows avisan al abrirlo, y firmar cuesta dinero cada año. El código va a la vista. Actualizar es a mano. Los Mac con Intel se quedan fuera. **En un Mac no se ha ejecutado nunca**, y en Windows solo con Wine.
 - Tecnología nueva: python-build-standalone (la distribución de Python que usa uv) y `tzdata` en Windows, que no trae las zonas horarias. Ninguna biblioteca nueva en el programa.
-- Estado: propuesta (la aprueba un socio). Cómo se construye y se prueba: `servicios/clinicas-y-centros/instalador/README.md`.
+- Estado: aprobada (Juan, 30/12/2026, en el chat: «acepto todo»). Cómo se construye y se prueba: `servicios/clinicas-y-centros/instalador/README.md`. Falta probarlo en un Mac y un Windows de verdad.
+
+## D-069 — Clubes, familia nueva de Servicios: pádel, tenis y golf
+- Fecha: 30/12/2026 (chat con Juan)
+- Decisión: abrir `servicios/clubes/` con cuatro tipos de club (pádel, tenis, los dos y golf) y hacerlo por fases. La primera es una demo en el navegador con el club en 3D visto desde arriba, WhatsApp simulado y datos inventados. En golf, la posición de cada partida se calcula con la hora de salida y el ritmo, y la corrige el marshal; no hay GPS.
+- Motivo: lo pidió Juan, después de ver el sistema de turnos que otro ha hecho para un complejo de pádel.
+- Alternativas: una foto fija con recuadros encima, como en ese vídeo. Es más barata, pero no cambia con la hora ni enseña a la gente jugando.
+- Riesgo: abre otro frente antes del 12/02 (D-011, docs/44), y las reservas por internet piden un servidor y cuota mensual, que chocan con el pago único. Mitigación: parar tras la demo hasta hablar con un club.
+- Tecnología nueva: ninguna. Three.js ya está en la oficina.
+- Estado: pedida por Juan el 30/12/2026; las fases 3 a 6, por aprobar.

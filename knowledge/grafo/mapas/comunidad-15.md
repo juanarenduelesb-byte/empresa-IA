@@ -1,46 +1,48 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 31
-cohesion: 0.22
+miembros: 26
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta
+# Comunidad 15 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
 
-31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[processes/examenes-puestos/fnz/salidas-normas-corta/c2|Cumbral Gestión: propuesta de asistente para revisar expedientes de alta]]
-- [[processes/examenes-puestos/fnz/salidas-normas/c2|Propuesta para Cumbral Gestión · borrador para el socio]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-normas-control/c2|Propuesta para Cumbral Gestión: asistente de revisión de expedientes de alta]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c3|Ficha de reunión: Aseguradora Brisalta]]
-- [[processes/examenes-puestos/fnz/salidas-normas/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c1|Contexto del sector para cualificar a Gestora Ejemplo, SGIIC]]
-- [[processes/examenes-puestos/fnz/salidas-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-normas-corta/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-retoque/c2|Guion para la reunión con Cárabo Gestión]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c2|Guion para la reunión con Cárabo Gestión]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c3|Ficha de preparación · Aseguradora Brisalta (seguros de accidentes)]]
-- [[processes/examenes-puestos/fnz/salidas-corta-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y texto sobre DORA]]
-- [[processes/examenes-puestos/fnz/salidas-normas-control/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo]]
-- [[processes/examenes-puestos/fnz/salidas-corta-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-control/c2|Valdeoria Fondos: ¿se sostiene el 1 de julio?]]
-- [[processes/examenes-puestos/fnz/salidas-control/c3|Ficha: Aseguradora Brisalta (seguros de accidentes)]]
-- [[processes/examenes-puestos/fnz/salidas-corta-simple/c2|Cuestionario TIC de Entidad de Pago Ejemplo: respuestas en borrador]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
-- [[processes/examenes-puestos/fnz/salidas-control/c1|Pagos Tresolmos: IA para cerrar alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-retoque-control/c2|Guion: reunión con Cárabo Gestión]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
+- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
+- [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
+- [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
+- [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
+
+## Habilidades
+
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]

@@ -22,4 +22,4 @@ tags:
 
 ## Citada en
 
-- [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
+- [[docs/24-base-de-datos|Base de datos (D-023)]]

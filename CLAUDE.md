@@ -2,12 +2,12 @@
 
 Oficina oficial de **Esclusa** (esclusa.eu, D-059): la parte de servicios, con sus programas y sus agentes. Es una consultora de IA para empresas medianas y reguladas. Socios: Juan (producto y construcción) y Álvaro (clientes y relación); reparto pendiente de confirmar.
 
-Contiene visión, arquitectura, procesos, decisiones, el plan de 12 semanas y una web visual en `site/`. Todavía no contiene código del sistema.
+Contiene visión, arquitectura, procesos, decisiones, el plan de 12 semanas y una web visual en `site/`. Contiene también código, siempre con datos inventados: el sistema del proceso de referencia (`src/varios`), la oficina de agentes (`oficina/`) y los programas de `servicios/`.
 
 ## Contexto rápido
 - Oferta en cuatro fases: Diagnosticar (3 semanas) · Diseñar (2) · Construir (4–8, piloto con pago 50/50 según métrica firmada) · Operar (cuota mensual).
 - Prioridad actual (D-011): construir hasta el 12/02/2027 el proceso de referencia con datos inventados, siguiendo `docs/10-plan-12-semanas.md`. Clientes desde el 15/02/2027. Ningún dato real.
-- Estado: 0 clientes, 0 líneas de código. No construir el "CEO digital" generalista: solo el CEO limitado que necesita el proceso de referencia (D-006).
+- Estado: 0 clientes; código solo con datos inventados. No construir el "CEO digital" generalista: solo el CEO limitado que necesita el proceso de referencia (D-006).
 
 ## Documentos base (por orden de autoridad)
 1. `DECISIONS.md`
@@ -30,15 +30,22 @@ Puertas: G0–G6 = cliente; L0–L4 = técnicas. No confundirlas.
 - Oficina al día (D-061): al empezar, avanzar y acabar un trabajo de Esclusa, apúntalo en la oficina como dice `docs/41-oficina-al-dia.md`.
 - Si cambias algo de `docs/`, revisa si la web de `site/` dice lo mismo.
 - Los diagramas se editan solo en `tools/atlas_data.py` y se regeneran con `python3 tools/gen.py site/js/atlas-data.js docs/atlas`.
+- Antes de cualquier trabajo, sigue `knowledge/metodologias-transversales/consultar-historico.md`.
+- Las fichas de especialistas, fuentes y procesos se editan en `tools/org_data/` y se regeneran con `python3 tools/org_gen.py`.
+- Las políticas de `governance/` están aprobadas (30/12/2026). Si una choca con una decisión posterior, manda DECISIONS.md.
 - Si cambias documentos, regenera el cerebro de la oficina con `python3 tools/brain_build.py oficina/brain.json`.
 
 ## Estructura
 - `docs/` documentación funcional y técnica (empieza por `00-negocio.md`)
 - `site/` web visual del proyecto, HTML estático
 - `claude/` instrucciones del proyecto de Claude y habilidades previstas
-- `processes/` catálogo de procesos (uno por carpeta, con AS-IS, TO-BE y métricas)
-- `knowledge/` principios y plantillas de conocimiento
-- `governance/` seguridad, calidad, legal
+- `knowledge/` especialistas por departamento, fuentes, protocolos y plantillas (generado con `tools/org_gen.py`, D-013)
+- `processes/` catálogo P01–P38 (`catalog/`), definiciones, runbooks y una carpeta por proceso de cliente
+- `integrations/` catálogo de conectores y contratos de datos
+- `precedents/` proyectos, soluciones, incidentes y lecciones
+- `src/` y `tests/` sistema del proceso de referencia y pruebas (`bash tools/comprobar.sh`)
+- `oficina/` la oficina de agentes; `servicios/` los programas por sector
+- `governance/` seguridad, calidad, legal y políticas
 - `negocio/` modelos financieros, precios y materiales comerciales, con Álvaro como responsable (D-039)
 - `archive/` versiones antiguas y contexto
 

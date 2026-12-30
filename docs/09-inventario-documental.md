@@ -48,7 +48,7 @@ Añadido el 28/11/2026 (repaso): no estaban en este índice. Los números 15 y 2
 | [16-correcciones.md](16-correcciones.md) | Registro de correcciones a los documentos recibidos el 17/11/2026. |
 | [17-cerebro-y-procesos.md](17-cerebro-y-procesos.md) | Auditoría e informe del cerebro, el conocimiento y los procesos (17/11/2026). |
 | [18-flujo-de-calidad-y-aprendizaje.md](18-flujo-de-calidad-y-aprendizaje.md) | Flujo de calidad y aprendizaje de la oficina (D-019). |
-| [19-obsidian.md](19-obsidian.md) | El cerebro abierto en Obsidian (D-021, propuesta). |
+| [19-obsidian.md](19-obsidian.md) | El cerebro abierto en Obsidian (D-021). |
 
 ## Documentos de trabajo (docs/21 en adelante)
 
@@ -64,16 +64,16 @@ Añadido el 26/11/2026: los documentos nuevos de las noches no estaban en este �
 | [26-web-clientes.md](26-web-clientes.md) | Estudio, estructura y textos de la web para clientes. |
 | [27-finanzas.md](27-finanzas.md) | Forma jurídica, facturación, precio y caja. |
 | [28-auditoria-agentes.md](28-auditoria-agentes.md) | Auditoría de agentes y habilidades frente a los procesos (D-026, aprobada el 04/12/2026). |
-| [29-autonomia.md](29-autonomia.md) | Mapa de autonomía A0–A4 por proceso (D-027, propuesta). |
+| [29-autonomia.md](29-autonomia.md) | Mapa de autonomía A0–A4 por proceso (D-027). |
 | [30-inventario-web.md](30-inventario-web.md) | Inventario de la web interna frente a la web para clientes (N5). |
-| [31-identidad.md](31-identidad.md) | Identidad y roles: comparativa de proveedores con fuente y pruebas con un proveedor simulado (S3a, D-033 propuesta). |
+| [31-identidad.md](31-identidad.md) | Identidad y roles: comparativa de proveedores con fuente y pruebas con un proveedor simulado (S3a, D-033). |
 | [32-mandato-agentes-analisis.md](32-mandato-agentes-analisis.md) | Mandato de agentes (D-045): análisis de Agency Agents y de nuestra organización antes de la fase 1. |
 | [33-fase1-tareas.md](33-fase1-tareas.md) | Fase 1 del mandato de agentes: lista de trabajo, reglas de cada tanda y registro. |
 | [34-fase1-informe.md](34-fase1-informe.md) | Fase 1 del mandato de agentes: informe de cierre, comparativa de calidad y lo que necesita aprobación. |
 | [35-fase1-mejoras.md](35-fase1-mejoras.md) | Fase 1 del mandato de agentes: mejoras frente a Agency Agents y examen a ciegas de los puestos (D-046 a D-048), con tareas y registro. |
 | [36-examen-puestos.md](36-examen-puestos.md) | Resultado del examen a ciegas de los 22 puestos (X7, 15/12/2026): ficha nueva frente a la antigua, dónde empeora y qué se propone activar o retocar; y examen simple de los siete de reserva (Y8, 16/12/2026); repetición de los cuatro retocados, `int`, `leg`, `pros` y `calj` (Z3, 16/12/2026); repetición de los cinco que no pasaron el examen simple, `admj`, `sal`, `ase`, `fnz` e `ind` (W3, 19/12/2026); segundo retoque y repetición de `sal` (W5, 19/12/2026); los cinco retocados con casos nuevos, donde `fnz` no pasa (W6 a W8, 22/12/2026); y la versión 4 de `fnz`, que tampoco pasa, con la prueba de control: sin ficha se saca la misma nota (W9 a W11, 24/12/2026); las reglas de la casa con ficha y sin ficha, y una ficha corta que empata con la larga (W12 y W13, 25/12/2026), también en los cuatro puestos que citan leyes (W16, 27/12/2026) |
 | [42-que-activar.md](42-que-activar.md) | Una página para Juan: qué versiones activaría, cuáles retiraría y por qué, con su nota (W15, 25/12/2026) |
-| [39-proceso-referencia.md](39-proceso-referencia.md) | Proceso de referencia (apertura de siniestros): qué está hecho con archivo y prueba, qué falta para el Control B y las tareas P1 a P5 (D-056, propuesta). |
+| [39-proceso-referencia.md](39-proceso-referencia.md) | Proceso de referencia (apertura de siniestros): qué está hecho con archivo y prueba, qué falta para el Control B y las tareas P1 a P5 (D-056). |
 | [40-esclusa-y-empresa-ia.md](40-esclusa-y-empresa-ia.md) | La marca Esclusa en este repositorio (D-059). |
 | [41-oficina-al-dia.md](41-oficina-al-dia.md) | Cómo se apunta en la oficina lo que se hace fuera (D-061). |
 | [43-rutinas-desde-fuera.md](43-rutinas-desde-fuera.md) | Las cuatro rutinas fijas, hechas por una tarea programada sin la página abierta. |

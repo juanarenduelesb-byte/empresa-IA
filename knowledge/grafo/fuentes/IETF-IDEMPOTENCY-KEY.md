@@ -23,5 +23,5 @@ tags:
 ## Citada en
 
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
-- [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
+- [[docs/24-base-de-datos|Base de datos (D-023)]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]

@@ -1,6 +1,6 @@
 # Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)
 
-**Estado:** comparativa y propuesta (D-033). Fecha: 27/11/2026. No añade ninguna tecnología: lo que se proponga entra solo cuando un socio apruebe D-033. Las cifras y citas son de las páginas oficiales leídas esta noche (fuentes al final); lo que no se ha podido leer va marcado «sin confirmar».
+**Estado:** comparativa; Keycloak aprobado por Juan el 30/12/2026 (D-033). Fecha: 27/11/2026. No añade ninguna tecnología: entrará cuando se construya la identidad de verdad, antes de L2. Las cifras y citas son de las páginas oficiales leídas esta noche (fuentes al final); lo que no se ha podido leer va marcado «sin confirmar».
 
 ## Qué hace falta
 
@@ -53,7 +53,7 @@ Arranque de prueba de Keycloak según su guía: `docker run … quay.io/keycloak
 
 ## Entrar en local mientras tanto (S3b)
 
-Hecho el 28/11 (tanda de las 22:00). Los dos socios entran en la oficina, cada uno con su usuario, a través de un **proveedor simulado** que vive en la propia API solo en local (`src/varios/api/idp_simulado.py`, D-035 propuesta). Usa el mismo flujo que usará la oficina con Keycloak o Entra, así que el día que se elija proveedor cambian las direcciones de `ENTRADA` en `oficina/api.js` y `identidad.verificar`, y nada más:
+Hecho el 28/11 (tanda de las 22:00). Los dos socios entran en la oficina, cada uno con su usuario, a través de un **proveedor simulado** que vive en la propia API solo en local (`src/varios/api/idp_simulado.py`, D-035). Usa el mismo flujo que usará la oficina con Keycloak o Entra, así que el día que se elija proveedor cambian las direcciones de `ENTRADA` en `oficina/api.js` y `identidad.verificar`, y nada más:
 
 1. La oficina genera un verificador aleatorio y su reto S256 (`RFC-7636-PKCE`, §4.1 y §4.2) y manda al socio a `/idp-simulado/authorize` con `state`.
 2. El socio elige su usuario de prueba (sin contraseña: no hay ninguna en el repositorio). El proveedor solo acepta la dirección de vuelta de su lista, comparada tal cual (`RFC-9700-OAUTH-BCP`, §2.1), y da un código de un solo uso que caduca a los 60 s.

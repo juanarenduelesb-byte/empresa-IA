@@ -44,7 +44,7 @@ Riesgo de calendario (hipótesis, sin medir): S7 y S8 caen en una semana con un 
 
 ## 3. Las tareas de esta noche (P1 a P5)
 
-Ajustadas al código que hay; mismo orden y mismo tamaño que en docs/21. La arquitectura común está en **D-056 (propuesta)**.
+Ajustadas al código que hay; mismo orden y mismo tamaño que en docs/21. La arquitectura común está en **D-056**.
 
 ### P1 · Motor persistente (S5a)
 - **Una sola fuente de las reglas.** Sacar de `motor.py` a `src/varios/procesos/reglas.py` las reglas que hoy están repetidas en `repositorio.py` (motivo obligatorio, transición permitida, quién aprueba, quién sale de ESCALADO y de CERRADO, nueva versión al rehacer) como funciones puras. `motor.py` y `repositorio.py` las llaman; ninguno repite la tabla de transiciones (ya sale del JSON). Las pruebas de `test_motor.py` y de `tests/db/` siguen igual y en verde.

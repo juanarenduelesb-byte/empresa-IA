@@ -1,6 +1,6 @@
 # Obsidian: el cerebro abierto en tu equipo
 
-Decisión: D-021 (propuesta), que desarrolla D-003. Este documento explica cómo se monta, cómo se mantiene al día y qué no hay que tocar.
+Decisión: D-021, que desarrolla D-003. Este documento explica cómo se monta, cómo se mantiene al día y qué no hay que tocar.
 
 ## La idea
 

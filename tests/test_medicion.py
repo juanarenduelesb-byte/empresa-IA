@@ -5,7 +5,7 @@ import json
 import pytest
 
 from varios.config import ajustes
-from varios.modelos.adaptador import Adaptador, Precio, ProveedorSimulado
+from varios.modelos.adaptador import Adaptador, Precio, ProveedorClaude, ProveedorSimulado
 from varios.procesos.reintentos import ErrorClasificado
 from varios.seguros.extraccion import simulado_de_casos
 from varios.seguros.medicion import informe, la_peticion, los_casos, main, medir, peor_caso, peor_intento
@@ -214,3 +214,111 @@ def test_el_parte_que_toca_con_un_dato_mal_se_cuenta_aparte():
     m = _con_cambio("S01", fecha_ocurrencia="2026-11-18")
     assert m.acciones_bien == 20 and m.datos_mal == ["S01"] and "dato equivocado: 1 S01" in informe(m)
     assert _con_cambio("S01", hay_contacto=True).datos_mal == []
+
+
+# --- NV3 (30/12): cada fallo dice qué ha pasado y qué hacer -------------------------------------------------
+def _consejo(m):
+    assert m.que_hacer and all(f"QUÉ HACER: {x}" in informe(m) for x in m.que_hacer)
+    return " ".join(m.que_hacer)
+
+
+def _real(respuesta):
+    """El adaptador de verdad contra una API que contesta siempre lo mismo."""
+    return _adaptador(ProveedorClaude("modelo-de-prueba", clave=CLAVE, enviar=lambda req, plazo: respuesta))
+
+
+@pytest.mark.parametrize(("codigo", "dice"), [
+    (400, "límite de gasto"), (401, "La clave no vale"), (402, "pago"), (403, "permiso"), (404, "ningún modelo"),
+    (429, "Espera unos minutos"), (500, "saturado o caído"), (529, "saturado o caído"), (418, "no previsto")])
+def test_cada_error_de_la_api_dice_que_hacer(codigo, dice):
+    m = medir(_real((codigo, {"error": {"type": "x", "message": "texto de la API"}}, {})), tope_eur=50)
+    texto = informe(m)
+    assert len(m.que_hacer) == 1 and dice in _consejo(m) and str(codigo) in texto
+    assert "texto de la API" not in texto and CLAVE not in texto
+    assert "nada que medir" in texto and "inventado |" not in texto  # sin una tabla de ceros
+
+
+def test_sin_red_y_respuesta_rara_tambien():
+    sin_red = simulado_de_casos()
+    sin_red.fallos = [ErrorClasificado("transitorio", "Sin respuesta de la API: URLError")] * 9
+    assert "conexión a internet" in _consejo(medir(_adaptador(sin_red), tope_eur=50))
+    assert "no entiende" in _consejo(medir(_real((200, {"content": "no es una lista"})), tope_eur=50))
+
+
+@pytest.mark.parametrize(("parada", "texto", "motivo", "dice"), [
+    ("max_tokens", '{"remitente": "aseg', "respuesta cortada", "llegó cortada"),
+    ("refusal", "", "se negó a contestar", "se negó"),
+    ("end_turn", "Claro, aquí tienes", "no es JSON", "forma pedida")])
+def test_una_respuesta_que_no_vale_dice_por_que(parada, texto, motivo, dice):
+    bloques = [{"type": "thinking", "thinking": "x"}] + ([{"type": "text", "text": texto}] if texto else [])
+    r = (200, {"content": bloques,
+               "stop_reason": parada, "usage": {"input_tokens": 900, "output_tokens": 50}})
+    m = medir(_real(r), los_casos()[:1], tope_eur=5)
+    assert m.sin_respuesta == ["S01"] and motivo in m.motivos["S01"] and dice in _consejo(m)
+    assert m.reserva_eur == 0 and m.coste_eur > 0  # se cobra lo que dijo que gastó
+
+
+def test_una_respuesta_cortada_no_vale_aunque_parezca_entera():
+    entera = los_casos()[0].hechos.model_dump_json()
+    r = (200, {"content": [{"type": "text", "text": entera}], "stop_reason": "max_tokens",
+               "usage": {"input_tokens": 9, "output_tokens": 9}})
+    assert medir(_real(r), los_casos()[:1]).sin_respuesta == ["S01"]
+
+
+def test_el_tope_dice_con_que_seguir():
+    peor = peor_caso(la_peticion(los_casos()[0]), _adaptador())
+    m = medir(_adaptador(), los_casos()[:4], tope_eur=peor * 1.0001)
+    assert m.sin_llamar and f"--casos {','.join(m.sin_llamar)}" in _consejo(m) and "No ha fallado nada" in _consejo(m)
+    assert "Casos con todos los campos bien" in informe(m)
+    assert "No se ha mandado nada" in _consejo(medir(_adaptador(), tope_eur=0.0001))
+
+
+def test_pararlo_a_mano_no_pierde_lo_hecho():
+    anotados = {c.mensaje: (c.id, c.hechos.model_dump_json()) for c in los_casos()}
+
+    def responder(p):
+        cid, h = anotados[json.loads(p.mensaje)["mensaje"]]
+        if cid == "S03":
+            raise KeyboardInterrupt
+        return h
+    m = medir(_adaptador(ProveedorSimulado(responder)), tope_eur=50)
+    assert m.casos_perfectos == 2 and m.sin_llamar[0] == "S03" and "--casos S03," in _consejo(m)
+
+
+def test_si_todo_va_bien_no_hay_nada_que_hacer():
+    assert "QUÉ HACER" not in informe(medir(_adaptador(), tope_eur=50))
+
+
+def test_los_precios_se_pueden_escribir_con_coma(con_clave, capsys):
+    enviar, vistas = _api()
+    orden = [*ORDEN[:3], "2,0", "--precio-salida", "10,0", "--tope-eur", "0,5", "--casos", "S01"]
+    assert main(orden, lambda _: "sí", enviar) == 0 and "tope: 0.50 €" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        main([*ORDEN[:3], "N", *ORDEN[4:]], lambda _: "sí", enviar)
+    assert "no es un número" in capsys.readouterr().err and len(vistas) == 1
+
+
+def test_una_carpeta_que_no_existe_se_dice_antes_de_gastar(con_clave, tmp_path):
+    enviar, vistas = _api()
+    with pytest.raises(SystemExit, match="No existe la carpeta"):
+        main([*ORDEN, "--guardar", str(tmp_path / "no" / "m.md")], lambda _: "sí", enviar)
+
+    def cierra(_):
+        raise EOFError
+    assert main(ORDEN, cierra, enviar) == 1 and vistas == []
+
+
+def test_sin_certificados_no_se_culpa_a_la_conexion(monkeypatch):
+    """Python 3 de python.org en un Mac, sin instalar sus certificados: falla siempre, y no es la conexión."""
+    import ssl
+    import urllib.error
+    import urllib.request
+
+    llamadas = []
+
+    def abrir(req, timeout):
+        llamadas.append(1)
+        raise urllib.error.URLError(ssl.SSLCertVerificationError("x"))
+    monkeypatch.setattr(urllib.request, "urlopen", abrir)
+    m = medir(_adaptador(ProveedorClaude("modelo-de-prueba", clave=CLAVE)), tope_eur=50)
+    assert len(llamadas) == 1 and "certificado" in m.parado and "Docker" in _consejo(m)

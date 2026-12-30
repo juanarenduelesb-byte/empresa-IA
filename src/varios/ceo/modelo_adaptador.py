@@ -39,7 +39,7 @@ class ModeloPorAdaptador:
 
     def senales(self, e: Encargo) -> Senales:
         mensaje = json.dumps({"id": e.id, "texto": e.texto, "documento": e.documento}, ensure_ascii=False)
-        r = self.adaptador.completar(Peticion(SISTEMA, mensaje, proposito=f"ceo:senales:{e.id}", max_tokens=512))
+        r = self.adaptador.completar(Peticion(SISTEMA, mensaje, proposito=f"ceo:senales:{e.id}", max_tokens=4096))
         try:
             datos = json.loads(r.texto)
             # Ni se rellena (repaso del 28/11): un JSON al que le faltan campos (cortado, o «{}») no es «nada que

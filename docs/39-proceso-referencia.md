@@ -250,7 +250,13 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 - **El informe dice más que los campos:** pasa las reglas de verdad sobre lo que leyó el modelo y cuenta en cuántos casos la acción es la correcta y, aparte, en cuántos **se abriría un parte que no toca sin que nada avise a la persona**. También el coste, y por qué no valió cada respuesta que no valió.
 - Con el simulado sale 20 de 20 y lo sigue diciendo: no mide nada.
 
-**Queda:** la forma de la API de Claude no se ha comprobado con una llamada real. Mide la extracción, no las señales del CEO. Son 20 casos; el examen es de 50 (S9) y su umbral lo ponen los socios.
+**Ensayada el 30/12 (NV3)** siguiendo la guía en una copia limpia, con Docker y contra una API falsa: bien, con cada error, con la conexión o la respuesta cortadas y con el tope a mitad. Arreglado:
+- **El tope de salida, de 1.024 a 4.096 tokens.** Los modelos de ahora razonan antes de contestar y eso cuenta dentro (`CLAUDE-MENSAJES`): con el de antes, la respuesta podía llegar cortada. El peor caso que se calcula sube con él. Cada intento espera 90 segundos, no 30.
+- **La orden lleva `--build`:** sin él, Docker repetía el programa construido la vez anterior y no se veía ningún arreglo.
+- Cada fallo dice «QUÉ HACER» en una frase. Una respuesta cortada, una negativa del modelo y una que no tiene la forma pedida ya no salen igual. Si nada contestó, no enseña una tabla de ceros.
+- Vale el JSON metido en un bloque de código, y los precios con coma.
+
+**Queda:** la API de Claude no se ha comprobado con una llamada real. Mide la extracción, no las señales del CEO. Son 20 casos; el examen es de 50 (S9) y su umbral lo ponen los socios.
 
 ### Q13 · Guion del Control B
 **Hecho el 24/12:** [el guion](../processes/referencia-seguros-apertura-siniestros/CONTROL-B.md), con nueve escenas, lo que preguntará un tramitador y lo que falta para darlo por bueno. Ensayado en Chromium con dos sesiones, tramitadora y gerente.

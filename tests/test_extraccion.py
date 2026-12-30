@@ -132,3 +132,13 @@ def test_el_informe_del_simulado_dice_que_no_mide_nada():
                                      "Mi póliza es la FIC-HOG-001/3"])
 def test_un_numero_con_algo_mas_pegado_con_guion_es_otra_poliza(mensaje):
     assert validar(_r(poliza_numero="FIC-HOG-001"), mensaje).valores["poliza_numero"] is None
+
+
+def test_el_json_entero_dentro_de_un_bloque_vale_y_con_mas_texto_no():
+    """NV3 (30/12): un modelo puede envolver el JSON en un bloque de código aunque se le pida solo el JSON."""
+    todo = json.dumps(dict.fromkeys(CAMPOS))
+    for bien in (f"```json\n{todo}\n```", f"```\n{todo}\n```\n"):
+        assert validar(bien, "hola").desconocidos == list(CAMPOS)
+    for mal in (f"Aquí tienes:\n```json\n{todo}\n```", f"```json\n{todo}\n```\nEspero que sirva", f"```json\n{todo}"):
+        with pytest.raises(RespuestaNoValida, match="no es JSON"):
+            validar(mal, "hola")

@@ -120,7 +120,9 @@ def a_hechos(valores: dict) -> Hechos:
 def peticion(mensaje: str, recibido_el: date, canal: str, proposito: str) -> Peticion:
     cuerpo = json.dumps({"recibido_el": recibido_el.isoformat(), "canal": canal, "mensaje": mensaje},
                         ensure_ascii=False)
-    return Peticion(SISTEMA, cuerpo, proposito=proposito, max_tokens=1024)
+    # El JSON ocupa unos 300 tokens, pero lo que el modelo razona antes también cuenta (`CLAUDE-MENSAJES`): con 1024 se
+    # podía cortar.
+    return Peticion(SISTEMA, cuerpo, proposito=proposito, max_tokens=4096)
 
 
 def esta_en_el_mensaje(numero: str, mensaje: str) -> bool:
@@ -135,8 +137,10 @@ def esta_en_el_mensaje(numero: str, mensaje: str) -> bool:
 
 def validar(respuesta: str, mensaje: str) -> Extraccion:
     """Valida lo que devolvió el modelo. Lanza `RespuestaNoValida` si no es lo pedido."""
+    # Aunque se le pida solo el JSON, un modelo puede devolverlo dentro de un bloque de código. Nada más se quita.
+    bloque = re.fullmatch(r"\s*```(?:json)?\s*\n(.*)\n\s*```\s*", respuesta, re.DOTALL)
     try:
-        x = Extraido.model_validate_json(respuesta)
+        x = Extraido.model_validate_json(bloque[1] if bloque else respuesta)
     except ValidationError as e:
         # Solo nombres de campos nuestros: uno inventado por el modelo podría llevar texto del mensaje.
         malos = sorted({err["loc"][0] if err["loc"] and err["loc"][0] in CAMPOS

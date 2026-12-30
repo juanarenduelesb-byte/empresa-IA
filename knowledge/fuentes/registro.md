@@ -151,6 +151,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [GITHUB-TOKENS](#github-tokens) | About authentication to GitHub (prefijos de los tokens) | documentacion-producto | media | vigente | draft |
 | [GITLEAKS-JWT](#gitleaks-jwt) | gitleaks: regla «jwt» de config/gitleaks.toml | documentacion-producto | media | vigente | draft |
 | [CLAUDE-ERRORES](#claude-errores) | Claude API: Errors | documentacion-producto | media | vigente | draft |
+| [CLAUDE-MENSAJES](#claude-mensajes) | Claude API: Create a Message | documentacion-producto | media | vigente | draft |
 | [DOCKER-PUERTOS](#docker-puertos) | Docker: Port publishing and mapping | documentacion-producto | media | vigente | draft |
 | [GEPA-2026](#gepa-2026) | GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral) | recomendacion-tecnica | media | vigente | draft |
 | [NEAT-2002](#neat-2002) | Neuroevolution of augmenting topologies (NEAT) | buena-practica | baja | vigente | draft |
@@ -1607,7 +1608,17 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 24/12/2026
 - **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
-- **Nota:** 400, 401, 402, 403, 404, 409, 413, 429, 500, 504 y 529 (sobrecarga). Reintentar: «408, 409, 429, and 500 and above», y «Without the SDK, follow x-should-retry and retry-after in your own code and use backoff and a retry limit.» Un 429 por tope de gasto no trae retry-after y sigue fallando. Base de modelos/adaptador.py. Las páginas Messages y Rate limits no se han podido leer.
+- **Nota:** 400, 401, 402, 403, 404, 409, 413, 429, 500, 504 y 529 (sobrecarga). Reintentar: «408, 409, 429, and 500 and above», y «Without the SDK, follow x-should-retry and retry-after in your own code and use backoff and a retry limit.» Un 429 por tope de gasto no trae retry-after y sigue fallando. Base de modelos/adaptador.py. El 30/12/2026: «The API also returns a 400 when usage reaches an organization or workspace spend limit you set». La página Rate limits no se ha leído.
+
+<a id="claude-mensajes"></a>
+### CLAUDE-MENSAJES
+- **Título:** Claude API: Create a Message
+- **Autor u organismo:** Anthropic (documentación oficial)
+- **URL:** <https://platform.claude.com/docs/en/api/messages/create>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 30/12/2026
+- **Consultada:** 2026-12-30 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** «Thinking tokens count toward your `max_tokens` limit.» La respuesta trae stop_reason y usage (input_tokens, output_tokens). En otras páginas de la misma documentación, leídas el mismo día: varios modelos de ahora razonan aunque no se pida y en algunos no se puede apagar (build-with-claude/thinking); «A refusal is a 200 response with stop_reason: refusal» (refusals-and-fallback); x-api-key sigue valiendo y la llama legacy (manage-claude/api-keys); la versión 2023-06-01 sigue en la lista y la última es 2026-10-21 (api/versioning). Leída por un ayudante con citas, no con una llamada de verdad. Base de modelos/adaptador.py.
 
 <a id="docker-puertos"></a>
 ### DOCKER-PUERTOS

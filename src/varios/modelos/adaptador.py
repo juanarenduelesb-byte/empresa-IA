@@ -14,8 +14,9 @@
 - `ProveedorClaude` está preparado pero no se usa en CI: sin `VARIOS_ANTHROPIC_API_KEY` falla con un mensaje claro
   al crearlo, nunca en silencio. Habla con la API de mensajes con la biblioteca estándar (sin el SDK de Anthropic).
   Los códigos de error y cuándo se reintentan, leídos en su documentación el 24/12/2026 (`CLAUDE-ERRORES`): sigue
-  `x-should-retry` y `retry-after`. Las cabeceras de la petición y los campos de uso son los que conocemos;
-  **sin confirmar** (página «Messages», lectura pendiente en docs/21).
+  `x-should-retry` y `retry-after`. La forma de la respuesta y las cabeceras, leídas el 30/12/2026
+  (`CLAUDE-MENSAJES`): `x-api-key` y la versión 2023-06-01 siguen valiendo, aunque hay otras más nuevas. Los modelos
+  de ahora razonan antes de contestar y eso **cuenta dentro de `max_tokens`**. Sin probar con una clave de verdad.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ import hmac
 import http.client
 import json
 import secrets
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -65,6 +67,7 @@ class Respuesta:
     modelo: str
     tokens_entrada: int
     tokens_salida: int
+    parada: str = ""  # por qué dejó de escribir (`stop_reason`): «max_tokens» es una respuesta cortada
 
 
 @dataclass
@@ -80,6 +83,14 @@ class Llamada:
     duracion_ms: int = 0
     intentos: int = 0
     resultado: str = "ok"
+
+
+class ErrorApi(ErrorClasificado):
+    """Un error que contestó la API, con su código HTTP para poder explicarlo."""
+
+    def __init__(self, codigo: int, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.codigo = codigo
 
 
 class Proveedor(Protocol):
@@ -190,6 +201,7 @@ VERSION_API = "2023-06-01"
 # Los que reintenta su propia biblioteca: «408, 409, 429, and 500 and above» (`CLAUDE-ERRORES`).
 TRANSITORIOS = {408, 409, 429, 500, 502, 503, 504, 529}
 AUTORIZACION = {401, 403}
+SIN_CERTIFICADO = "No se ha podido comprobar el certificado de la API"
 
 
 def _segundos(cabeceras: dict) -> float | None:
@@ -215,6 +227,7 @@ class ProveedorClaude:
         if not self.clave:  # de la variable de entorno o de .env, como el resto de ajustes
             guardada = ajustes().anthropic_api_key
             self.clave = guardada.get_secret_value() if guardada else None
+        self.clave = (self.clave or "").strip()  # un espacio o un salto de línea al copiarla
         if not self.clave:
             raise SinClave("Falta VARIOS_ANTHROPIC_API_KEY: el adaptador de Claude no llama a nada sin clave. "
                            "Usa ProveedorSimulado para pruebas o define la clave fuera del repositorio (.env)")
@@ -237,6 +250,8 @@ class ProveedorClaude:
                 cuerpo = {}
             return e.code, cuerpo, {k.lower(): v for k, v in (e.headers or {}).items()}
         except (TimeoutError, urllib.error.URLError) as e:
+            if isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):  # repetirlo no lo arregla
+                raise ErrorClasificado("permanente", SIN_CERTIFICADO) from None
             raise ErrorClasificado("transitorio", f"Sin respuesta de la API: {type(e).__name__}") from None
         except (ConnectionError, http.client.HTTPException) as e:
             # Conexión cortada a mitad de la respuesta (repaso del 29/11): transitorio, sin repetir lo leído.
@@ -255,12 +270,12 @@ class ProveedorClaude:
             cabeceras = resto[0] if resto else {}
             clase = ("transitorio" if codigo in TRANSITORIOS else "autorizacion" if codigo in AUTORIZACION
                      else "permanente")
-            raise ErrorClasificado(clase, f"API de Claude: HTTP {codigo} ({tipo})", _segundos(cabeceras),
-                                   insistir=cabeceras.get("x-should-retry") != "false")
+            raise ErrorApi(codigo, clase, f"API de Claude: HTTP {codigo} ({tipo})", _segundos(cabeceras),
+                           insistir=cabeceras.get("x-should-retry") != "false")
         try:
             texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text")
             uso = datos.get("usage", {})
             return Respuesta(texto, datos.get("model", self.modelo), int(uso.get("input_tokens", 0)),
-                             int(uso.get("output_tokens", 0)))
+                             int(uso.get("output_tokens", 0)), str(datos.get("stop_reason") or ""))
         except (AttributeError, TypeError, ValueError):
             raise ErrorClasificado("permanente", "API de Claude: respuesta sin la forma esperada") from None

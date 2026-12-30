@@ -12,7 +12,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (150 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · docs/informes · Registro de decisiones y Base de datos (D-023, propuesta)]] (120 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · knowledge/sectores · Registro de fuentes y Contabilidad y facturación]] (112 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · knowledge/sectores · Registro de fuentes y Contabilidad y facturación]] (113 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (112 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/examenes-puestos · Esclusa · empresa-IA y Jefe comercial]] (103 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (83 nodos)
@@ -45,8 +45,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Nodos centrales
 
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 308 vecinos
-- [[knowledge/fuentes/registro|Registro de fuentes]] · 304 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 309 vecinos
+- [[knowledge/fuentes/registro|Registro de fuentes]] · 305 vecinos
 - [[DECISIONS|Registro de decisiones]] · 246 vecinos
 - L2 (puerta técnica) · 201 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 137 vecinos
@@ -71,15 +71,15 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 4, 7
 - [[knowledge/agentes/leg|Legal y privacidad]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 1, 2, 3, 4, 6, 7
-- [[knowledge/agentes/proj|Arquitecto de procesos]] · conecta las comunidades 0, 1, 2, 4, 5, 6
+- [[knowledge/agentes/exito|Éxito de cliente]] · conecta las comunidades 0, 1, 5, 6, 9, 10
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 3, 4, 7
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?  
-  Intermediación alta (0.045): es un puente entre temas.
+  Intermediación alta (0.047): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?  
-  Intermediación alta (0.042): es un puente entre temas.
+  Intermediación alta (0.041): es un puente entre temas.
 - ¿Por qué «L2 (puerta técnica)» conecta la comunidad 11 con las comunidades 0, 1, 2, 3?  
   Intermediación alta (0.038): es un puente entre temas.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 39 secciones.  

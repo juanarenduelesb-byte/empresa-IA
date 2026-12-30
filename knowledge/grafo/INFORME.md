@@ -5,16 +5,16 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 11180 nodos: seccion 9926, documento 834, fuente 163, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 16835 relaciones: 47 % EXTRACTADAS (escritas en la fuente), 51 % INFERIDAS (temas compartidos, con puntuación) y 445 AMBIGUAS (para revisar).
+- 11184 nodos: seccion 9929, documento 834, fuente 164, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 16837 relaciones: 47 % EXTRACTADAS (escritas en la fuente), 51 % INFERIDAS (temas compartidos, con puntuación) y 445 AMBIGUAS (para revisar).
 - 37 comunidades de temas.
 
 ## Nodos centrales
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
-1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 308 conexiones
-2. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 304 conexiones
+1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 309 conexiones
+2. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 305 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 246 conexiones
 4. **L2 (puerta técnica)** · 201 conexiones
 5. **D-011 · Construir primero, clientes desde el 15/02/2027** · 137 conexiones
@@ -30,15 +30,15 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.045 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.042 · une la comunidad 3 con 0, 1, 2, 4, 7, 8
+- **Registro de fuentes** · intermediación 0.047 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.041 · une la comunidad 3 con 0, 1, 2, 4, 7, 8
 - **L2 (puerta técnica)** · intermediación 0.038 · une la comunidad 11 con 0, 1, 2, 3, 4, 6
 - **Registro de decisiones** · intermediación 0.031 · une la comunidad 1 con 0, 2, 3, 4, 6, 7
-- **Habilidades de los agentes** · intermediación 0.014 · une la comunidad 4 con 0, 1, 2, 3, 5, 6
+- **Habilidades de los agentes** · intermediación 0.013 · une la comunidad 4 con 0, 1, 2, 3, 5, 6
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.013 · une la comunidad 10 con 0, 1, 2, 3, 4, 7
 - **Legal y privacidad** · intermediación 0.005 · une la comunidad 15 con 0, 1, 2, 4, 5, 6
 - **Índice del conocimiento de Esclusa** · intermediación 0.005 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
-- **Arquitecto de procesos** · intermediación 0.004 · une la comunidad 16 con 0, 1, 2, 4, 5, 6
+- **Éxito de cliente** · intermediación 0.004 · une la comunidad 4 con 0, 1, 5, 6, 9, 10
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.004 · une la comunidad 10 con 0, 1, 2, 3, 4, 7
 
 ## Conexiones sorprendentes
@@ -64,11 +64,11 @@ Cohesión 0.11 · 150 nodos: Auditoría de agentes y habilidades frente a los pr
 
 ### 1 · docs/informes · Registro de decisiones y Base de datos (D-023, propuesta)
 
-Cohesión 0.06 · 120 nodos: Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Plan maestro: la empresa completa, sin que se escape nada; Inventario documental; Proceso de referencia: estado y plan hasta el Control B (y 112 más)
+Cohesión 0.06 · 120 nodos: Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Plan maestro: la empresa completa, sin que se escape nada; Proceso de referencia: estado y plan hasta el Control B; Inventario documental (y 112 más)
 
 ### 2 · knowledge/sectores · Registro de fuentes y Contabilidad y facturación
 
-Cohesión 0.05 · 112 nodos: Registro de fuentes; Contabilidad y facturación; Coordinación sectorial y seguros; Experto en asesorías, gestorías y despachos; Catálogo de excepciones al abrir un siniestro; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Especialista en contabilidad y facturación; Normas para abrir un siniestro en una correduría (y 104 más)
+Cohesión 0.05 · 113 nodos: Registro de fuentes; Contabilidad y facturación; Coordinación sectorial y seguros; Experto en asesorías, gestorías y despachos; Catálogo de excepciones al abrir un siniestro; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Especialista en contabilidad y facturación; Normas para abrir un siniestro en una correduría (y 105 más)
 
 ### 3 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
@@ -112,7 +112,7 @@ Cohesión 0.16 · 36 nodos: Bibliotecario; G6 (puerta de cliente); L0 (puerta t�
 
 ### 13 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad
 
-Cohesión 0.12 · 35 nodos: Director financiero; P29 · Gestión de costes y capacidad; D-047 · Umbrales iniciales para todas las métricas de los puestos; Director financiero (CFO); Especialista en costes y proveedores; Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada); Especialista financiero; Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes (y 27 más)
+Cohesión 0.13 · 35 nodos: Director financiero; P29 · Gestión de costes y capacidad; D-047 · Umbrales iniciales para todas las métricas de los puestos; Director financiero (CFO); Especialista en costes y proveedores; Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada); Especialista financiero; Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes (y 27 más)
 
 ### 14 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta
 
@@ -230,9 +230,9 @@ Cohesión 1.0 · 2 nodos: Liquidación de la gestoría por los gastos de constit
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?**
-  _Intermediación alta (0.045): es un puente entre temas._
+  _Intermediación alta (0.047): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
-  _Intermediación alta (0.042): es un puente entre temas._
+  _Intermediación alta (0.041): es un puente entre temas._
 - **¿Por qué «L2 (puerta técnica)» conecta la comunidad 11 con las comunidades 0, 1, 2, 3?**
   _Intermediación alta (0.038): es un puente entre temas._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 39 secciones.**

@@ -33,3 +33,6 @@ servicios/clinicas-y-centros/programa/*-archivos/
 # Copias de la base del sistema de referencia: llevan datos de clientes (tools/copia_bd.py)
 *.dump
 *.a-medias
+
+# Informe de la medición con una IA de verdad: lo guarda la orden en la raíz (GUIA-MEDIR.md)
+/medicion*.md

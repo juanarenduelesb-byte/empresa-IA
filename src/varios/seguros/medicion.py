@@ -17,13 +17,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from varios.modelos.adaptador import Adaptador, Peticion, Precio, ProveedorClaude, SinClave, TiempoAgotado
+from varios.modelos.adaptador import (
+    SIN_CERTIFICADO,
+    Adaptador,
+    Peticion,
+    Precio,
+    ProveedorClaude,
+    SinClave,
+    TiempoAgotado,
+)
 from varios.procesos.reintentos import NO_REINTENTABLES, Agotado, ErrorClasificado
 
 from .apertura import Caso, Poliza, evaluar
@@ -72,6 +81,45 @@ class Medicion:
     coste_eur: float | None = None  # lo que dicen los tokens de las respuestas
     reserva_eur: float = 0.0  # intentos fallidos: no se sabe si se cobran, cuentan por lo más caro
     tope_eur: float | None = None
+    que_hacer: list[str] = field(default_factory=list)  # en llano, para quien lanzó la orden
+
+
+COPIA = "Copia esta línea en el chat con Claude (la clave, nunca)."
+SERVICIO = ("El servicio de Anthropic está saturado o caído; no es cosa tuya. Espera unos minutos y lanza otra vez la "
+            "misma orden.")
+# Qué ha pasado y qué hacer con cada código (`CLAUDE-ERRORES`).
+QUE_HACER = {
+    400: "La API no ha aceptado la petición. Mira en la consola si has llegado al límite de gasto que pusiste: da este "
+         f"mismo error. Si no es eso, el fallo es del programa. {COPIA}",
+    401: "La clave no vale: está mal copiada, borrada o caducada. Haz otra en la consola y ponla en .env.",
+    402: "Hay un problema con el pago de tu cuenta de Anthropic. Mira la facturación en la consola.",
+    403: "Tu clave no tiene permiso para usar ese modelo. Mira en la consola a qué da acceso, o usa otro modelo.",
+    404: "No existe ningún modelo con ese nombre. Cópialo tal cual de la web de Anthropic y ponlo detrás de --claude.",
+    429: "Has llegado a un límite de tu cuenta: demasiadas peticiones seguidas o el gasto del mes. Espera unos minutos "
+         "y repite la orden; si sigue igual, mira los límites en la consola.",
+}
+SIN_RED = "No se ha podido hablar con Anthropic. Mira tu conexión a internet y lanza otra vez la misma orden."
+CORTADA = "respuesta cortada: llegó al tope de lo que puede escribir"
+NEGADA = "el modelo se negó a contestar"
+PARADAS = {
+    "max_tokens": (CORTADA, "El modelo gastó en razonar lo que tenía para contestar y la respuesta llegó cortada. "
+                            "Repite ese caso con --casos; si vuelve a pasar, prueba otro modelo."),
+    "refusal": (NEGADA, "El modelo se negó a leer algún mensaje. Repite ese caso con --casos; si vuelve a pasar, "
+                        "prueba otro modelo."),
+}
+OTRA_FORMA = ("El modelo contestó, pero no con la forma pedida; el motivo está al final. Si solo es algún caso, cuenta "
+              "como fallo del modelo. Si son todos, copia los motivos en el chat con Claude.")
+
+
+def explicar(e: Exception) -> str:
+    codigo = getattr(e, "codigo", None)
+    if str(e) == SIN_CERTIFICADO:
+        return ("Este Python no puede comprobar que habla con Anthropic. Usa la orden con Docker. Si es un Mac con el "
+                "Python de python.org, abre «Install Certificates.command», en su carpeta de Aplicaciones, y repite.")
+    if codigo is None:
+        return SIN_RED if getattr(e, "tipo", "transitorio") == "transitorio" else (
+            f"Ha contestado algo que el programa no entiende. {COPIA}")
+    return QUE_HACER.get(codigo) or (SERVICIO if codigo >= 500 else f"La API ha dado un error no previsto. {COPIA}")
 
 
 def _igual(campo: str, dado: object, esperado: object) -> bool:
@@ -132,23 +180,35 @@ def medir(adaptador: Adaptador, casos: list[Caso] | None = None, tope_eur: float
     seguidos = 0
     for n, caso in enumerate(casos):
         p = la_peticion(caso)
+        quedan = [c.id for c in casos[n:]]
         if tope_eur is not None and m.coste_eur + m.reserva_eur + peor_caso(p, adaptador) > tope_eur:
             m.parado = f"El caso {caso.id} podía pasar del tope de {tope_eur:.2f} €"
+            _anotar(m, ("No ha fallado nada: es tu tope. Lo de abajo vale para los casos ya hechos. " if n else
+                        "No se ha mandado nada: el tope es menor de lo que puede costar un solo caso. ") +
+                    f"Para seguir, repite la orden con --casos {','.join(quedan)}, y otro nombre en --guardar si lo "
+                    f"usas. Con --tope-eur {_al_alza(sum(peor_caso(la_peticion(c), adaptador) for c in casos[n:]))} "
+                    "llegaría seguro al final.")
         elif seguidos == FALLOS_SEGUIDOS:
             m.parado = f"La API falló en {seguidos} casos seguidos"
         if m.parado:
-            m.sin_llamar = [c.id for c in casos[n:]]
+            m.sin_llamar = quedan
             break
         r, error = None, None
         try:
             r = adaptador.completar(p)
         except (Agotado, TiempoAgotado) as e:
             error = str(getattr(e, "ultimo", e))
+            _anotar(m, explicar(getattr(e, "ultimo", e)))
         except ErrorClasificado as e:
             if e.tipo in NO_REINTENTABLES:  # la clave o la petición están mal: los demás fallarían igual
-                m.parado, m.sin_llamar = str(e), [c.id for c in casos[n:]]
+                m.parado, m.sin_llamar = str(e), quedan
+                _anotar(m, explicar(e))
+        except KeyboardInterrupt:  # Ctrl+C: lo gastado hasta aquí se cuenta igual
+            m.parado, m.sin_llamar = "Lo has parado tú", quedan
+            _anotar(m, f"Para seguir donde estaba, repite la orden con --casos {','.join(quedan)}.")
         except Exception as e:  # noqa: BLE001 - algo no previsto: se para, sin perder el informe de lo gastado
-            m.parado, m.sin_llamar = f"Error no previsto: {type(e).__name__}", [c.id for c in casos[n:]]
+            m.parado, m.sin_llamar = f"Error no previsto: {type(e).__name__}", quedan
+            _anotar(m, f"Es un fallo del programa. {COPIA}")
         if adaptador.precio:
             ll = adaptador.registro[-1]
             m.coste_eur += ll.coste_eur or 0.0
@@ -163,15 +223,30 @@ def medir(adaptador: Adaptador, casos: list[Caso] | None = None, tope_eur: float
             m.motivos[caso.id] = error
             continue
         seguidos = 0
+        if r.parada in PARADAS:
+            m.sin_respuesta.append(caso.id)
+            m.motivos[caso.id], consejo = PARADAS[r.parada]
+            _anotar(m, consejo)
+            continue
         try:
             dado = validar(r.texto, caso.mensaje).valores
         except RespuestaNoValida as e:
             m.sin_respuesta.append(caso.id)
             m.motivos[caso.id] = str(e)
+            _anotar(m, OTRA_FORMA)
             continue
         _campos(m, caso, dado)
         _accion(m, caso, dado, polizas)
     return m
+
+
+def _anotar(m: Medicion, consejo: str) -> None:
+    if consejo not in m.que_hacer:
+        m.que_hacer.append(consejo)
+
+
+def _al_alza(eur: float) -> str:
+    return f"{math.ceil(eur * 100) / 100:.2f}"
 
 
 def _campos(m: Medicion, caso: Caso, dado: dict) -> None:
@@ -215,7 +290,31 @@ def informe(m: Medicion) -> str:
     hechos = m.casos - len(m.sin_llamar)
     if m.parado:
         lineas.append(f"PARADO antes de acabar: {m.parado}. Casos sin probar: {' '.join(m.sin_llamar)}")
-    lineas += [f"Casos con todos los campos bien: {m.casos_perfectos} de {hechos}",
+    lineas += [f"QUÉ HACER: {x}" for x in m.que_hacer]
+    leidos = hechos - len(m.sin_respuesta)
+    if not leidos:  # una tabla de ceros parecería que el modelo falla en todo
+        lineas.append("Ningún caso ha tenido una respuesta válida: no hay nada que medir.")
+    else:
+        lineas += _resultado(m, hechos)
+    if m.coste_eur is not None:
+        lineas.append(f"Coste según los tokens: {m.coste_eur:.4f} €" + (
+            f", más hasta {m.reserva_eur:.4f} € de intentos fallidos o sin contar" if m.reserva_eur else "") + (
+            f" (tope: {m.tope_eur:.2f} €)" if m.tope_eur is not None else "") +
+            ". Es una cuenta con el precio que se dio, no la factura.")
+    if leidos:
+        lineas += ["", "campo | bien | distinto | perdido | inventado | casos con error",
+                   "---|---|---|---|---|---"]
+        lineas += [f"{n} | {c.aciertos} | {c.distintos} | {c.perdidos} | {c.inventados} | {' '.join(c.casos_mal)}"
+                   for n, c in m.campos.items()]
+    if m.acciones_mal:
+        lineas += ["", "Casos en los que cambia la acción:", *(f"- {k}: {v}" for k, v in m.acciones_mal.items())]
+    if m.motivos:
+        lineas += ["", "Por qué no valió la respuesta:", *(f"- {k}: {v}" for k, v in m.motivos.items())]
+    return "\n".join(lineas)
+
+
+def _resultado(m: Medicion, hechos: int) -> list[str]:
+    lineas = [f"Casos con todos los campos bien: {m.casos_perfectos} de {hechos}",
                f"Casos con la acción correcta: {m.acciones_bien} de {hechos}",
                f"Se abriría un parte que no toca, sin que nada avise: {len(m.peligrosos)} {' '.join(m.peligrosos)}"
                .rstrip(),
@@ -225,32 +324,26 @@ def informe(m: Medicion) -> str:
     if m.reglas_mal:
         lineas.append("Casos en los que fallan las reglas aunque se lea perfecto (no es del modelo): "
                       + " ".join(m.reglas_mal))
-    if m.coste_eur is not None:
-        lineas.append(f"Coste según los tokens: {m.coste_eur:.4f} €" + (
-            f", más hasta {m.reserva_eur:.4f} € de intentos fallidos o sin contar" if m.reserva_eur else "") + (
-            f" (tope: {m.tope_eur:.2f} €)" if m.tope_eur is not None else "") +
-            ". Es una cuenta con el precio que se dio, no la factura.")
-    lineas += ["", "campo | bien | distinto | perdido | inventado | casos con error",
-               "---|---|---|---|---|---"]
-    lineas += [f"{n} | {c.aciertos} | {c.distintos} | {c.perdidos} | {c.inventados} | {' '.join(c.casos_mal)}"
-               for n, c in m.campos.items()]
-    if m.acciones_mal:
-        lineas += ["", "Casos en los que cambia la acción:", *(f"- {k}: {v}" for k, v in m.acciones_mal.items())]
-    if m.motivos:
-        lineas += ["", "Por qué no valió la respuesta:", *(f"- {k}: {v}" for k, v in m.motivos.items())]
-    return "\n".join(lineas)
+    return lineas
 
 
 # --- la orden ---------------------------------------------------------------------------------------------
+def _numero(texto: str) -> float:
+    try:
+        return float(texto.replace(",", "."))  # aquí se escribe «0,8»
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"«{texto}» no es un número (ejemplo: 0,8)") from None
+
+
 def _argumentos(args: list[str]) -> argparse.Namespace:
     if any("sk-ant" in a for a in args):  # antes de nada, y sin repetirla
         raise SystemExit("Eso parece una clave. No la pongas en la orden: queda en el historial. Va en .env, y esta ya "
                          "conviene cambiarla.")
     p = argparse.ArgumentParser(prog="python -m varios.seguros.medicion", allow_abbrev=False)
     p.add_argument("--claude", metavar="MODELO")
-    p.add_argument("--precio-entrada", type=float, metavar="EUR", help="euros por millón de tokens de entrada")
-    p.add_argument("--precio-salida", type=float, metavar="EUR", help="euros por millón de tokens de salida")
-    p.add_argument("--tope-eur", type=float, metavar="EUR", help="no se gasta más de esto")
+    p.add_argument("--precio-entrada", type=_numero, metavar="EUR", help="euros por millón de tokens de entrada")
+    p.add_argument("--precio-salida", type=_numero, metavar="EUR", help="euros por millón de tokens de salida")
+    p.add_argument("--tope-eur", type=_numero, metavar="EUR", help="no se gasta más de esto")
     p.add_argument("--casos", default="", metavar="S01,S16", help="solo estos casos")
     p.add_argument("--banco", type=int, choices=(20, 30, 50), default=20, help="20 (Control B), 30 nuevos o los 50")
     p.add_argument("--guardar", type=Path, metavar="ARCHIVO.md", help="guarda también el informe")
@@ -269,17 +362,25 @@ def main(args: list[str], preguntar: Callable[[str], str] = input, enviar=None) 
     casos = [c for c in los_casos(a.banco) if not pedidos or c.id in pedidos]
     if set(pedidos) - {c.id for c in casos}:
         raise SystemExit(f"No existen esos casos: {', '.join(sorted(set(pedidos) - {c.id for c in casos}))}")
+    if a.guardar and not a.guardar.parent.is_dir():  # antes de gastar
+        raise SystemExit(f"No existe la carpeta donde guardar el informe: {a.guardar.parent}")
     if a.claude:
         try:
             proveedor = ProveedorClaude(modelo=a.claude, enviar=enviar)
-        except SinClave as e:
-            raise SystemExit(f"{e}\nMira la guía: processes/referencia-seguros-apertura-siniestros/casos/"
-                             "GUIA-MEDIR.md") from None
-        adaptador = Adaptador(proveedor, precio=Precio(a.precio_entrada, a.precio_salida))
+        except SinClave:
+            raise SystemExit("QUÉ HACER: No encuentro la clave. Ponla en el archivo .env, detrás de "
+                             "VARIOS_ANTHROPIC_API_KEY=, y repite la orden. No se ha mandado nada.\nMira la guía: "
+                             "processes/referencia-seguros-apertura-siniestros/casos/GUIA-MEDIR.md") from None
+        adaptador = Adaptador(proveedor, precio=Precio(a.precio_entrada, a.precio_salida),
+                              plazo_s=90.0, plazo_total_s=300.0)  # razonar lleva su tiempo, y cortar se paga
         peor = sum(peor_caso(la_peticion(c), adaptador) for c in casos)
         print(f"Voy a mandar {len(casos)} mensajes inventados a {a.claude}. Tope: {a.tope_eur:.2f} €. En el peor caso "
               f"imaginable costaría {peor:.2f} €; lo normal es mucho menos.")
-        if preguntar("Escribe SÍ para gastar: ").strip().lower() not in ("sí", "si"):
+        try:
+            dice = preguntar("Escribe SÍ para gastar: ")
+        except (EOFError, KeyboardInterrupt):
+            dice = ""
+        if dice.strip().lower() not in ("sí", "si"):
             print("No se ha mandado nada.")
             return 1
         m = medir(adaptador, casos, a.tope_eur)

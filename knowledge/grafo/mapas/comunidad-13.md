@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 13
 miembros: 35
-cohesion: 0.12
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 13 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad
 
-35 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+35 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 

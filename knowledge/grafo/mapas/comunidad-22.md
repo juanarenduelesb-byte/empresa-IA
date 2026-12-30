@@ -15,8 +15,8 @@ tags:
 
 - [[processes/runbooks/README|Runbooks]]
 - [[processes/referencia-seguros-apertura-siniestros/INCIDENTES|Si algo va mal · proceso de siniestros]]
-- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[processes/runbooks/restauracion|Restauración de copias]]
+- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
 - [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo de la IA]]

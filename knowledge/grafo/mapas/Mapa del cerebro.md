@@ -11,13 +11,13 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (157 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · docs · Registro de decisiones y Base de datos (D-023)]] (119 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · docs · Registro de decisiones y Base de datos (D-023)]] (120 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (115 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (109 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos]] (83 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (80 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · Éxito de cliente y Habilidades de los agentes]] (73 nodos)
-- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Bibliotecario]] (61 nodos)
+- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Bibliotecario]] (60 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/examenes-puestos · Administración y Director financiero]] (56 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria]] (54 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (53 nodos)
@@ -25,7 +25,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (42 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo]] (32 nodos)
 - [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta]] (31 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (24 nodos)
+- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (25 nodos)
 - [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos]] (23 nodos)
 - [[knowledge/grafo/mapas/comunidad-17|Comunidad 17 · processes/examenes-puestos · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · (Cliente)]] (22 nodos)
 - [[knowledge/grafo/mapas/comunidad-18|Comunidad 18 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo]] (22 nodos)
@@ -43,7 +43,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 319 vecinos
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 318 vecinos
-- [[DECISIONS|Registro de decisiones]] · 263 vecinos
+- [[DECISIONS|Registro de decisiones]] · 264 vecinos
 - L2 (puerta técnica) · 204 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 138 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · 137 vecinos
@@ -65,19 +65,19 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 0, 2, 3, 4, 6, 7
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 6, 7
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 2, 4, 5, 7, 8
-- [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 1, 2, 3, 4, 6, 7
 - [[knowledge/agentes/leg|Legal y privacidad]] · conecta las comunidades 0, 1, 3, 4, 5, 6
-- [[knowledge/agentes/conta|Contabilidad y facturación]] · conecta las comunidades 0, 1, 2, 3, 4, 5
-- [[knowledge/agentes/exito|Éxito de cliente]] · conecta las comunidades 0, 1, 4, 5, 7, 8
+- [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 1, 2, 3, 4, 6, 7
+- [[knowledge/agentes/cfo|Director financiero]] · conecta las comunidades 0, 1, 3, 4, 5, 6
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 4, 8, 11
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?  
-  Intermediación alta (0.047): es un puente entre temas.
+  Intermediación alta (0.048): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?  
   Intermediación alta (0.041): es un puente entre temas.
 - ¿Por qué «L2 (puerta técnica)» conecta la comunidad 12 con las comunidades 0, 1, 2, 3?  
-  Intermediación alta (0.038): es un puente entre temas.
+  Intermediación alta (0.039): es un puente entre temas.
 - ¿Se aprueba D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas? Sigue en propuesta y la citan 25 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas? Sigue en propuesta y la citan 17 secciones.  

@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 11543 nodos: seccion 10252, documento 858, fuente 164, decision 69, habilidad 65, especialista 44, proceso 38, agente 34, puerta 12, departamento 7.
-- 17530 relaciones: 47 % EXTRACTADAS (escritas en la fuente), 50 % INFERIDAS (temas compartidos, con puntuación) y 448 AMBIGUAS (para revisar).
+- 11547 nodos: seccion 10255, documento 858, fuente 164, decision 70, habilidad 65, especialista 44, proceso 38, agente 34, puerta 12, departamento 7.
+- 17532 relaciones: 47 % EXTRACTADAS (escritas en la fuente), 50 % INFERIDAS (temas compartidos, con puntuación) y 448 AMBIGUAS (para revisar).
 - 33 comunidades de temas.
 
 ## Nodos centrales
@@ -15,7 +15,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 319 conexiones
 2. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 318 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 263 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 264 conexiones
 4. **L2 (puerta técnica)** · 204 conexiones
 5. **D-011 · Construir primero, clientes desde el 15/02/2027** · 138 conexiones
 6. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 137 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.047 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
+- **Registro de fuentes** · intermediación 0.048 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.041 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.038 · une la comunidad 12 con 0, 1, 2, 3, 4, 6
+- **L2 (puerta técnica)** · intermediación 0.039 · une la comunidad 12 con 0, 1, 2, 3, 4, 6
 - **Registro de decisiones** · intermediación 0.031 · une la comunidad 1 con 0, 2, 3, 4, 6, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
-- **Habilidades de los agentes** · intermediación 0.011 · une la comunidad 6 con 0, 2, 4, 5, 7, 8
-- **Índice del conocimiento de Esclusa** · intermediación 0.005 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
-- **Legal y privacidad** · intermediación 0.005 · une la comunidad 13 con 0, 1, 3, 4, 5, 6
-- **Contabilidad y facturación** · intermediación 0.004 · une la comunidad 8 con 0, 1, 2, 3, 4, 5
-- **Éxito de cliente** · intermediación 0.004 · une la comunidad 6 con 0, 1, 4, 5, 7, 8
+- **Habilidades de los agentes** · intermediación 0.012 · une la comunidad 6 con 0, 2, 4, 5, 7, 8
+- **Legal y privacidad** · intermediación 0.006 · une la comunidad 13 con 0, 1, 3, 4, 5, 6
+- **Índice del conocimiento de Esclusa** · intermediación 0.004 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **Director financiero** · intermediación 0.004 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.003 · une la comunidad 7 con 0, 1, 2, 4, 8, 11
 
 ## Conexiones sorprendentes
 
@@ -64,7 +64,7 @@ Cohesión 0.12 · 157 nodos: Auditoría de agentes y habilidades frente a los pr
 
 ### 1 · docs · Registro de decisiones y Base de datos (D-023)
 
-Cohesión 0.06 · 119 nodos: Registro de decisiones; Base de datos (D-023); Proceso de referencia: estado y plan hasta el Control B; Informe de la mañana · 29/11/2026; Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 28/11/2026; Inventario documental; Informe de la mañana · 27/11/2026 (y 111 más)
+Cohesión 0.06 · 120 nodos: Registro de decisiones; Base de datos (D-023); Proceso de referencia: estado y plan hasta el Control B; Informe de la mañana · 29/11/2026; Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 28/11/2026; Inventario documental; Informe de la mañana · 27/11/2026 (y 112 más)
 
 ### 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
@@ -88,7 +88,7 @@ Cohesión 0.06 · 73 nodos: Éxito de cliente; Habilidades de los agentes; Plan 
 
 ### 7 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Bibliotecario
 
-Cohesión 0.15 · 61 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Bibliotecario; Esclusa · empresa-IA, repositorio maestro; Bibliotecario / responsable de conocimiento; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16 (y 53 más)
+Cohesión 0.15 · 60 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Bibliotecario; Esclusa · empresa-IA, repositorio maestro; Bibliotecario / responsable de conocimiento; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16 (y 52 más)
 
 ### 8 · processes/examenes-puestos · Administración y Director financiero
 
@@ -120,7 +120,7 @@ Cohesión 0.22 · 31 nodos: Experto en servicios financieros; Cumbral Gestión: 
 
 ### 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-Cohesión 0.16 · 24 nodos: Diseño y experiencia; Diseñador de producto y experiencia (UX); Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora; Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo); Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo; Copia de la historia clínica: circuito y acuse de recibo; Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones; Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora» (y 16 más)
+Cohesión 0.15 · 25 nodos: Diseño y experiencia; Diseñador de producto y experiencia (UX); Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora; Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo); Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo; Copia de la historia clínica: circuito y acuse de recibo; Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones; Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora» (y 17 más)
 
 ### 16 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
 
@@ -148,7 +148,7 @@ Cohesión 0.29 · 12 nodos: Estudios; Negocio: finanzas y comercial; Estudio de 
 
 ### 22 · processes/runbooks · Runbooks y Si algo va mal · proceso de siniestros
 
-Cohesión 0.67 · 10 nodos: Runbooks; Si algo va mal · proceso de siniestros; Caída del proveedor de IA; Restauración de copias; Incidente: <título>; Credencial comprometida; Coste anómalo de la IA; Fuga de datos sospechada (y 2 más)
+Cohesión 0.67 · 10 nodos: Runbooks; Si algo va mal · proceso de siniestros; Restauración de copias; Caída del proveedor de IA; Incidente: <título>; Credencial comprometida; Coste anómalo de la IA; Fuga de datos sospechada (y 2 más)
 
 ### 23 · processes/examenes-puestos · Bodega Altorriego: calendario, primera factura y correo y Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo
 
@@ -214,11 +214,11 @@ Cohesión 1.0 · 2 nodos: Liquidación de la gestoría por los gastos de constit
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
-  _Intermediación alta (0.047): es un puente entre temas._
+  _Intermediación alta (0.048): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?**
   _Intermediación alta (0.041): es un puente entre temas._
 - **¿Por qué «L2 (puerta técnica)» conecta la comunidad 12 con las comunidades 0, 1, 2, 3?**
-  _Intermediación alta (0.038): es un puente entre temas._
+  _Intermediación alta (0.039): es un puente entre temas._
 - **¿Se aprueba D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas? Sigue en propuesta y la citan 25 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas? Sigue en propuesta y la citan 17 secciones.**

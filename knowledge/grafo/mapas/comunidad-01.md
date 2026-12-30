@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 119
+miembros: 120
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · docs · Registro de decisiones y Base de datos (D-023)
 
-119 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+120 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -108,6 +108,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]
 - [[knowledge/grafo/decisiones/D-064|D-064 · Un centro de mando por departamento, dentro de Proyectos]]
 - [[knowledge/grafo/decisiones/D-065|D-065 · Todo encargo acaba en un archivo final; lo que hay que construir pasa al taller]]
+- [[knowledge/grafo/decisiones/D-071|D-071 · Los documentos de cada cliente: el original no se cambia y lo acepta quien aprueba]]
 - [[knowledge/grafo/decisiones/D-008|D-008 · Repositorio como memoria oficial y web visual]]
 
 ## Fuentes

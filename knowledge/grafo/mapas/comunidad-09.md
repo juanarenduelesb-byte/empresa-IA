@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 54
+miembros: 55
 cohesion: 0.12
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria
 
-54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -29,12 +29,13 @@ tags:
 - [[knowledge/agentes/README|Agentes de la oficina]]
 - [[processes/examenes-puestos/sal/salidas-repeticion/c2|Revisión sectorial · Paso 4 del diseño de Juan para «Centro de Fisioterapia Ejemplo» (inventado)]]
 - [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c2|Revisión sectorial del paso 4: Centro de Fisioterapia Ejemplo (inventado)]]
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[processes/examenes-puestos/ind/salidas-repeticion/c3|Respuesta al encargo: autómata de la línea 2 de Metalúrgica Ejemplo (datos inventados)]]
+- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[processes/examenes-puestos/ind/salidas-simple/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
 - [[processes/examenes-puestos/ase/salidas-simple/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles el registro de facturas?]]
 - [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
 - [[processes/examenes-puestos/sal/salidas-simple/c3|Encargo de Álvaro: recordatorios de la clínica y mensaje de una paciente]]
+- [[knowledge/agentes/cont|Contenido]]
 - [[processes/examenes-puestos/ase/salidas-repeticion/c2|Revisión sectorial: asistente web de «Despacho Ejemplo» (datos inventados)]]
 - [[processes/examenes-puestos/ase/salidas-repeticion/c3|Gestoría Ejemplo (inventada): respuesta al encargo de las nóminas de diciembre]]
 - [[processes/examenes-puestos/ind/salidas-simple/c2|OEE de la línea 1: con estos datos no es del 85 %]]

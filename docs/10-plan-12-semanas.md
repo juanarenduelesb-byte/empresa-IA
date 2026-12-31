@@ -42,7 +42,7 @@ Desde el 15/02/2027: clientes.
 
 ## Lista maestra a 12/02/2027
 
-Cómo está cada punto, mirado el 30/12/2026: [lo que falta](44-lo-que-falta-12-febrero.md).
+Cómo está cada punto, mirado el 31/12/2026: [lo que falta](44-lo-que-falta-12-febrero.md).
 
 **Empresa:** acuerdo de socios · forma jurídica · forma de facturar · Claude contratado y proyecto conectado.
 

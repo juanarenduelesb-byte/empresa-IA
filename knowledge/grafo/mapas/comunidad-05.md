@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 78
+miembros: 73
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
 
-78 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -19,23 +19,17 @@ tags:
 - [[docs/36-examen-puestos|Examen a ciegas de los 22 puestos (X7)]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
-- [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/00-negocio|Negocio]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
-- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/agentes/cont|Contenido]]
 - [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[knowledge/agentes/val|Validación]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[knowledge/identidad/README|Identidad de la empresa]]
 - [[docs/42-que-activar|Qué activaría y qué retiraría]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
@@ -72,7 +66,6 @@ tags:
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 
 ## Decisiones
 
@@ -88,6 +81,12 @@ tags:
 
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 
+## Habilidades
+
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+
 ## Fuentes
 
 - [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
@@ -95,7 +94,6 @@ tags:
 - [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
 - [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
 - [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
-- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
 - [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
 - [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
 - [[knowledge/grafo/fuentes/LEY-15-2009-TRANSPORTE|LEY-15-2009-TRANSPORTE · Ley 15/2009, de 11 de noviembre, del contrato de transporte terrestre de mercancías]]

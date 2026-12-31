@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 107
-cohesion: 0.06
+miembros: 94
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-107 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+94 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -90,30 +90,29 @@ tags:
 - [[knowledge/grafo/fuentes/CE-ALFABETIZACION-QA|CE-ALFABETIZACION-QA · AI Literacy - Questions & Answers]]
 - [[knowledge/grafo/fuentes/DGSFP-IMPORTES-2024|DGSFP-IMPORTES-2024 · Resolución de la DGSFP de 19/04/2024: actualización de importes de capacidad financiera y RC profesional de los mediadores]]
 - [[knowledge/grafo/fuentes/DGSFP-MEDIACION|DGSFP-MEDIACION · Informe estadístico anual de mediación de seguros 2024]]
-- [[knowledge/grafo/fuentes/KNIGHT-NIVELES-AUTONOMIA|KNIGHT-NIVELES-AUTONOMIA · Levels of Autonomy for AI Agents]]
 - [[knowledge/grafo/fuentes/RDLEG-7-2004-CCS|RDLEG-7-2004-CCS · Real Decreto Legislativo 7/2004, texto refundido del Estatuto Legal del Consorcio de Compensación de Seguros]]
 - [[knowledge/grafo/fuentes/TMVIEW|TMVIEW · TMview (ficha del catálogo de aplicaciones de datos.gob.es)]]
 - [[knowledge/grafo/fuentes/UNESPA-SDM|UNESPA-SDM · Reglamento articulado del Sistema Siniestros Daños Materiales (SDM)]]
-- [[knowledge/grafo/fuentes/BRANDUR-IDEMPOTENCIA|BRANDUR-IDEMPOTENCIA · Implementing Stripe-like Idempotency Keys in Postgres]]
-- [[knowledge/grafo/fuentes/CLAUDE-MENSAJES|CLAUDE-MENSAJES · Claude API: Create a Message]]
 - [[knowledge/grafo/fuentes/CNMC-CIDE-2014|CNMC-CIDE-2014 · CNMC, resolución de 25/09/2014, expediente S/0496/13 CIDE]]
 - [[knowledge/grafo/fuentes/CODIGO-CIVIL|CODIGO-CIVIL · Código Civil (Real Decreto de 24 de julio de 1889)]]
-- [[knowledge/grafo/fuentes/DOCKER-PUERTOS|DOCKER-PUERTOS · Docker: Port publishing and mapping]]
-- [[knowledge/grafo/fuentes/GEPA-2026|GEPA-2026 · GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral)]]
-- [[knowledge/grafo/fuentes/NEAT-2002|NEAT-2002 · Neuroevolution of augmenting topologies (NEAT)]]
-- [[knowledge/grafo/fuentes/OWASP-INYECCION|OWASP-INYECCION · LLM Prompt Injection Prevention Cheat Sheet]]
 - [[knowledge/grafo/fuentes/ADCF-MONCLOA-2026|ADCF-MONCLOA-2026 · Autoridad Administrativa Independiente de Defensa del Cliente Financiero: compromiso de retomar la tramitación]]
 - [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
 - [[knowledge/grafo/fuentes/AEPD-DIRECTRICES-ENCARGO|AEPD-DIRECTRICES-ENCARGO · Directrices para la elaboración de contratos entre responsables y encargados del tratamiento]]
 - [[knowledge/grafo/fuentes/AEPD-INF-2026-0021|AEPD-INF-2026-0021 · AEPD, informe 2026-0021 sobre el anteproyecto de reforma de la Ley 20/2015]]
-- [[knowledge/grafo/fuentes/APPLE-HIG-TAB-BARS|APPLE-HIG-TAB-BARS · Human Interface Guidelines: Tab bars]]
-- [[knowledge/grafo/fuentes/DOCKER-IMAGEN|DOCKER-IMAGEN · Docker: Building best practices (USER)]]
 - [[knowledge/grafo/fuentes/GAP-LEY10-ASEG|GAP-LEY10-ASEG · Cómo afecta a las aseguradoras la Ley 10/2025 de servicios de atención a la clientela]]
-- [[knowledge/grafo/fuentes/GITHUB-NOTIF-INBOX|GITHUB-NOTIF-INBOX · GitHub: gestionar notificaciones desde el inbox]]
 - [[knowledge/grafo/fuentes/LEY-1-2019-SECRETOS|LEY-1-2019-SECRETOS · Ley 1/2019, de 20 de febrero, de Secretos Empresariales]]
 - [[knowledge/grafo/fuentes/LEY-35-2015|LEY-35-2015 · Ley 35/2015, de reforma del sistema para la valoración de los daños y perjuicios causados a las personas en accidentes de circulación]]
 - [[knowledge/grafo/fuentes/LEY-5-2025|LEY-5-2025 · Ley 5/2025, de 24 de julio, por la que se modifican el texto refundido de la Ley sobre responsabilidad civil y seguro en la circulación de vehículos a motor y la Ley 20/2015]]
 - [[knowledge/grafo/fuentes/LEY-MARCAS-17-2001|LEY-MARCAS-17-2001 · Ley 17/2001, de Marcas (arts. 5 y 6)]]
 - [[knowledge/grafo/fuentes/LOPDGDD-DA17|LOPDGDD-DA17 · Ley Orgánica 3/2018 (LOPDGDD), disposición adicional decimoséptima: tratamientos de datos de salud]]
 - [[knowledge/grafo/fuentes/LSC-ART4|LSC-ART4 · Ley de Sociedades de Capital (RDLeg 1/2010), art. 4: capital mínimo]]
-- … y 13 más
+- [[knowledge/grafo/fuentes/ORDEN-ECO-734-2004|ORDEN-ECO-734-2004 · Orden ECO/734/2004, sobre los departamentos y servicios de atención al cliente y el defensor del cliente de las entidades financieras]]
+- [[knowledge/grafo/fuentes/SECRETLINT-ANTHROPIC|SECRETLINT-ANTHROPIC · @secretlint/secretlint-rule-anthropic (README, v13.0.3)]]
+- [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]
+- [[knowledge/grafo/fuentes/CCS-MEDIADOR|CCS-MEDIADOR · Aprendizajes del CCS en la gestión de catástrofes]]
+- [[knowledge/grafo/fuentes/CLAUDE-ERRORES|CLAUDE-ERRORES · Claude API: Errors]]
+- [[knowledge/grafo/fuentes/DGT-MANUAL-SEGURO-2026|DGT-MANUAL-SEGURO-2026 · DGT, manual X «Seguro del automóvil»]]
+- [[knowledge/grafo/fuentes/GITHUB-TOKENS|GITHUB-TOKENS · About authentication to GitHub (prefijos de los tokens)]]
+- [[knowledge/grafo/fuentes/GITLEAKS-JWT|GITLEAKS-JWT · gitleaks: regla «jwt» de config/gitleaks.toml]]
+- [[knowledge/grafo/fuentes/NIS2-ANTEPROYECTO|NIS2-ANTEPROYECTO · Anteproyecto de Ley de Coordinación y Gobernanza de la Ciberseguridad]]
+- [[knowledge/grafo/fuentes/RFC-6749-OAUTH|RFC-6749-OAUTH · RFC 6749: The OAuth 2.0 Authorization Framework]]

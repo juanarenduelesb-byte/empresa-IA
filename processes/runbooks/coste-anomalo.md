@@ -13,8 +13,9 @@
 2. **Corta.** Si es una correduría, «Parar todo» en la suya. Si no lo sabes, deja a cero el tope de todas: en `.env`, `VARIOS_TOPE_PETICION_EUR=0`, y después:
    ```
    docker compose up -d api
+   docker compose exec -T api printenv VARIOS_TOPE_PETICION_EUR
    ```
-   Con cero no se llama a ninguna IA que cueste, y los siniestros se leen a mano. `docker compose restart` no vale: no lee el cambio.
+   La segunda orden tiene que decir `0`. Si no, abre otra terminal y repite las dos. Con cero no se llama a ninguna IA que cueste, y los siniestros se leen a mano. `docker compose restart` no vale: no lee el cambio.
 3. **Busca la causa:**
    - pocas llamadas y caras: el modelo o su precio, o mensajes muy largos;
    - varias por siniestro: la IA falla o contesta mal ([caída](caida-proveedor-ia.md));

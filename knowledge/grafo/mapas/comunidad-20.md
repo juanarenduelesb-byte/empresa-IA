@@ -1,32 +1,39 @@
 ---
 tipo: "mapa"
 comunidad: 20
-miembros: 18
-cohesion: 0.38
+miembros: 22
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 20 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo
+# Comunidad 20 · processes/examenes-puestos · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
 
-18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[knowledge/agentes/int|Integraciones]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c3|Conector del portal de la aseguradora: respuesta al encargo]]
-- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
-- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
-- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c1|Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura]]
-- [[processes/examenes-puestos/int/salidas-casa/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas-casa-corta/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
-- [[processes/examenes-puestos/int/salidas-casa-corta/c2|Fisioterapia Almenara: demo de agenda del martes 18 de mayo de 2027]]
-- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
-- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
-- [[processes/examenes-puestos/int/salidas-casa-control/c1|Suministros Valdecorza: plan de conexión del lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
-- [[processes/examenes-puestos/int/salidas-casa/c2|Demo de agenda para Fisioterapia Almenara · martes 18 de mayo de 2027]]
-- [[processes/examenes-puestos/int/salidas-casa-control/c2|Fisioterapia Almenara: demo del martes 18 de mayo]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
+- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
+- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
+- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
+- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

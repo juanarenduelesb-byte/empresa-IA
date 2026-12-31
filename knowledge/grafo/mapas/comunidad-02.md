@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 115
+miembros: 117
 cohesion: 0.12
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-115 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+117 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -69,11 +69,11 @@ tags:
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/instalador/README|El paquete que se instala (N1)]]
-- [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[negocio/comercial/guiones-y-materiales/demo-taller|Demo de diez minutos: taller]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- … y 35 más
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
+- … y 34 más
 
 ## Decisiones
 
@@ -92,9 +92,12 @@ tags:
 - [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-066|D-066 · Facturas de proveedores, como módulo de Gestión y con el lector apagado]]
 - [[knowledge/grafo/decisiones/D-068|D-068 · El paquete instalable: una carpeta con su propio Python]]
+- [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 - [[knowledge/grafo/decisiones/D-067|D-067 · La factura electrónica se lee con código propio, y Facturas se puede tener suelto]]
+- [[knowledge/grafo/decisiones/D-069|D-069 · Clubes, familia nueva de Servicios: pádel, tenis y golf]]
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/PG-PRIV-DOC|PG-PRIV-DOC · PostgreSQL 16: Privileges (5.7)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]

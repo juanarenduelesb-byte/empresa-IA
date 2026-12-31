@@ -15,10 +15,10 @@ Están en `.env`: dos contraseñas de la base y el secreto que firma las entrada
    Si en el viejo habías cambiado algo más (el tope de gasto, una clave de IA), pásalo a mano.
 2. Pon las contraseñas nuevas en la base:
    ```
-   set -a; . ./.env; set +a
-   echo "ALTER ROLE varios_app PASSWORD '$VARIOS_APP_PASSWORD'; ALTER ROLE postgres PASSWORD '$POSTGRES_PASSWORD';" | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d varios
+   (set -a; . ./.env
+   echo "ALTER ROLE varios_app PASSWORD '$VARIOS_APP_PASSWORD'; ALTER ROLE postgres PASSWORD '$POSTGRES_PASSWORD';" | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d varios)
    ```
-   Tiene que salir `ALTER ROLE` dos veces.
+   Tiene que salir `ALTER ROLE` dos veces. Los paréntesis importan: sin ellos la terminal se queda con estos valores y Docker deja de hacer caso a lo que cambies después en `.env`.
 3. Vuelve a crear los servicios, que es lo que hace que cojan lo nuevo. **No vale `restart`:**
    ```
    docker compose up -d

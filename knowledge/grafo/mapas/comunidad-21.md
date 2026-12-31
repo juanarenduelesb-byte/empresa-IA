@@ -1,32 +1,30 @@
 ---
 tipo: "mapa"
 comunidad: 21
-miembros: 17
-cohesion: 0.22
+miembros: 15
+cohesion: 0.36
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 21 · negocio/_texto · Estudios y Negocio: finanzas y comercial
+# Comunidad 21 · processes/runbooks · Estudios y Runbooks
 
-17 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+15 nodos agrupados por el algoritmo de Louvain. Cohesión 0.36.
 
 ## Documentos
 
 - [[knowledge/estudios/README|Estudios]]
-- [[negocio/README|Negocio: finanzas y comercial]]
+- [[processes/runbooks/README|Runbooks]]
+- [[processes/referencia-seguros-apertura-siniestros/INCIDENTES|Si algo va mal · proceso de siniestros]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[integrations/README|Integraciones]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[processes/runbooks/restauracion|Restauración de copias]]
+- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
+- [[precedents/plantilla-incidente|Incidente: <título>]]
 - [[negocio/comercial/mercado/README|Mercado]]
+- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo de la IA]]
+- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
+- [[processes/runbooks/workflow-fallido|Siniestro parado o a medias]]
 - [[negocio/comercial/README|Comercial]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
-- [[negocio/_texto/README|Texto generado]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-taller.pdf|hoja-taller.pdf]]
 - [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-visita.pdf|hoja-visita.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-bar.pdf|hoja-bar.pdf]]
-- [[negocio/_texto/negocio/comercial/guiones-y-materiales/hojas/hoja-peluqueria.pdf|hoja-peluqueria.pdf]]
+- [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]

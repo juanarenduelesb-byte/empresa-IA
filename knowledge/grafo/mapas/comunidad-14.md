@@ -2,51 +2,54 @@
 tipo: "mapa"
 comunidad: 14
 miembros: 31
-cohesion: 0.3
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · knowledge/ingenieria · Esclusa · empresa-IA y CEO digital
+# Comunidad 14 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
 
-31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.3.
+31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[CLAUDE|Esclusa · empresa-IA]]
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/ingenieria/data-engineer|Data Engineer]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/ingenieria/cloud-security-architect|Cloud Security Architect]]
-- [[knowledge/administracion-finanzas/fpa-analyst|FP&A Analyst]]
-- [[knowledge/seguridad-legal/incident-responder|Incident Responder]]
-- [[knowledge/seguridad-legal/test-automation-engineer|Test Automation Engineer]]
-- [[knowledge/procesos/product-manager|Product Manager]]
-- [[knowledge/procesos/ux-researcher|UX Researcher]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
-- [[knowledge/ingenieria/knowledge-graph-engineer|Knowledge Graph Engineer]]
-- [[knowledge/ingenieria/performance-benchmarker|Performance Benchmarker]]
-- [[docs/34-especificacion-incorporacion-prioridad-alta|Fase 2 — incorporación de capacidades de prioridad alta]]
-- [[knowledge/seguridad-legal/threat-intelligence-analyst|Threat Intelligence Analyst]]
-- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
-- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
+- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
+- [[processes/examenes-puestos/leg/salidas-normas/c1|Encargo de tratamiento con Clínicas Arroval: borrador, obligaciones y preguntas]]
+- [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[governance/legal/borradores/02-encargo-tratamiento|Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO]]
+- [[processes/examenes-puestos/leg/salidas-normas-corta/c1|Clínicas Arroval: borrador del encargo de tratamiento para el asistente de citas]]
+- [[processes/examenes-puestos/leg/salidas-repeticion/c1|Borrador de entrada del registro de tratamientos: piloto de apertura de siniestros con Correduría Ejemplo]]
+- [[processes/examenes-puestos/leg/salidas-normas-corta/c2|Transportes Valdecorma: obligaciones, controles y aviso para la criba de currículos]]
+- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
+- [[processes/examenes-puestos/leg/salidas-normas-control/c1|Clínicas Arroval: contrato de encargo, controles y preguntas para el abogado]]
+- [[processes/examenes-puestos/leg/salidas-repeticion/c2|¿Es de alto riesgo el sistema de apertura de siniestros? Respuesta razonada para revisar con el abogado]]
+- [[processes/examenes-puestos/leg/salidas-normas/c2|Transportes Valdecorma · criba de currículos: obligaciones, controles y aviso]]
+- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
+- [[processes/examenes-puestos/leg/salidas-normas-control/c2|Transportes Valdecorma: obligaciones legales de la criba de currículos]]
+- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
+- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
+- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
+- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 
 ## Especialistas
 
-- [[knowledge/ingenieria/data-engineer|Data Engineer]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+
+## Habilidades
+
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
-- [[knowledge/grafo/fuentes/OWASP-BD|OWASP-BD · Database Security Cheat Sheet]]
-- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
-- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
-- [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]
+- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
+- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
+- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
+- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/CCT-ENCARGO-2021-915|CCT-ENCARGO-2021-915 · Decisión de Ejecución (UE) 2021/915, cláusulas contractuales tipo entre responsables y encargados del tratamiento]]
+- [[knowledge/grafo/fuentes/EDPB-GL-07-2020|EDPB-GL-07-2020 · Directrices 07/2020 sobre los conceptos de responsable y encargado del tratamiento en el RGPD]]

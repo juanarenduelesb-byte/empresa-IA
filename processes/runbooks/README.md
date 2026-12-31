@@ -13,6 +13,8 @@ Procedimientos para cuando algo falla. Los pide la Guía v1.4 §11. Estado: draf
 
 Son los tiempos de Claude lanzando los pasos, con pocos datos. Una persona leyendo la hoja por primera vez tardará minutos.
 
+El 31/12 se repitieron la de credencial y la de coste, una detrás de otra, y se corrigió un paso que hacía fallar la segunda.
+
 ## Lo que los ensayos han enseñado y falta en el programa
 - Nadie avisa: ni de una caída, ni del gasto, ni de una fuga. Hay que mirar la pantalla.
 - No queda escrito quién **lee** cada siniestro, solo quién lo cambia.

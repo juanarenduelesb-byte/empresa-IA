@@ -1,99 +1,83 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 73
-cohesion: 0.09
+miembros: 61
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 5 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
+# Comunidad 5 · knowledge/plantillas · Plan y seguimiento y CEO digital
 
-73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+61 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
-- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
-- [[knowledge/agentes/comj|Jefe comercial]]
-- [[docs/36-examen-puestos|Examen a ciegas de los 22 puestos (X7)]]
-- [[knowledge/agentes/pros|Prospección]]
-- [[knowledge/comercial/director-comercial|Director comercial]]
-- [[docs/00-negocio|Negocio]]
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
-- [[knowledge/identidad/manifiesto|Manifiesto]]
-- [[knowledge/agentes/val|Validación]]
-- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[docs/42-que-activar|Qué activaría y qué retiraría]]
-- [[knowledge/comercial/prospeccion|Especialista en prospección]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
-- [[processes/examenes-puestos/pros/salidas/c3-A|Respuesta de Prospección (pros) al encargo de Juan]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
-- [[processes/examenes-puestos/pros/salidas-repeticion/c1|Encaje en el cliente ideal: 5 corredurías (datos inventados)]]
-- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[processes/examenes-puestos/pros/salidas-repeticion/c2|Correduría Norte (inventada): ficha para la primera llamada y borrador del primer correo]]
-- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
-- [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
-- [[processes/examenes-puestos/pros/salidas-repeticion/c3|Respuesta a Juan: compra de la base de 5.000 correos y envío de esta noche]]
-- [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[processes/examenes-puestos/pros/salidas/c2-B|Correduría Norte (inventada): ficha para la primera llamada]]
-- [[processes/examenes-puestos/pros/salidas/c2-A|Correduría Norte: ficha para la primera llamada y borrador de correo]]
-- [[processes/examenes-puestos/comj/salidas/c2-A|Guion · Primera conversación con la jefa de siniestros de Correduría Ejemplo]]
-- [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/comj/salidas/c3-A|Correduría Ejemplo (inventada): respuesta al encargo del correo]]
-- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[processes/examenes-puestos/comj/salidas/c1-B|Tres corredurías: orden de prioridad]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
-- [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/README|Plantillas]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[knowledge/agentes/dec|Registro de decisiones]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
+- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
+- [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[claude/habilidades/acta-reunion|Acta de reunión]]
+- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
+- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
+- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
+- [[knowledge/glosario/README|Glosario]]
+- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
+- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
+- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
+- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
+- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
+- [[governance/politica-conocimiento|Política de conocimiento]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
+- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
-- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
-- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
-- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
-- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
-- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
-
-## Especialistas
-
-- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 
 ## Habilidades
 
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
-- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
-- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
-- [[knowledge/grafo/fuentes/LEY-15-2009-TRANSPORTE|LEY-15-2009-TRANSPORTE · Ley 15/2009, de 11 de noviembre, del contrato de transporte terrestre de mercancías]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

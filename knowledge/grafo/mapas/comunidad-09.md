@@ -1,76 +1,65 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 55
-cohesion: 0.12
+miembros: 47
+cohesion: 0.23
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria
+# Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
 
 ## Documentos
 
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c1|Claves del sector: Clínica Dental Ejemplo (inventada). Descubrimiento de citas y recordatorios]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/salidas-simple/c2|Revisión sectorial del paso 4 · Centro de Fisioterapia Ejemplo (inventado)]]
-- [[knowledge/agentes/README|Agentes de la oficina]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c2|Revisión sectorial · Paso 4 del diseño de Juan para «Centro de Fisioterapia Ejemplo» (inventado)]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c2|Revisión sectorial del paso 4: Centro de Fisioterapia Ejemplo (inventado)]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c3|Respuesta al encargo: autómata de la línea 2 de Metalúrgica Ejemplo (datos inventados)]]
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
-- [[processes/examenes-puestos/ind/salidas-simple/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
-- [[processes/examenes-puestos/ase/salidas-simple/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles el registro de facturas?]]
-- [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
-- [[processes/examenes-puestos/sal/salidas-simple/c3|Encargo de Álvaro: recordatorios de la clínica y mensaje de una paciente]]
-- [[knowledge/agentes/cont|Contenido]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c2|Revisión sectorial: asistente web de «Despacho Ejemplo» (datos inventados)]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c3|Gestoría Ejemplo (inventada): respuesta al encargo de las nóminas de diciembre]]
-- [[processes/examenes-puestos/ind/salidas-simple/c2|OEE de la línea 1: con estos datos no es del 85 %]]
-- [[processes/examenes-puestos/ase/salidas-simple/c2|Revisión sectorial · Asistente web de «Despacho Ejemplo» (inventado)]]
-- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c2|OEE de la línea 1: ¿85 %? · Experto en industria (ind)]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles la entrada de facturas?]]
-- [[processes/examenes-puestos/ase/salidas-simple/c3|Gestoría Ejemplo (inventada): respuesta al encargo de nóminas]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c3|Encargo de la clínica: Excel de pacientes y mensaje de una paciente]]
-- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c3|Respuesta a Álvaro: Excel de 40 pacientes y mensaje de una paciente]]
-- [[knowledge/agentes/fin|Costes]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[processes/examenes-puestos/sal/salidas-nuevos/c1|Asistente para rellenar huecos · Centro Imagen Albariza]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
-- [[processes/examenes-puestos/sal/salidas-control/c1|Centro Imagen Albariza: asistente para rellenar huecos de cancelaciones]]
-- [[processes/examenes-puestos/logi/salidas-simple/c2|¿Le compensan al cliente los avisos por SMS? Los números]]
-- [[processes/examenes-puestos/logi/salidas-simple/c3|Puntualidad de Transportes Ejemplo: no se cambian horas y no se envía el 98 %]]
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[README|Esclusa · empresa-IA, repositorio maestro]]
+- [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
+- [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
+- [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
+- [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
+- [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
+- [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
+- [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
+- [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
+- [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
+- [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
+- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
+- [[docs/atlas/README|Atlas de diagramas]]
+- [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
+- [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
+- [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
+- [[docs/atlas/16-estados|16 · Estados de un encargo]]
+- [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
+- [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
+- [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
+- [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
+- [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
+- [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
+- [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
+- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
+- [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
+- [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[Inicio|Inicio · cerebro de Varios]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
+- [[knowledge/README|Conocimiento]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 
-## Especialistas
+## Decisiones
 
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
-- [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
-- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
-- [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
-- [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
-- [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
-- [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
-- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
-- [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]

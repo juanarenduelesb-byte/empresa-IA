@@ -1,42 +1,25 @@
 ---
 tipo: "mapa"
 comunidad: 19
-miembros: 23
-cohesion: 0.25
+miembros: 10
+cohesion: 0.67
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 19 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
+# Comunidad 19 · processes/runbooks · Runbooks y Si algo va mal · proceso de siniestros
 
-23 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
+10 nodos agrupados por el algoritmo de Louvain. Cohesión 0.67.
 
 ## Documentos
 
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
-- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
-- [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
-- [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
-- [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
-- [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
-- [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
-- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
-- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
-- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
-- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
-- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-
-## Habilidades
-
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
-- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
-- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[processes/runbooks/README|Runbooks]]
+- [[processes/referencia-seguros-apertura-siniestros/INCIDENTES|Si algo va mal · proceso de siniestros]]
+- [[processes/runbooks/restauracion|Restauración de copias]]
+- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
+- [[precedents/plantilla-incidente|Incidente: <título>]]
+- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo de la IA]]
+- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
+- [[processes/runbooks/workflow-fallido|Siniestro parado o a medias]]
+- [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]

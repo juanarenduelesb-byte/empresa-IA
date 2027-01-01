@@ -8,6 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { faro } from './faro.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -15,14 +16,14 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clip = (t, n) => { t = String(t || '').replace(/[#*_`>|]/g, '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s\S*$/, '') + '…' : t; };
 const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
-const WALL = 3.3, PH = 3.7, FLOORS = ['pb', 'com', 'sect', 'pro', 'cer', 'ing', 'cal', 'adm', 'dir'];
+const WALL = 3.3, PH = 3.7, FLOORS = ['pb', 'com', 'sect', 'pro', 'cer', 'ing', 'cal', 'adm', 'dir', 'faro'];
 // Zonas: centro, tamaño y giro de las mesas
 const ZONE_P = {
   ing: { x: -15.6, z: -10, w: 14.4, d: 9.4, turn: 0 }, dir: { x: 0, z: -10.6, w: 12.4, d: 8.2, turn: 0 }, sect: { x: 15.6, z: -10, w: 14.4, d: 9.4, turn: 0 },
   pro: { x: -16.9, z: 0.6, w: 11.8, d: 7.6, turn: 1 }, cal: { x: 16.9, z: 0.6, w: 11.8, d: 7.6, turn: 1 },
   com: { x: -15.6, z: 10.4, w: 14.4, d: 8.4, turn: 0 }, adm: { x: 15.6, z: 10.4, w: 14.4, d: 8.4, turn: 0 }
 };
-const TONE = { dir: '#6D6AF2', com: '#3E8FD8', pro: '#C48A35', ing: '#3F7F86', cal: '#C4505E', adm: '#75808C', sect: '#649A4C' };
+const TONE = { faro: '#5ED3C8', dir: '#6D6AF2', com: '#3E8FD8', pro: '#C48A35', ing: '#3F7F86', cal: '#C4505E', adm: '#75808C', sect: '#649A4C' };
 const SHIRT = { dir: ['#5553D8', '#E9E6F7', '#2C2E55', '#8E8CF0'], com: ['#3E8FD8', '#F0F4F8', '#1F4E79', '#8FC0EA', '#E8A65A', '#2D6FA8'], pro: ['#C48A35', '#F3E7D2', '#7A5520'], ing: ['#2F7178', '#22333A', '#8FC6C4', '#E9EEEE', '#D9793F', '#4A6A75'], cal: ['#B9404F', '#F5E3E5', '#5E2430', '#E09AA3'], adm: ['#66727E', '#F1F2F3', '#39434D', '#A9B4BE', '#C9A15A'], sect: ['#5B8F44', '#EDF3E6', '#31502A', '#A5C98E', '#D8B24C', '#3C6B5A'] };
 const SKIN = ['#F2CDB0', '#E3AE88', '#C98B62', '#9A6240', '#6E452E', '#F6D9C4'];
 // Aspecto de cada agente, a juego con su retrato: piel, pelo, peinado (0 corto, 1 melena, 2 volumen, 3 rapado), moño y gafas
@@ -33,7 +34,7 @@ const PANTS = ['#2B333B', '#3E4A57', '#59493B', '#24262E', '#6B7480'];
 export const mount = (host, bridge) => montar(host, bridge, 'edificio');
 export const mountPlanta = (host, bridge) => montar(host, bridge, 'planta');
 function montar(host, bridge, modo) {
-  const EDI = modo === 'edificio', FW = EDI ? 28 : 48, FD = EDI ? 10.4 : 32, NL = EDI ? FLOORS.length : 1, LY = [...Array(NL + 1)].map((_, i) => i * PH);
+  const EDI = modo === 'edificio', FW = EDI ? 28 : 48, FD = EDI ? 10.4 : 32, NL = EDI ? FLOORS.length : 1, LY = [...Array(NL + 1)].map((_, i) => i * PH + (EDI && i === NL ? 2.2 : 0));
   const ZONE = EDI ? Object.fromEntries(FLOORS.map((f, i) => [f, { lv: i, x: 1.6, z: -0.9, w: 22, d: 9.6, turn: 1 }])) : ZONE_P;
   let LV = 0; // planta en la que se está colocando lo que se dibuja
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, SMALL = innerWidth < 760;
@@ -134,7 +135,7 @@ function montar(host, bridge, modo) {
   const vidrio = (o) => { const m = new THREE.MeshPhysicalMaterial({ color: '#C4DCDD', roughness: 0.04, metalness: 0, transparent: true, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5, opacity: o }); m.userData.u = { value: 1 }; m.onBeforeCompile = (q) => { q.uniforms.uOp = m.userData.u; q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOp;').replace('#include <opaque_fragment>', 'float fr = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.5); diffuseColor.a = clamp(diffuseColor.a + fr * 0.55 + dot(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(0.5)), 0.0, 0.95) * uOp;\n#include <opaque_fragment>'); }; return m; };
   const muroMat = vidrio(0.07), barMat = vidrio(0.05), montMat = new THREE.MeshStandardMaterial({ color: '#7E898B', roughness: 0.35, metalness: 0.7, transparent: true }), sinAO = [], ledMat = new THREE.MeshBasicMaterial({ color: '#FFE9C4' }), GL = curva(16.8, 6.05, 0.35);
   // Vuelo de cada forjado: izquierda, derecha y frente. De ahí salen las terrazas
-  const VUELO = [[1.2, 1.2, 1.4], [0.9, 5.2, 1.5], [4.6, 1.1, 0.9], [1.4, 2.6, 2.3], [0.9, 6.2, 1.2], [5.4, 1.0, 1.0], [2.2, 4.4, 2.4], [0.9, 1.4, 1.0], [4.2, 5.4, 1.7], [1.5, 1.7, 1.4]], losas = VUELO.map(([l, r, f]) => curva(16.8 + (l + r) / 2, 6.05 + f / 2 + 0.35, 0.35 + f / 2 - 0.2, 3.3).map(([x, z]) => [x + (r - l) / 2, z]));
+  const VUELO = [[1.2, 1.2, 1.4], [0.9, 5.2, 1.5], [4.6, 1.1, 0.9], [1.4, 2.6, 2.3], [0.9, 6.2, 1.2], [5.4, 1.0, 1.0], [2.2, 4.4, 2.4], [0.9, 1.4, 1.0], [4.2, 5.4, 1.7], [2.4, 3.2, 1.6], [1.5, 1.7, 1.4]], losas = VUELO.map(([l, r, f]) => curva(16.8 + (l + r) / 2, 6.05 + f / 2 + 0.35, 0.35 + f / 2 - 0.2, 3.3).map(([x, z]) => [x + (r - l) / 2, z]));
   const verde = []; // matas de las terrazas: x, y, z, tamaño
   if (EDI) {
     const SL = 0.34, losaMat = new THREE.MeshPhysicalMaterial({ color: '#F6F6F3', roughness: 0.5, clearcoat: 0.15 }), sof = new THREE.MeshStandardMaterial({ color: '#C39A6B', roughness: 0.7 }), cen = floorMat.map; cen.repeat.set(1 / 8, 1 / 8); const suelo = new THREE.ShapeGeometry(forma(GL)), wallG = cinta(GL, 0.01, PH - SL - 0.02), monts = reparte(GL, 2.7), mI = new THREE.InstancedMesh(rbox(0.04, PH - SL, 0.11, 0.01, 1), montMat, monts.length * NL); let mk = 0;
@@ -142,13 +143,14 @@ function montar(host, bridge, modo) {
       const y = LY[LV], P = losas[LV], g = new THREE.ExtrudeGeometry(forma(P), { depth: SL - 0.1, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 4 }), m = new THREE.Mesh(g, losaMat); m.rotation.x = -Math.PI / 2; m.position.y = y - SL + 0.045; m.receiveShadow = true; scene.add(m);
       const sm = new THREE.Mesh(new THREE.ShapeGeometry(forma(P)), sof); sm.rotation.x = Math.PI / 2; sm.scale.y = -1; sm.position.y = y - SL - 0.012; sof.side = THREE.DoubleSide; scene.add(sm); const led = new THREE.Mesh(cinta(P.map(([x, z]) => [x * 1.0035, (z - 0.35) * 1.008 + 0.35]), y - SL + 0.0, 0.055), ledMat); ledMat.side = THREE.DoubleSide; scene.add(led);
       const br = new THREE.Mesh(cinta(P.map(([x, z]) => [x * 0.992, (z - 0.35) * 0.982 + 0.35]), y + 0.03, 1.02), barMat); br.renderOrder = 4; scene.add(br); sinAO.push(br); const pm2 = new THREE.Mesh(cinta(P.map(([x, z]) => [x * 0.992, (z - 0.35) * 0.982 + 0.35]), y + 1.03, 0.035), montMat); montMat.side = THREE.DoubleSide; scene.add(pm2); sinAO.push(pm2);
-      if (LV === NL) break; const d = FLOORS[LV];
-      const f = new THREE.Mesh(suelo, floorMat); f.rotation.x = -Math.PI / 2; f.position.y = y + 0.004; f.receiveShadow = true; scene.add(f);
-      const w = new THREE.Mesh(wallG, muroMat); w.position.y = y; w.renderOrder = 3; scene.add(w); sinAO.push(w); monts.forEach(([x, z, a]) => mI.setMatrixAt(mk++, M4.compose(V3(x, y + (PH - SL) / 2, z), Q.setFromEuler(E.set(0, a, 0)), V3(1, 1, 1))));
+      if (LV === NL) break; const d = FLOORS[LV], HP = LY[LV + 1] - LY[LV], FARO = d === 'faro';
+      const f = new THREE.Mesh(suelo, FARO ? new THREE.MeshStandardMaterial({ color: '#051115', roughness: 0.32, metalness: 0.2, envMapIntensity: 0.25 }) : floorMat); f.rotation.x = -Math.PI / 2; f.position.y = y + 0.004; f.receiveShadow = true; scene.add(f);
+      const w = new THREE.Mesh(wallG, muroMat); w.position.y = y; w.scale.y = (HP - SL) / (PH - SL); w.renderOrder = 3; scene.add(w); sinAO.push(w); monts.forEach(([x, z, a]) => mI.setMatrixAt(mk++, M4.compose(V3(x, y + (HP - SL) / 2, z), Q.setFromEuler(E.set(0, a, 0)), V3(1, (HP - SL) / (PH - SL), 1))));
       // fondo: paño claro con ventanas, un lienzo de lamas de madera y otro con el tono del departamento
-      const Zb = -FD / 2, top = PH - SL, oscuro = d === 'cer', base = oscuro ? '#123F47' : '#ECEAE4', wn = oscuro ? [] : [-8.4, -4.2, 0, 4.2, 8.4, 12]; put('matte', rbox(FW, 0.6, 0.2, 0.02), base, 0, 0.3, Zb); put('matte', rbox(FW, top - 2.9, 0.2, 0.02), base, 0, 2.9 + (top - 2.9) / 2, Zb);
+      const Zb = -FD / 2, top = HP - SL, oscuro = d === 'cer' || FARO, base = FARO ? '#020A0C' : oscuro ? '#123F47' : '#ECEAE4', wn = oscuro ? [] : [-8.4, -4.2, 0, 4.2, 8.4, 12]; put('matte', rbox(FW, 0.6, 0.2, 0.02), base, 0, 0.3, Zb); put('matte', rbox(FW, top - 2.9, 0.2, 0.02), base, 0, 2.9 + (top - 2.9) / 2, Zb);
       if (wn.length) { let x0 = -FW / 2, k = 0; wn.concat([99]).forEach((x) => { const e = x === 99 ? FW / 2 : x - 1.55; if (e - x0 > 0.05) put('matte', rbox(+(e - x0).toFixed(3), 2.3, 0.2, 0.01), k++ % 2 ? base : wallTint(d, 0.25), (x0 + e) / 2, 1.75, Zb); if (x === 99) return; put('metal', rbox(0.05, 2.3, 0.1, 0.01, 1), '#4B5659', x, 1.75, Zb); winM.push([0, M4.clone().compose(V3(x, 1.75 + y, Zb), Q.identity(), V3(3.1, 2.3, 1))]); x0 = x + 1.55; }); } else put('matte', rbox(FW, 2.3, 0.2, 0.01), base, 0, 1.75, Zb);
-      [-9.9, 3.1, 14.3].forEach((x) => put('gloss', cyl(0.17, 0.17, top, 24), '#F2F1ED', x, top / 2, 4.5));
+      if (!FARO) [-9.9, 3.1, 14.3].forEach((x) => put('gloss', cyl(0.17, 0.17, top, 24), '#F2F1ED', x, top / 2, 4.5));
+      if (FARO) { const te = new THREE.Mesh(suelo, new THREE.MeshStandardMaterial({ color: '#050F12', roughness: 0.9, envMapIntensity: 0.1, side: THREE.DoubleSide })); te.rotation.x = Math.PI / 2; te.scale.y = -1; te.position.y = y + top - 0.03; scene.add(te); put('matte', rbox(0.2, top, 9.6, 0.02), base, -10.9, top / 2, -0.2); put('matte', rbox(0.2, top, 7.6, 0.02), base, 13.9, top / 2, -1.2); }
       // núcleo de ascensores: hormigón claro y vidrio
       put('matte', rbox(0.25, top, 10, 0.02), '#D9D9D4', -13.75, top / 2, 0); [-4.95, -2.5, 0, 2.45, 4.9].forEach((z) => put('metal', rbox(2.3, top, 0.07, 0.01, 1), '#C5CCCC', -12.5, top / 2, z)); [-3.7, -1.25, 1.2, 3.65].forEach((z) => { block(-12.4, z, 2.3, 2.45); put('metal', rbox(0.12, 0.5, 2.4, 0.01, 1), '#59686D', -11.3, top - 0.3, z); });
       // lamas de madera delante del núcleo, en plantas alternas
@@ -308,6 +310,7 @@ function montar(host, bridge, modo) {
   const leds = new THREE.InstancedMesh(sph(0.018, 8, 6), new THREE.MeshBasicMaterial(), rackLed.length); rackLed.forEach((l, i) => { leds.setMatrixAt(i, M4.makeTranslation(...l)); leds.setColorAt(i, new THREE.Color('#3CFFB0')); }); scene.add(leds);
   // Lámparas
   const lampMat = new THREE.MeshBasicMaterial({ color: '#FFF3DA' }), shadeMat = new THREE.MeshStandardMaterial({ color: '#F8F6F1', roughness: 0.6, side: THREE.DoubleSide });
+  if (EDI) for (let i = lampPos.length - 1; i >= 0; i--) if (Math.abs(lampPos[i][2] - LY[NL - 1]) < 0.1) lampPos.splice(i, 1);
   const LH = EDI ? 3.1 : 2.75, bulb = new THREE.InstancedMesh(EDI ? rbox(3, 0.05, 0.16, 0.02, 1) : sph(0.1, 14, 10), lampMat, lampPos.length); lampPos.forEach(([x, z, y], i) => bulb.setMatrixAt(i, M4.makeTranslation(x, y + LH - (EDI ? 0 : 0.07), z))); scene.add(bulb);
   const cord = new THREE.InstancedMesh(cyl(0.008, 0.008, EDI ? 0.2 : 0.9, 6), new THREE.MeshBasicMaterial({ color: '#6F7C80' }), lampPos.length); lampPos.forEach(([x, z, y], i) => cord.setMatrixAt(i, M4.makeTranslation(x, y + LH + (EDI ? 0.1 : 0.55), z))); scene.add(cord);
   if (!EDI) { const shade = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.34, 0.24, 28, 1, true), shadeMat, lampPos.length); lampPos.forEach(([x, z], i) => shade.setMatrixAt(i, M4.makeTranslation(x, LH, z))); scene.add(shade); }
@@ -382,7 +385,7 @@ function montar(host, bridge, modo) {
     try {
       if (v.docs && v.docs.length) await toArchive(a, v.docs); if (v.abort) return true;
       const s = b.desk.side; await walk(a, b.lv0, s.x, s.z); a.face = Math.atan2(b.x - a.x, b.z - a.z); if (RM) { a.look = b.look = 0; } else { const rel = Math.atan2(a.x - b.x, a.z - b.z) - b.yaw; b.look = clamp(Math.atan2(Math.sin(rel), Math.cos(rel)), -1.1, 1.1); } await wait(0.25); if (v.abort) return true; v.on = true; drawFeed();
-      if (cine) follow(v);
+      if (cine && !api.antes) follow(v);
       let k = 0; for (;;) { if (v.abort) break; const L = v.conv ? (bridge.conversation(v.conv) || { lines: v.lines || [] }).lines : v.lines || []; if (k < L.length) { const l = L[k++], who = byId[l.from] || a, ot = who === a ? b : a; who.talk = 2; ot.talk = 1; const tx = clip(l.text, 150); v.last = tx; drawFeed(); await bubble(who, (who.a.p ? who.a.p.split(' ')[0] + ', ' : '') + who.a.n, tx, clamp(1.6 + tx.length * 0.036, 2.4, 6.5)); if (!v.conv && k >= (v.max || 4)) break; } else if (v.conv && !v.done && now - (v.idle || (v.idle = now)) < 90) { await wait(0.4); } else break; if (k < 1) v.idle = null; }
       if (a.carry) a.carry = v.kind === 'ej' ? 0 : a.carry;
     } finally { a.talk = b.talk = 0; b.look = 0; b.busy = b.busy === v ? null : b.busy; v.on = false; v.end = true; drawFeed(); if (!prisa.has(a.id)) await home(a); if (a.busy === v) a.busy = null; active.splice(active.indexOf(v), 1); }
@@ -397,7 +400,7 @@ function montar(host, bridge, modo) {
   /* ============ Bocadillos, nombres y lista ============ */
   const bubs = P.map(() => { const d = document.createElement('div'); d.className = 'pl-b'; layer.appendChild(d); return d; }), tags = P.map((p) => { const d = document.createElement('div'); d.className = 'pl-n'; d.textContent = (p.a.p ? p.a.p.split(' ')[0] + ' · ' : '') + p.a.n; layer.appendChild(d); return d; });
   async function bubble(p, h, t, s) { const d = bubs[p.i]; d.innerHTML = `<b style="color:color-mix(in srgb,${TONE[p.dep]} 72%,var(--ink))">${esc(h)}</b>${esc(t)}`; p.bub = true; d.classList.add('on'); const k = (p.bk = (p.bk || 0) + 1); await wait(s); if (p.bk === k) { p.bub = false; d.classList.remove('on'); } }
-  const fl = []; if (EDI) FLOORS.forEach((k, i) => { const d = DEPS.find((x) => x.id === k), b = document.createElement('button'); b.type = 'button'; b.className = 'pl-d'; b.innerHTML = `<i style="background:${TONE[k] || '#0A6B76'}"></i><span><b>${esc(d ? d.n : k === 'cer' ? 'Cerebro' : 'Tu mesa')}</b><small></small></span>`; b.onclick = () => (focusDep === k ? flyHome() : focusOn(k)); layer.appendChild(b); fl.push({ k, i, b, s: b.querySelector('small') }); });
+  const fl = []; if (EDI) FLOORS.forEach((k, i) => { const d = DEPS.find((x) => x.id === k), b = document.createElement('button'); b.type = 'button'; b.className = 'pl-d'; b.innerHTML = `<i style="background:${TONE[k] || '#0A6B76'}"></i><span><b>${esc(d ? d.n : k === 'cer' ? 'Cerebro' : k === 'faro' ? 'El faro' : 'Tu mesa')}</b><small></small></span>`; b.onclick = () => (focusDep === k ? flyHome() : focusOn(k)); layer.appendChild(b); fl.push({ k, i, b, s: b.querySelector('small') }); });
   const panel = document.createElement('section'); panel.className = 'pl-f' + (host.clientWidth < 1000 ? ' shut' : ''); panel.setAttribute('aria-label', 'Qué está pasando'); panel.innerHTML = `<h4>Qué está pasando<button type="button" class="pl-tg" aria-label="Plegar o desplegar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button></h4><button type="button" class="pl-w" hidden></button><div class="pl-ls"></div><div class="pl-op"><button type="button" data-c aria-pressed="false" title="La cámara sigue cada conversación">Seguir con la cámara</button></div>`; root.appendChild(panel);
   const ls = panel.querySelector('.pl-ls'); panel.querySelector('.pl-tg').onclick = () => panel.classList.toggle('shut');
   panel.querySelector('[data-c]').onclick = (e) => { cine = !cine; e.currentTarget.setAttribute('aria-pressed', cine); if (cine) { const v = active.find((x) => x.on) || active[0]; if (v) follow(v); } else flyHome(); };
@@ -417,7 +420,7 @@ function montar(host, bridge, modo) {
   const cam = { th: HOME.th, ph: HOME.ph, r: 78, t: HOME.t.clone() }, goal = { th: HOME.th, ph: HOME.ph, r: 78, t: HOME.t.clone() }; let trackV = null, homeR = 78, touched = -99, focusDep = null;
   function flyHome() { trackV = null; focusDep = null; goal.th = HOME.th; goal.ph = HOME.ph; goal.r = homeR; if (EDI && scene.fog) { scene.fog.near = homeR + 5; scene.fog.far = homeR + 330; } goal.t.copy(HOME.t); if (camera.aspect < 1.2) goal.t.x = EDI ? 0.5 : 0; }
   function follow(v) { trackV = v; focusDep = null; goal.r = (SMALL ? 26 : 24) * K; goal.ph = EDI ? 0.1 : 0.55; if (EDI) goal.th = 0.3; }
-  function focusOn(dep) { const Z = ZONE[dep]; if (!Z) return; trackV = null; focusDep = dep; if (EDI) { goal.t.set(1.4, LY[Z.lv] + (Z.lv ? 1.35 : 2.3), 0); goal.th = 0.22; goal.ph = 0.09; goal.r = camera.aspect > 1.2 ? 72 : 72 * 1.3 / camera.aspect; } else { goal.t.set(Z.x, 0.4, Z.z); goal.r = camera.aspect > 1 ? 34 : 44; goal.ph = 0.62; } }
+  function focusOn(dep) { const Z = ZONE[dep]; if (!Z) return; trackV = null; focusDep = dep; if (EDI) { goal.t.set(1.4, LY[Z.lv] + (dep === 'faro' ? 2.4 : Z.lv ? 1.35 : 2.3), 0); goal.th = 0.22; goal.ph = 0.09; goal.r = camera.aspect > 1.2 ? 72 : 72 * 1.3 / camera.aspect; } else { goal.t.set(Z.x, 0.4, Z.z); goal.r = camera.aspect > 1 ? 34 : 44; goal.ph = 0.62; } }
   let drag = null; canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, th: goal.th, ph: goal.ph, t: goal.t.clone(), pan: e.button === 2 || e.shiftKey, mv: false, id: e.pointerId }; pts.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); touched = now; });
   const pts = new Map(); let pinch = 0;
   canvas.addEventListener('pointermove', (e) => { if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) goal.r = clamp(goal.r * pinch / d, 12 * K, 170 * K); pinch = d; if (drag) drag.mv = true; return; } if (!drag) { hover(e); return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.mv && Math.hypot(dx, dy) < 5) return; drag.mv = true; canvas.classList.add('g'); trackV = null; if (drag.pan) { const k = goal.r * 0.0009 / K, c = Math.cos(goal.th), s = Math.sin(goal.th); if (EDI) goal.t.set(clamp(drag.t.x - dx * c * k, -14, 14), clamp(drag.t.y + dy * k, 0, LY[NL]), clamp(drag.t.z + dx * s * k, -8, 8)); else goal.t.set(clamp(drag.t.x - (dx * c + dy * s * 1.4) * k, -24, 24), 0, clamp(drag.t.z - (-dx * s + dy * c * 1.4) * k, -16, 16)); } else { goal.th = drag.th - dx * 0.005; goal.ph = clamp(drag.ph + dy * 0.004, EDI ? 0.05 : 0.22, EDI ? 0.9 : 1.25); if (EDI) goal.th = clamp(goal.th, -0.5, 1.35); } });
@@ -426,8 +429,8 @@ function montar(host, bridge, modo) {
   canvas.addEventListener('pointerleave', () => { hov = null; canvas.classList.remove('p'); });
   const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), tmp = V3(0, 0, 0); let hov = null;
   function atPoint(e) { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, bd = 1e9; P.forEach((p) => { tmp.set(p.x, p.y + (p.sit > 0.5 ? 1.0 : 1.1), p.z).project(camera); const px = (tmp.x + 1) / 2 * r.width, py = (1 - tmp.y) / 2 * r.height, d = Math.hypot(px - x, (py - y) * 0.7); if (d < bd) { bd = d; b = p; } }); return bd < clamp(900 * K / cam.r, 12, 46) ? b : null; }
-  function hover(e) { hov = atPoint(e); canvas.classList.toggle('p', !!hov); }
-  function click(e) { const p = atPoint(e); if (p) { bridge.openAgent(p.id); return; } const r = canvas.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(nd, camera);
+  function hover(e) { hov = api.antes ? null : atPoint(e); canvas.classList.toggle('p', !!hov); }
+  function click(e) { if (api.antes) return; const p = atPoint(e); if (p) { bridge.openAgent(p.id); return; } const r = canvas.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(nd, camera);
     if (EDI) { let bk = null, bd = 1e9; FLOORS.forEach((k, i) => { [new THREE.Plane(V3(0, 1, 0), -LY[i]), new THREE.Plane(V3(0, 0, 1), FD / 2)].forEach((pl, w) => { const h = ray.ray.intersectPlane(pl, tmp); if (!h || Math.abs(h.x) > FW / 2 + 2 || Math.abs(h.z) > FD / 2 + 0.1 || h.y < LY[i] - 0.1 || h.y > LY[i] + PH) return; const d = h.distanceTo(camera.position); if (d < bd) { bd = d; bk = k; } }); }); if (!bk) return; if (focusDep === bk) { if (bk === 'cer') bridge.openBrain(); else flyHome(); } else focusOn(bk); return; }
     const g = ray.ray.intersectPlane(new THREE.Plane(V3(0, 1, 0), 0), tmp); if (!g) return; if (Math.hypot(g.x, g.z) < 4.4) { bridge.openBrain(); return; } const d = Object.keys(ZONE).find((k) => Math.abs(g.x - ZONE[k].x) < ZONE[k].w / 2 && Math.abs(g.z - ZONE[k].z) < ZONE[k].d / 2); if (d) { if (focusDep === d) flyHome(); else focusOn(d); } }
 
@@ -447,11 +450,11 @@ function montar(host, bridge, modo) {
 
   /* ============ Estados reales ============ */
   const col = new THREE.Color();
-  function sync() { drawFeed(); const nw = bridge.waiting ? bridge.waiting() : 0, wb = panel.querySelector('.pl-w'); wb.hidden = !nw; wb.innerHTML = `${nw === 1 ? '1 encargo te espera' : nw + ' encargos te esperan'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`; wb.onclick = () => bridge.goHome(); let st = {}; try { st = bridge.states() || {}; } catch (e) { } P.forEach((p) => { const s = st[p.id] || 'free', w = p.st; p.st = s; screens.setColorAt(p.i, col.set(p.reserva ? '#28343A' : s === 'work' || s === 'talk' ? '#FFFFFF' : night ? '#5C7A80' : '#A9BBBF').multiplyScalar(night && s === 'work' ? 1.5 : 1)); parts.ring.setColorAt(p.i, s === 'wait' ? col.set('#E8A92E') : p.col); if (s === 'wait' && !p.spot && !p.busy) toBoss(p); if (w === 'wait' && s !== 'wait') leaveBoss(p); tags[p.i].textContent = p.a.n + (p.reserva ? ' · en reserva' : s === 'wait' ? ' · te espera' : s === 'work' ? ' · trabajando' : ''); tags[p.i].classList.toggle('w', s === 'wait'); }); fl.forEach((f) => { const L = P.filter((p) => p.dep === f.k), w = L.filter((p) => p.st === 'work' || p.st === 'talk').length, o = P.filter((p) => p.st === 'wait').length; f.s.textContent = f.k === 'cer' ? (docsN() > 100 ? `${docsN()} documentos` : 'El archivo') : f.k === 'pb' ? (o ? `${o} te ${o > 1 ? 'esperan' : 'espera'}` : 'Nadie te espera') : w ? `${w} trabajando` : `${L.length} agentes`; }); screens.instanceColor.needsUpdate = true; parts.ring.instanceColor.needsUpdate = true; }
+  function sync() { drawFeed(); const nw = bridge.waiting ? bridge.waiting() : 0, wb = panel.querySelector('.pl-w'); wb.hidden = !nw; wb.innerHTML = `${nw === 1 ? '1 encargo te espera' : nw + ' encargos te esperan'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`; wb.onclick = () => bridge.goHome(); let st = {}; try { st = bridge.states() || {}; } catch (e) { } P.forEach((p) => { const s = st[p.id] || 'free', w = p.st; p.st = s; screens.setColorAt(p.i, col.set(p.reserva ? '#28343A' : s === 'work' || s === 'talk' ? '#FFFFFF' : night ? '#5C7A80' : '#A9BBBF').multiplyScalar(night && s === 'work' ? 1.5 : 1)); parts.ring.setColorAt(p.i, s === 'wait' ? col.set('#E8A92E') : p.col); if (s === 'wait' && !p.spot && !p.busy) toBoss(p); if (w === 'wait' && s !== 'wait') leaveBoss(p); tags[p.i].textContent = p.a.n + (p.reserva ? ' · en reserva' : s === 'wait' ? ' · te espera' : s === 'work' ? ' · trabajando' : ''); tags[p.i].classList.toggle('w', s === 'wait'); }); fl.forEach((f) => { const L = P.filter((p) => p.dep === f.k), w = L.filter((p) => p.st === 'work' || p.st === 'talk').length, o = P.filter((p) => p.st === 'wait').length; f.s.textContent = f.k === 'cer' ? (docsN() > 100 ? `${docsN()} documentos` : 'El archivo') : f.k === 'faro' ? 'El asistente' : f.k === 'pb' ? (o ? `${o} te ${o > 1 ? 'esperan' : 'espera'}` : 'Nadie te espera') : w ? `${w} trabajando` : `${L.length} agentes`; }); screens.instanceColor.needsUpdate = true; parts.ring.instanceColor.needsUpdate = true; }
 
   /* ============ Bucle ============ */
   let raf = 0, last = 0, W = 0, H = 0, fpsN = 0, fpsT = 0, quality = 0;
-  function resize() { W = host.clientWidth || 800; H = host.clientHeight || 600; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); const a = camera.aspect; homeR = EDI ? (a > 1.05 ? 200 : 200 * 1.05 / a * 0.86) : a > 1.2 ? 104 : a > 0.9 ? 116 : 116 / a * 0.75; if (!trackV && !focusDep) flyHome(); }
+  function resize() { W = host.clientWidth || 800; H = host.clientHeight || 600; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); const a = camera.aspect; homeR = EDI ? (a > 1.05 ? 200 : 200 * 1.05 / a * 0.86) : a > 1.2 ? 104 : a > 0.9 ? 116 : 116 / a * 0.75; if (!trackV && !focusDep) flyHome(); if (listo && api.trasMedir) api.trasMedir(); }
   const ro = new ResizeObserver(resize); ro.observe(host);
   function step(dt) {
     now += dt; for (let i = timers.length - 1; i >= 0; i--) if (timers[i][0] <= now) timers.splice(i, 1)[0][1]();
@@ -464,14 +467,20 @@ function montar(host, bridge, modo) {
   }
   const hv = V3(0, 0, 0), P_LV = (p) => (EDI ? p.lv === ZONE[focusDep].lv && !p.lift : focusDep === p.dep || p.busy);
   function place(el, p, dy) { hv.set(p.x, p.y + (p.sit > 0.5 ? 1.5 : 1.82) + dy, p.z).project(camera); return [(hv.x + 1) / 2 * W, (1 - hv.y) / 2 * H]; }
-  let nf = 0;
+  // La planta del asistente: aquí está lo que se mueve siempre. Cuando se abre, faro/asistente.js sube la cámara y toma el relevo con api.antes
+  const FX = { THREE, scene, LY, losas, FLOORS, TONE, sinAO, alto: 900 }, FA = EDI ? faro(FX, { agentes: agents, deps: DEPS, docs: nDocs, ligero: true }) : null; let nf = 0, enF = false, listo = false, viaje = null;
   function draw(dt) {
     if (nf++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
     P.forEach((p) => pose(p, now)); Object.values(parts).forEach((m) => (m.instanceMatrix.needsUpdate = true)); net.rotation.y = now * 0.09; for (let i = 0; i < rackLed.length; i++) leds.setColorAt(i, col.set(Math.sin(now * (2 + i % 5) + i * 1.7) > -0.2 ? '#3CFFB0' : '#0F3B33')); leds.instanceColor.needsUpdate = true;
     if (trackV) { const a = byId[trackV.from], b = trackV.to && byId[trackV.to]; if (trackV.end && !a.path && !cine) flyHome(); else if (trackV.on && b) goal.t.set((a.x + b.x) / 2, a.y + 1, (a.z + b.z) / 2); else goal.t.set(EDI ? clamp(a.x, -8, 9) : a.x, a.y + 1, a.z); if (cine && trackV.end) { const v = active.find((x) => !x.end && x.kind); if (v) trackV = v; } }
-    const k = 1 - Math.exp(-dt * 3.4); cam.th += (goal.th + (RM || now - touched < 6 || trackV ? 0 : Math.sin(now * 0.07) * 0.07) - cam.th) * k; cam.ph += (goal.ph - cam.ph) * k; cam.r += (goal.r - cam.r) * k; cam.t.lerp(goal.t, k);
+    const k = 1 - Math.exp(-dt * 3.4);
+    // Un viaje entre plantas: arranca y frena suave, y la distancia cambia en proporción para que no dé un tirón al llegar
+    if (viaje) { viaje.p = Math.min(1, (performance.now() - viaje.t0) / 1000 / viaje.s); const p = viaje.p, e = p * p * p * (p * (p * 6 - 15) + 10), a = viaje.a; cam.th = a.th + (goal.th - a.th) * e; cam.ph = a.ph + (goal.ph - a.ph) * e; cam.r = a.r * (goal.r / a.r) ** e; cam.t.lerpVectors(a.t, goal.t, Math.min(1, e * 1.15)); touched = now; if (p === 1) viaje = null; }
+    else { cam.th += (goal.th + (RM || now - touched < 6 || trackV ? 0 : Math.sin(now * 0.07) * 0.07) - cam.th) * k; cam.ph += (goal.ph - cam.ph) * k; cam.r += (goal.r - cam.r) * k; cam.t.lerp(goal.t, k); }
     camera.position.set(cam.t.x + Math.sin(cam.th) * Math.cos(cam.ph) * cam.r, cam.t.y + Math.sin(cam.ph) * cam.r, cam.t.z + Math.cos(cam.th) * Math.cos(cam.ph) * cam.r); camera.lookAt(cam.t);
     if (EDI) { const o = muroMat.userData.u, f = trackV || focusDep || cam.r < 95 ? 0 : 1; o.value += (f - o.value) * k; barMat.userData.u.value = Math.max(0.12, o.value); montMat.opacity = Math.max(0.0, o.value); montMat.visible = o.value > 0.02; if (waterMat.normalMap) waterMat.normalMap.offset.set(now * 0.006, now * 0.012); }
+    if (FA) { FX.alto = H; if (!api.antes) FA.fondo({ t: now, dt: Math.min(dt, 0.033) }); const q = focusDep === 'faro'; if (q !== enF) { enF = q; if (bridge.enFaro) bridge.enFaro(q); } }
+    if (api.antes) api.antes(dt, now);
     composer.render();
     fl.forEach((f) => { hv.set(21.4, LY[f.i] + 1.6, -2).project(camera); const x = Math.min((hv.x + 1) / 2 * W, W - (f.w || (f.w = f.b.offsetWidth)) - 12), y = (1 - hv.y) / 2 * H; f.b.classList.toggle('off', cam.r < 62 * K || W < 700); f.b.classList.toggle('on', focusDep === f.k); f.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(0,-50%)`; });
     const used = [], tg = []; P.forEach((p) => { const b = bubs[p.i], t = tags[p.i], showN = !p.bub && (p === hov || (p.st === 'wait' && cam.r < 60 * K) || (cam.r < 48 * K && (focusDep ? P_LV(p) : true)) || (p.path && cam.r < 60 * K)); t.classList.toggle('on', !!showN); if (showN) { const [x, y] = place(t, p, 0.05); tg.push([t, x, y]); } if (p.bub) used.push([p, ...place(b, p, 0.14)]); });
@@ -488,6 +497,11 @@ function montar(host, bridge, modo) {
   resize(); setNight(bridge.isDark()); Object.assign(cam, EDI ? { th: 1.15, ph: 0.5, r: homeR * 1.5 } : { th: 0.2, ph: 1.0, r: homeR * 1.35 }); drawFeed(); raf = requestAnimationFrame((t) => { last = t; loop(t); });
 
   const api = {
+    // Para el asistente, que trabaja sobre este mismo edificio
+    viaja(s) { viaje = { p: 0, t0: performance.now(), s: RM ? 0.3 : s, a: { th: cam.th, ph: cam.ph, r: cam.r, t: cam.t.clone() } }; },
+    get viajando() { return !!viaje; },
+    sube() { cine = false; panel.querySelector('[data-c]').setAttribute('aria-pressed', false); focusOn('faro'); },
+    x: { FA, sun, hemi, THREE, sinAO, scene, camera, cam, goal, LY, losas, cinta, FLOORS, TONE, boss, brainAt, net, bloom, books, get night() { return night; }, get homeR() { return homeR; }, toca: () => { touched = now; } }, antes: null, trasMedir: null,
     sync, setNight, refreshConversation() { },
     message(m) { const c = bridge.conversation(m.conv), v = { from: m.from, to: m.to, conv: m.conv, reason: m.reason, kind: c && c.sim ? 'ej' : 'live' }; live[m.conv] = v; const a = byId[m.from], b = byId[m.to]; if (!a || !b) return; const ids = [m.from, m.to]; ids.forEach((k) => prisa.set(k, (prisa.get(k) || 0) + 1)); const suelta = () => ids.forEach((k) => { const n = prisa.get(k) - 1; n > 0 ? prisa.set(k, n) : prisa.delete(k); });
       feed.unshift(Object.assign(v, { last: m.reason })); drawFeed();
@@ -502,5 +516,5 @@ function montar(host, bridge, modo) {
     debug: () => { renderer.info.autoReset = false; renderer.info.reset(); draw(0.016); const q = { c: renderer.info.render.calls, t: renderer.info.render.triangles }; renderer.info.autoReset = true; return { q, modo, agentes: P.length, activos: active.length, libros: books.count, calls: renderer.info.render.calls, quality }; }, _: { P, active, feed: () => feed, step, draw, cam, goal, follow, focusOn, stop() { cancelAnimationFrame(raf); alive = false; }, on() { alive = true; } },
     destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); composer.dispose(); pm.dispose(); renderer.dispose(); host.innerHTML = ''; if (window.__viva === api) delete window.__viva; }
   };
-  window.__viva = api; return api;
+  listo = true; window.__viva = api; return api;
 }

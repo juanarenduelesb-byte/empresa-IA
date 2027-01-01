@@ -36,3 +36,6 @@ servicios/clinicas-y-centros/programa/*-archivos/
 
 # Informe de la medición con una IA de verdad: lo guarda la orden en la raíz (GUIA-MEDIR.md)
 /medicion*.md
+
+# El asistente personal del dueño (calendario y correo) vive solo en la oficina: este repositorio es público
+oficina/faro/

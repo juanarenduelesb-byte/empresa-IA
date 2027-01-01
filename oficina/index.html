@@ -2696,6 +2696,7 @@ try{var th=localStorage.getItem('varios-theme');if(th)document.documentElement.s
 function focusMode(){document.body.classList.toggle('focus');setTimeout(fit,60)}
 q('bFocus').onclick=focusMode;
 document.addEventListener('keydown',function(e){
+  if(ASIS)return;
   if(e.key==='Escape'){if(document.body.classList.contains('focus')&&!q('ov').classList.contains('on')){focusMode();return}closeTop();return}
   var tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.metaKey||e.ctrlKey||e.altKey)return;
   var k=e.key.toLowerCase();
@@ -2709,7 +2710,7 @@ var O3=null,want3D=true;try{want3D=localStorage.getItem('varios-vista')!=='2d'}c
 
 function st3(id){if(S.talk[id])return 'talk';var s=agentState(id);return s==='work'?'work':s==='wait'?'wait':'free'}
 window.VARIOS3D={isDark:isDark,
-  docsCount:function(){return DOCS.length},waiting:function(){return esperan().length},goHome:function(){openHome()},reserve:function(id){return !asignable(id)},
+  docsCount:function(){return DOCS.length},enFaro:enFaro,waiting:function(){return esperan().length},goHome:function(){openHome()},reserve:function(id){return !asignable(id)},
   // Lo que la oficina enseña en «Qué está pasando»: solo trabajos y conversaciones que existen, primero lo que está en marcha
   actividad:function(){var o=[];Object.values(S.tasks).forEach(function(t){if(t.piece||!t.agent||!ag(t.agent))return;var n=t.title||t.text||'';
       if(t.ext?extVivo(t):(S.working[t.agent]&&/^(marcha|revision|maqueta)$/.test(t.status)))o.push({a:t.agent,t:(t.paso?n+'. '+t.paso:n),s:'Trabajando ahora',ahora:1,id:t.id,w:t.lat||t.created});
@@ -2723,6 +2724,26 @@ window.VARIOS3D={isDark:isDark,
   setDepFilter:function(k){S.depFilter=k||null;render()},currentTask:curTask,openTask:function(id){openTask(id)},
   approve:function(id){approveTask(id,'');toast('Aprobado: '+((S.tasks[id]&&S.tasks[id].title)||''))},
   onQuality:function(qv){toast(qv===1?'Vista 3D: sin oclusión ambiental para ir más fluida':'Vista 3D: sombras más ligeras para ir más fluida')}};
+// El asistente personal del dueño, dentro de la oficina: se abre encima, con su propia planta, y al volver queda todo como estaba.
+// Solo para el dueño. Ni su agenda ni su correo se guardan en los datos de la oficina, que ven los invitados
+var ASIS=null,ASIS_LUEGO='';
+function equiposAhora(){if(!S.arrancada)return null;var h=Date.now()-6048e5,D={},L=Object.values(S.tasks).filter(function(t){return t&&!t.deleted&&!t.piece}),dp=function(t){var a=t.agent&&ag(t.agent);return a?a.dep:t.dep||''},f=function(t){return {dep:dp(t),t:String(t.title||t.text||'').slice(0,90)}},
+  he=L.filter(function(t){return t.status==='hecha'&&t.done&&+new Date(t.done)>=h}).sort(function(a,b){return String(b.done).localeCompare(String(a.done))});
+  DEP.forEach(function(d){D[d.id]=0});he.forEach(function(t){var d=dp(t);if(d in D)D[d]++});
+  return {t:new Date().toISOString(),datos:D,ultimos:he.slice(0,6).map(f),marcha:L.filter(function(t){return enCurso(t)||(t.ext&&extVivo(t))}).slice(0,10).map(f),esperan:esperan().slice(0,10).map(f)}}
+function abreAsistente(){if(!S.dueno)return;if(ASIS){ASIS_LUEGO=ASIS.saliendo?'abre':'';return}ASIS=1;ASIS_LUEGO='';var antes=O3?O3.modo||'edificio':want3D&&!lento3D()&&!sinTarjeta()?'edificio':'plano';
+  closeAll();cur.view=null;document.querySelectorAll('#mNew,#mMore,#mveil').forEach(function(e){e.classList.remove('on')});setNav('bFaro');
+  import('./faro/asistente.js').then(function(m){return (O3&&(O3.modo||'edificio')==='edificio'?Promise.resolve():abre3D('edificio',2)).then(function(){
+    var a=O3&&O3.x&&O3.x.FA?O3:null;ASIS=m.abre({api:a,sitio:q('scene'),lienzo:q('o3d'),oscuro:isDark,DEP:DEP,equipos:equiposAhora,alCerrar:function(){ASIS=null;if(ASIS_LUEGO==='abre'){ASIS_LUEGO='';setTimeout(abreAsistente,0);return}if(q('full').dataset.sec==='bFaro')setNav('bAg');
+      if(antes!==(O3?O3.modo||'edificio':'plano')){if(antes==='plano')set3D(false);else abre3D(antes,true).catch(function(){});vistaAct()}}});if(ASIS_LUEGO==='cierra'){ASIS_LUEGO='';ASIS.cierra(true)}})})
+  .catch(function(e){console.error(e);ASIS=null;setNav('bAg');document.body.classList.remove('con-faro');toast('No se ha podido abrir el asistente')})}
+// Ir a otra sección lo cierra: la cámara vuelve sola por detrás
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.top [data-nav],#bNuevo');if(!b||!ASIS||b.id==='bFaro')return;if(ASIS.cierra)ASIS.cierra(b.id!=='bAg');else ASIS_LUEGO='cierra'},true);
+function ponFaro(){if(q('bFaro'))return;var ic='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M4.200 12a7.800 7.800 0 0115.600 0M19.800 12a7.800 7.800 0 01-15.600 0" stroke-dasharray="6 3.500"/></svg>',b=document.createElement('button'),m=document.querySelector('#mMore .mlist'),c;b.id='bFaro';b.type='button';b.className='tbtn';b.title='Asistente';b.dataset.nav='';b.innerHTML=ic+'<span class="l">Asistente</span>';b.onclick=abreAsistente;q('bAg').after(b);
+  if(m){c=document.createElement('button');c.type='button';c.innerHTML=ic+'<span>Asistente<small>Tu asistente de voz, en su planta</small></span>';c.onclick=abreAsistente;m.prepend(c)}
+  setTimeout(function(){import('./faro/asistente.js').catch(function(){})},5000);
+  try{if(Date.now()-Number(localStorage.getItem('faro-vuelve')||0)<9e4){localStorage.setItem('faro-vuelve','0');setTimeout(abreAsistente,600)}}catch(e){}}
+function enFaro(v){if(v&&S.dueno&&!ASIS)abreAsistente()}
 function webgl(){try{var c=document.createElement('canvas');return !!(window.WebGL2RenderingContext&&c.getContext('webgl2'))}catch(e){return false}}
 function set3D(on){
   var host=q('o3d');
@@ -2743,12 +2764,13 @@ document.querySelectorAll('[data-vista]').forEach(function(b){b.onclick=function
 // al abrirlo va a tirones, se queda el plano y se dice. Quien pulse «Edificio» lo abre igualmente.
 var PIDE3D=0;
 function sinTarjeta(){try{var g=document.createElement('canvas').getContext('webgl2');if(!g)return true;var e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)),x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)}catch(e){return true}}
-function lento3D(v){try{if(v===undefined)return localStorage.getItem('esclusa-3d-lento')==='1';if(v)localStorage.setItem('esclusa-3d-lento','1');else localStorage.removeItem('esclusa-3d-lento')}catch(e){}return !!v}
-function abre3D(v,amano){return import('./viva.js').then(function(m){window.__o3dMount=v==='planta'?m.mountPlanta:m.mount;if(O3)set3D(false);set3D(true);vistaAct();if(!amano&&O3)vigila3D()})}
-function vigila3D(){var n=0,t0=0,fin=function(t){if(!O3)return;if(!t0)t0=t;n++;if(t-t0<4000){requestAnimationFrame(fin);return}
+function lento3D(v){try{if(v===undefined)return localStorage.getItem('esclusa-3d-lento2')==='1';if(v)localStorage.setItem('esclusa-3d-lento2','1');else localStorage.removeItem('esclusa-3d-lento2')}catch(e){}return !!v}
+function abre3D(v,amano){return import('./viva.js').then(function(m){if(ASIS&&amano!==2)return;window.__o3dMount=v==='planta'?m.mountPlanta:m.mount;if(O3)set3D(false);set3D(true);vistaAct();if(!amano&&O3)vigila3D()})}
+function vigila3D(){var n=0,t0=0,fin=function(t){if(!O3||ASIS)return;if(!t0)t0=t;n++;if(t-t0<4000){requestAnimationFrame(fin);return}
     if(document.hidden||n/((t-t0)/1000)>=9)return;
     lento3D(true);set3D(false);try{localStorage.setItem('varios-vista','3d')}catch(e){}vistaAct();toast('El edificio va muy lento en este equipo: te dejo el plano. Puedes abrirlo con «Edificio».')};
-  setTimeout(function(){requestAnimationFrame(fin)},1500)}
+  // Se mide cuando alguien la está usando: una pestaña o un panel sin mirar van frenados por el navegador y parecen un equipo lento
+  addEventListener('pointermove',function(){setTimeout(function(){requestAnimationFrame(fin)},1500)},{once:true})}
 function start3D(){
   vistaAct();if(!want3D||PIDE3D||O3||lento3D()||q('full').classList.contains('on'))return;PIDE3D=1;
   var ya=function(){if(q('full').classList.contains('on')){PIDE3D=0;return}if(sinTarjeta())return;var v='';try{v=localStorage.getItem('varios-3d')||''}catch(e){}abre3D(v,false).catch(function(e){console.error(e);vistaAct()})};
@@ -2848,7 +2870,7 @@ q('aviso').children[1].onclick=function(){location.reload()};q('aviso').children
     try{S.assets=await claude.use('assets')}catch(e){}
     try{S.mcp=await claude.use('mcp')}catch(e){}
     var db=await claude.use('db');
-    if(db){try{var u=await claude.use('user');if(u){if(u.can)S.escribe=u.can('data.write');if(u.id)S.uid=await u.id()}}catch(e){}S.db=db;subscribe();if(S.escribe===false)soloMira('ver')}
+    if(db){try{var u=await claude.use('user');if(u){if(u.can)S.escribe=u.can('data.write');if(u.id)S.uid=await u.id();if(u.isOwner)S.dueno=await u.isOwner();if(S.dueno)ponFaro()}}catch(e){}S.db=db;subscribe();if(S.escribe===false)soloMira('ver')}
     else await sinBase();
   }}catch(e){if(!S.db)await sinBase()}
   S.arrancada=true;conectada();setStatus();render();start3D();

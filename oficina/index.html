@@ -2730,11 +2730,16 @@ var ASIS=null,ASIS_LUEGO='';
 function equiposAhora(){if(!S.arrancada)return null;var h=Date.now()-6048e5,D={},L=Object.values(S.tasks).filter(function(t){return t&&!t.deleted&&!t.piece}),dp=function(t){var a=t.agent&&ag(t.agent);return a?a.dep:t.dep||''},f=function(t){return {dep:dp(t),t:String(t.title||t.text||'').slice(0,90)}},
   he=L.filter(function(t){return t.status==='hecha'&&t.done&&+new Date(t.done)>=h}).sort(function(a,b){return String(b.done).localeCompare(String(a.done))});
   DEP.forEach(function(d){D[d.id]=0});he.forEach(function(t){var d=dp(t);if(d in D)D[d]++});
-  return {t:new Date().toISOString(),datos:D,ultimos:he.slice(0,6).map(f),marcha:L.filter(function(t){return enCurso(t)||(t.ext&&extVivo(t))}).slice(0,10).map(f),esperan:esperan().slice(0,10).map(f)}}
+  return {t:new Date().toISOString(),datos:D,ultimos:he.slice(0,6).map(f),marcha:L.filter(function(t){return enCurso(t)||(t.ext&&extVivo(t))}).slice(0,10).map(f),esperan:esperan().slice(0,10).map(f),nEsperan:esperan().length}}
+// Lo que el asistente puede pedirle a la oficina: leer documentos, crear un encargo ya aprobado por él y abrir lo que enseña
+var FARO_OFI={documentos:function(t){if(!BRN)return null;var r=brainFor(t,7,9000);return {txt:r.txt,refs:r.refs.map(function(i){return [refLabel(i),i,DOCMAP[BRN.chunks[i].d].t]}),de:BRN.built.split('-').reverse().join('/')}},
+    encarga:function(t,dep){return new Promise(function(ok){var id=uid();addTask(t,{id:id,dep:dep,alGuardar:function(g){ok(g?id:'')}}).catch(function(e){console.error(e);ok('')})})},
+    encargo:function(id){var t=S.tasks[id];return t?{t:t.title,fin:t.status==='hecha'||t.status==='aprob'?'Terminado':t.status==='preg'?'El equipo te pregunta':t.status==='rech'||t.status==='error'?'No ha salido':''}:null},
+    abre:function(q_,x){if(ASIS&&ASIS.cierra)ASIS.cierra(true);setTimeout(function(){if(q_==='documento')openBrain({chunk:x});else openTask(x)},60)}};
 function abreAsistente(){if(!S.dueno)return;if(ASIS){ASIS_LUEGO=ASIS.saliendo?'abre':'';return}ASIS=1;ASIS_LUEGO='';var antes=O3?O3.modo||'edificio':want3D&&!lento3D()&&!sinTarjeta()?'edificio':'plano';
   closeAll();cur.view=null;document.querySelectorAll('#mNew,#mMore,#mveil').forEach(function(e){e.classList.remove('on')});setNav('bFaro');
   import('./faro/asistente.js').then(function(m){return (O3&&(O3.modo||'edificio')==='edificio'?Promise.resolve():abre3D('edificio',2)).then(function(){
-    var a=O3&&O3.x&&O3.x.FA?O3:null;ASIS=m.abre({api:a,sitio:q('scene'),lienzo:q('o3d'),oscuro:isDark,DEP:DEP,equipos:equiposAhora,alCerrar:function(){ASIS=null;if(ASIS_LUEGO==='abre'){ASIS_LUEGO='';setTimeout(abreAsistente,0);return}if(q('full').dataset.sec==='bFaro')setNav('bAg');
+    var a=O3&&O3.x&&O3.x.FA?O3:null;ASIS=m.abre({api:a,sitio:q('scene'),lienzo:q('o3d'),oscuro:isDark,DEP:DEP,equipos:equiposAhora,documentos:FARO_OFI.documentos,encarga:FARO_OFI.encarga,encargo:FARO_OFI.encargo,abre:FARO_OFI.abre,alCerrar:function(){ASIS=null;if(ASIS_LUEGO==='abre'){ASIS_LUEGO='';setTimeout(abreAsistente,0);return}if(q('full').dataset.sec==='bFaro')setNav('bAg');
       if(antes!==(O3?O3.modo||'edificio':'plano')){if(antes==='plano')set3D(false);else abre3D(antes,true).catch(function(){});vistaAct()}}});if(ASIS_LUEGO==='cierra'){ASIS_LUEGO='';ASIS.cierra(true)}})})
   .catch(function(e){console.error(e);ASIS=null;setNav('bAg');document.body.classList.remove('con-faro');toast('No se ha podido abrir el asistente')})}
 // Ir a otra sección lo cierra: la cámara vuelve sola por detrás
